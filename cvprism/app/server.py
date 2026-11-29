@@ -70,6 +70,10 @@ def _last_build(cfg: dict) -> str | None:
     return datetime.fromtimestamp(dirs[-1].stat().st_mtime).strftime("%d %b %Y")
 
 
+def _links(cfg: dict) -> dict:
+    return {l.get("label"): l.get("url") for l in (_profile(cfg).get("person") or {}).get("links") or []}
+
+
 def _roles(cfg: dict) -> list[tuple[str, str]]:
     from ..compile.roles import load_role, starter_roles
 
@@ -213,7 +217,7 @@ class AppServer:
                 if path == "/add":
                     return self._page(200, "Add evidence", "/add", pages.add_form(prof.get("projects") or []))
                 if path == "/import":
-                    return self._page(200, "Import", "/import", pages.import_form())
+                    return self._page(200, "Import", "/import", pages.import_form(links=_links(cfg)))
                 if path == "/projects":
                     return self._page(200, "Projects", "/projects",
                                       pages.projects_page(prof.get("projects") or [], _vault(cfg) is not None))
@@ -273,6 +277,8 @@ class AppServer:
                     return self._post_build(cfg, fields, one)
                 if path == "/drive":
                     return self._post_drive(cfg, fields, one)
+                if path == "/links":
+                    return self._post_links(cfg, one)
                 if path == "/activity":
                     return self._post_activity(cfg, one)
                 return self._page(404, "Not found", "", "<h1>Page not found</h1>")
@@ -320,10 +326,30 @@ class AppServer:
                         rep = fn(f, cfg, use_llm=bool(one("use_ai")))
                     except Exception as e:  # noqa: BLE001
                         return self._page(400, "Import", "/import", pages.import_form(f"Couldn't import: {e}", True))
-                msg = (f"Imported: {rep.cards} new card(s), {rep.known} already known. "
+                msg = (f"Imported: {rep.cards} new card(s), {rep.known} already known, "
+                       f"{rep.skipped_lines} repeated line(s) skipped. "
                        f"Profile: +{rep.positions} position(s), +{rep.education} education, +{rep.certifications} "
                        f"certification(s). Imported lines are marked for review.")
                 return self._page(200, "Import", "/import", pages.import_form(msg))
+
+            def _post_links(self, cfg, one):
+                from ..compile.evidence import is_https
+
+                v = _vault(cfg)
+                if v is None:
+                    return self._page(400, "Import", "/import", pages.import_form("Links are kept on your main computer.", True))
+                labels = {"linkedin": "LinkedIn", "scholar": "Google Scholar", "github": "GitHub", "orcid": "ORCID",
+                          "website": "Website"}
+                bad = [labels[k] for k in labels if one(k) and not is_https(one(k))]
+                if bad:
+                    return self._page(400, "Import", "/import",
+                                      pages.import_form(f"Links must start with https:// ({', '.join(bad)})", True, _links(cfg)))
+                pf = v / "profile.yaml"
+                prof = (yamlio.load(pf) if pf.is_file() else None) or {"v": 1, "person": {"name": "Your Name"}}
+                keep = [l for l in (prof.setdefault("person", {}).get("links") or []) if l.get("label") not in labels.values()]
+                prof["person"]["links"] = keep + [{"label": t, "url": one(k)} for k, t in labels.items() if one(k)]
+                yamlio.dump(prof, pf)
+                return self._page(200, "Import", "/import", pages.import_form("Links saved.", links=_links(cfg)))
 
             def _drive(self, cfg, msg="", error=False, code=200):
                 from .. import cloud

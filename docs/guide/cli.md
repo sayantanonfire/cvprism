@@ -26,8 +26,9 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `show`: Pretty-print the most recent cards from...
 * `build`: Build a tailored CV on the hub.
 * `import-linkedin`: Bootstrap profile facts and evidence cards...
-* `import-cv`: Turn an existing CV into evidence cards...
+* `import-cv`: Turn old CVs into dated evidence cards...
 * `import-orcid`: Fetch your public ORCID works and add new...
+* `import-bibtex`: Add publications from a BibTeX file...
 * `demo`: Build sample CVs (3 roles + a job posting)...
 * `link`: Attach a public proof link to an existing...
 * `verify`: Check a CV file against its published...
@@ -40,6 +41,7 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `sync`: Push this device&#x27;s cards to every...
 * `suppress`: Hide a card from merge and compile without...
 * `purge`: Erase a card everywhere this device can...
+* `profile`: Your profile links (LinkedIn, Google...
 * `market`: Market intel: recurring phrases from job...
 * `project`: Projects: public (linked), private or local.
 * `cloud`: Keep a &#x27;CV Prism&#x27; folder in Google Drive...
@@ -246,7 +248,7 @@ $ cvprism import-linkedin [OPTIONS] {src}
 
 ## `cvprism import-cv`
 
-Turn an existing CV into evidence cards (flagged for review).
+Turn old CVs into dated evidence cards (flagged for review). Repeats are skipped, so re-running is free.
 
 **Usage**:
 
@@ -256,7 +258,7 @@ $ cvprism import-cv [OPTIONS] {path}
 
 **Arguments**:
 
-* `path <path>`: Existing CV: .md, .txt, .docx (or .pdf with pypdf installed).  [required]
+* `path <path>`: An old CV (.md, .txt, .docx, .pdf) or a folder of them.  [required]
 
 **Options**:
 
@@ -276,6 +278,24 @@ $ cvprism import-orcid [OPTIONS] {orcid}
 **Arguments**:
 
 * `orcid <str>`: Your ORCID iD, e.g. 0000-0002-1825-0097.  [required]
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+## `cvprism import-bibtex`
+
+Add publications from a BibTeX file (Google Scholar: My profile &gt; select all &gt; Export &gt; BibTeX). Hub only.
+
+**Usage**:
+
+```console
+$ cvprism import-bibtex [OPTIONS] {path}
+```
+
+**Arguments**:
+
+* `path <path>`: A .bib file, e.g. exported from Google Scholar.  [required]
 
 **Options**:
 
@@ -483,6 +503,58 @@ $ cvprism purge [OPTIONS] {card_id}
 **Options**:
 
 * `--yes`: Confirm the rewrite.
+* `--help`: Show this message and exit.
+
+## `cvprism profile`
+
+Your profile links (LinkedIn, Google Scholar, GitHub, ORCID, website). Hub only.
+
+**Usage**:
+
+```console
+$ cvprism profile [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `link`: Add or change a link shown at the top of...
+* `links`: List the links shown at the top of your CVs.
+
+### `cvprism profile link`
+
+Add or change a link shown at the top of every CV.
+
+**Usage**:
+
+```console
+$ cvprism profile link [OPTIONS] {name} {url}
+```
+
+**Arguments**:
+
+* `name <str>`: linkedin, scholar, github, orcid, researchgate, website, ...  [required]
+* `url <str>`: The full https:// address. Use &quot;&quot; to remove the link.  [required]
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+### `cvprism profile links`
+
+List the links shown at the top of your CVs.
+
+**Usage**:
+
+```console
+$ cvprism profile links [OPTIONS]
+```
+
+**Options**:
+
 * `--help`: Show this message and exit.
 
 ## `cvprism market`

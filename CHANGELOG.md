@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 (2026-11-29)
+
+### Your old CVs and links, without paying twice
+- `cvprism import-cv <folder>` imports every old CV in a folder, oldest first. Files already imported are skipped and lines already seen in an earlier CV are removed **before** anything reaches the AI, so re-running costs no tokens. Lines under a dated job header (e.g. "Jul 2019 - Feb 2024") get that start date as the work date, so old work lands in the right place on the timeline.
+- `cvprism profile link linkedin|scholar|github|orcid|website <url>`, and a links form in the app. LinkedIn, Google Scholar, GitHub and ORCID now appear in the PDF header (previously only the first link did).
+- `cvprism import-bibtex <file>` adds publications from a Google Scholar (or any) BibTeX export, skipping ones you already have.
+- Skills list: skills used in the last 12 months, and skills asked for by job postings you saved, come first.
+
 ## 1.6.0 (2026-11-29)
 
 ### Your CVs everywhere, named in plain words ([ADR-021](docs/adr/ADR-021-cloud-folder-and-activity.md))

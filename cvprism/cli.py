@@ -411,6 +411,9 @@ def build(
 def _import_report(rep) -> None:
     for n in rep.notes:
         typer.echo(f"note: {n}")
+    if getattr(rep, "skipped_files", 0) or getattr(rep, "skipped_lines", 0):
+        typer.echo(f"skipped (no AI cost): {rep.skipped_files} file(s) already imported, "
+                   f"{rep.skipped_lines} line(s) already seen in earlier CVs")
     typer.echo(f"{rep.cards} new card(s), {rep.known} already known; {rep.positions} position(s), "
                f"{rep.education} education entr(y/ies), {rep.certifications} certification(s) added to profile")
     if rep.cards:
@@ -434,10 +437,10 @@ def import_linkedin_cmd(
 
 @app.command("import-cv")
 def import_cv_cmd(
-    path: Path = typer.Argument(..., help="Existing CV: .md, .txt, .docx (or .pdf with pypdf installed)."),
+    path: Path = typer.Argument(..., help="An old CV (.md, .txt, .docx, .pdf) or a folder of them."),
     no_llm: bool = typer.Option(False, "--no-llm", help="Keyword matching on bullet points only."),
 ) -> None:
-    """Turn an existing CV into evidence cards (flagged for review)."""
+    """Turn old CVs into dated evidence cards (flagged for review). Repeats are skipped, so re-running is free."""
     from .capture.importers import import_cv
 
     try:
@@ -467,6 +470,79 @@ def import_orcid(orcid: str = typer.Argument(..., help="Your ORCID iD, e.g. 0000
     typer.echo(f"{added} new publication(s) added to {bib} ({len(entries)} found on ORCID)")
     if not ((prof or {}).get("publications") or {}).get("bibtex"):
         typer.echo(f"Add `publications: {{bibtex: {bib_name}, orcid: \"{orcid}\"}}` to profile.yaml to use them.")
+
+
+@app.command("import-bibtex")
+def import_bibtex(path: Path = typer.Argument(..., help="A .bib file, e.g. exported from Google Scholar.")) -> None:
+    """Add publications from a BibTeX file (Google Scholar: My profile > select all > Export > BibTeX). Hub only."""
+    from .compile.bibtex import parse_bibtex
+
+    cfg = _hub_cfg()
+    vault_dir = Path(cfg["vault_path"])
+    prof_file = vault_dir / "profile.yaml"
+    prof = (yamlio.load(prof_file) if prof_file.is_file() else None) or {"v": 1, "person": {"name": "Your Name"}}
+    bib_name = (prof.get("publications") or {}).get("bibtex") or "pubs.bib"
+    bib = vault_dir / bib_name
+    have = parse_bibtex(bib.read_text(encoding="utf-8")) if bib.is_file() else []
+    dois = {e["doi"].lower() for e in have if e.get("doi")}
+    titles = {" ".join(e["title"].lower().split()) for e in have}
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    added = []
+    for chunk in ["@" + c for c in raw.split("\n@") if c.strip()] if raw.lstrip().startswith("@") else []:
+        chunk = chunk.replace("@@", "@", 1)
+        for e in parse_bibtex(chunk):
+            t = " ".join(e["title"].lower().split())
+            if not t or t in titles or (e.get("doi") and e["doi"].lower() in dois):
+                continue
+            titles.add(t)
+            added.append(chunk.strip())
+    if added:
+        old = bib.read_text(encoding="utf-8").rstrip() + "\n\n" if bib.is_file() else ""
+        bib.write_text(old + "\n\n".join(added) + "\n", encoding="utf-8")
+    if not (prof.get("publications") or {}).get("bibtex"):
+        prof.setdefault("publications", {})["bibtex"] = bib_name
+        yamlio.dump(prof, prof_file)
+    typer.echo(f"{len(added)} new publication(s) added to {bib}")
+
+
+profile_app = typer.Typer(help="Your profile links (LinkedIn, Google Scholar, GitHub, ORCID, website). Hub only.",
+                          no_args_is_help=True)
+app.add_typer(profile_app, name="profile")
+LINK_LABELS = {"linkedin": "LinkedIn", "scholar": "Google Scholar", "google-scholar": "Google Scholar",
+               "github": "GitHub", "gitlab": "GitLab", "orcid": "ORCID", "researchgate": "ResearchGate",
+               "website": "Website", "x": "X", "stackoverflow": "StackOverflow", "youtube": "YouTube"}
+
+
+@profile_app.command("link")
+def profile_link(
+    name: str = typer.Argument(..., help="linkedin, scholar, github, orcid, researchgate, website, ..."),
+    url: str = typer.Argument(..., help="The full https:// address. Use \"\" to remove the link."),
+) -> None:
+    """Add or change a link shown at the top of every CV."""
+    from .compile.evidence import is_https
+
+    cfg = _hub_cfg()
+    label = LINK_LABELS.get(name.lower().strip(), name.strip())
+    if url and not is_https(url):
+        _fail("The link must start with https://")
+    pf = Path(cfg["vault_path"]) / "profile.yaml"
+    prof = (yamlio.load(pf) if pf.is_file() else None) or {"v": 1, "person": {"name": "Your Name"}}
+    links = [l for l in (prof.setdefault("person", {}).get("links") or []) if l.get("label") != label]
+    if url:
+        links.append({"label": label, "url": url})
+    prof["person"]["links"] = links
+    yamlio.dump(prof, pf)
+    typer.echo(f"{label}: {url}" if url else f"{label} link removed")
+
+
+@profile_app.command("links")
+def profile_links() -> None:
+    """List the links shown at the top of your CVs."""
+    cfg = _hub_cfg()
+    pf = Path(cfg["vault_path"]) / "profile.yaml"
+    prof = (yamlio.load(pf) if pf.is_file() else None) or {}
+    for l in (prof.get("person") or {}).get("links") or []:
+        typer.echo(f"{l.get('label')}: {l.get('url')}")
 
 
 market_app = typer.Typer(help="Market intel: recurring phrases from job postings you saved (hub only).",
