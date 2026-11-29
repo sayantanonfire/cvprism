@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="t d">
+  <title id="t">How the career memory is built</title>
+  <desc id="d">Five steps: capture from your work; distil to one sentence with skills and depth, never code or files; skip anything already known so no tokens are spent twice; date it with when it happened; add it to the chronological index that any AI can read.</desc>
+  <style>.f{font-family:"Segoe UI",Helvetica,Arial,sans-serif}.m{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace}</style>
+  <rect width="1280" height="400" rx="14" fill="#EEF1F5"/>
+  <g stroke="#9AA3B2" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M262 128h16"/><path d="M510 128h16"/><path d="M758 128h16"/><path d="M1006 128h16"/>
+  </g>
+  <g class="f">
+    <g transform="translate(30,28)">
+      <rect width="232" height="200" rx="12" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="34" cy="34" r="16" fill="#3346C8"/><text x="34" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#FFF">1</text>
+      <text x="62" y="41" font-size="19" font-weight="650" fill="#1A2230">Capture</text>
+      <text x="20" y="80" font-size="14" fill="#5A6577">AI coding sessions</text>
+      <text x="20" y="101" font-size="14" fill="#5A6577">git commits · project folders</text>
+      <text x="20" y="122" font-size="14" fill="#5A6577">old CVs · LinkedIn · ORCID</text>
+      <text x="20" y="143" font-size="14" fill="#5A6577">a one-line note from you</text>
+      <text x="20" y="180" font-size="13" fill="#3346C8" font-weight="600">on every computer</text>
+    </g>
+    <g transform="translate(278,28)">
+      <rect width="232" height="200" rx="12" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="34" cy="34" r="16" fill="#2A9D8F"/><text x="34" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#FFF">2</text>
+      <text x="62" y="41" font-size="19" font-weight="650" fill="#1A2230">Distil</text>
+      <text x="20" y="80" font-size="14" fill="#5A6577">one sentence: what you did</text>
+      <text x="20" y="101" font-size="14" fill="#5A6577">skills · depth L1–L5</text>
+      <text x="20" y="122" font-size="14" fill="#5A6577">numbers only if you said them</text>
+      <text x="20" y="143" font-size="14" fill="#5A6577">secrets removed</text>
+      <text x="20" y="180" font-size="13" fill="#2A9D8F" font-weight="600">never your code or files</text>
+    </g>
+    <g transform="translate(526,28)">
+      <rect width="232" height="200" rx="12" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="34" cy="34" r="16" fill="#C9A227"/><text x="34" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#FFF">3</text>
+      <text x="62" y="41" font-size="19" font-weight="650" fill="#1A2230">Skip repeats</text>
+      <text x="20" y="80" font-size="14" fill="#5A6577">already known? just +1 use</text>
+      <text x="20" y="101" font-size="14" fill="#5A6577">new skill, deeper level or</text>
+      <text x="20" y="122" font-size="14" fill="#5A6577">new result? a new card</text>
+      <text x="20" y="143" font-size="14" fill="#5A6577">same work twice? stored once</text>
+      <text x="20" y="180" font-size="13" fill="#A07F10" font-weight="600">no tokens spent twice</text>
+    </g>
+    <g transform="translate(774,28)">
+      <rect width="232" height="200" rx="12" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="34" cy="34" r="16" fill="#E07B39"/><text x="34" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#FFF">4</text>
+      <text x="62" y="41" font-size="19" font-weight="650" fill="#1A2230">Date it</text>
+      <text x="20" y="80" font-size="14" fill="#5A6577">when it happened (2021-06)</text>
+      <text x="20" y="101" font-size="14" fill="#5A6577">and when it was recorded</text>
+      <text x="20" y="122" font-size="14" fill="#5A6577">proof link if public,</text>
+      <text x="20" y="143" font-size="14" fill="#5A6577">"private repo" if not</text>
+      <text x="20" y="180" font-size="13" fill="#C2602A" font-weight="600">chronology you can trust</text>
+    </g>
+    <g transform="translate(1022,28)">
+      <rect width="232" height="200" rx="12" fill="#1A2230"/>
+      <circle cx="34" cy="34" r="16" fill="#E5533D"/><text x="34" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#FFF">5</text>
+      <text x="62" y="41" font-size="19" font-weight="650" fill="#FFFFFF">Index</text>
+      <text x="20" y="80" font-size="14" fill="#C6D2EA">one timeline, oldest first</text>
+      <text x="20" y="101" font-size="14" fill="#C6D2EA">growth of every skill</text>
+      <text x="20" y="122" font-size="14" fill="#C6D2EA">synced to one main computer</text>
+      <text x="20" y="143" font-size="14" fill="#C6D2EA">and your Google Drive</text>
+      <text x="20" y="180" font-size="13" fill="#F4A261" font-weight="600">ready for any AI</text>
+    </g>
+  </g>
+  <g class="f">
+    <text x="30" y="276" font-size="14" fill="#5A6577">What one piece of your career memory looks like (about 45 tokens):</text>
+    <rect x="30" y="290" width="1224" height="78" rx="10" fill="#1A2230"/>
+    <g class="m" font-size="15">
+      <text x="52" y="322"><tspan fill="#9AA8C7">2025-11</tspan><tspan fill="#5A6577"> | </tspan><tspan fill="#F4A261">L4</tspan><tspan fill="#5A6577"> | </tspan><tspan fill="#9FE1D6">hec-ras, flood-modelling</tspan><tspan fill="#5A6577"> | </tspan><tspan fill="#FFFFFF">Cut setup time for 2D flood simulations (120 → 15 min)</tspan></text>
+      <text x="52" y="350"><tspan fill="#5A6577">| </tspan><tspan fill="#7FB0EE">public github.com/ashaverma/flood-copilot/commit/1a2b3c4</tspan><tspan fill="#5A6577"> | </tspan><tspan fill="#9AA8C7">c_9a59b3fedb34160f</tspan></text>
+    </g>
+  </g>
+</svg>
