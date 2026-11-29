@@ -117,6 +117,31 @@
             "null"
           ],
           "description": "broader skill slug, e.g. mcp-server-development -> llm-tooling"
+        },
+        "hist": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "description": "depth milestones in work order: [[YYYY-MM, depth], ...]"
+        },
+        "months": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "distinct months with evidence or recorded use"
+        },
+        "uses": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "cards plus repeated uses recorded without a new card"
         }
       }
     }

@@ -39,7 +39,7 @@ def test_linkedin_import_fills_profile_and_cards(home, device, tmp_path):
     assert all(c["src"] == "import" and "needs_review" in c["flags"] for c in cs)
     work = [c for c in cs if c["d"] >= 2]
     acme = next(c for c in work if "hec-ras" in c["s"])
-    assert acme["t"].startswith("2024-03") and "120 to 15 minutes" in acme["txt"]
+    assert acme["w"] == "2024-03" and "120 to 15 minutes" in acme["txt"]   # work date; t = when recorded
     assert "position(s)" in out
 
 

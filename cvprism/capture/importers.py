@@ -80,10 +80,10 @@ def _llm_cards(text: str, source: str, cfg: dict, known) -> list[dict]:
     return [c for c in res.get("cards", []) if isinstance(c, dict)]
 
 
-def _emit(fields: dict, cfg: dict, known, redactor, rep: ImportReport, source_text: str, t: str | None,
+def _emit(fields: dict, cfg: dict, known, redactor, rep: ImportReport, source_text: str, when: str | None,
           ref: str) -> None:
     oc = build_and_emit(fields, cfg=cfg, known=known, src="import", source_text=source_text, redactor=redactor,
-                        flags=["needs_review"], ref=ref, now=t)
+                        flags=["needs_review"], ref=ref, when=when)
     if oc.card:
         rep.cards += 1
     elif not oc.dropped:
@@ -175,8 +175,7 @@ def import_linkedin(src: Path, cfg: dict, *, use_llm: bool = True) -> ImportRepo
         desc = (row.get("Description") or "").strip()
         start = li_date(row.get("Started On"))
         if desc:
-            t = f"{start}-01T00:00:00Z" if start and len(start) == 7 else (f"{start}-01-01T00:00:00Z" if start else None)
-            _text_cards(desc, "linkedin:position", t, cfg, known, redactor, rep, use_llm)
+            _text_cards(desc, "linkedin:position", start, cfg, known, redactor, rep, use_llm)
     return rep
 
 

@@ -160,7 +160,7 @@ class FolderAdapter:
         rep = PushReport()
         cursors = self._cursors()
         dest = root / "inbox" / self.device_id
-        for f in outbox.files():
+        for f in getattr(outbox, "sync_files", outbox.files)():
             sig = self._sig(f)
             if cursors.get(f.name) == sig:
                 continue

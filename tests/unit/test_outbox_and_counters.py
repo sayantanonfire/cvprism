@@ -36,5 +36,5 @@ def test_counters_increment_and_persist(home):
     c.bump(["python", "pytorch"], "2026-11-27T10:00:00Z")
     c.bump(["python"], "2026-11-28T10:00:00Z")
     c2 = Counters(home / "counters.json")
-    assert c2.get("python") == {"n": 2, "last": "2026-11-28T10:00:00Z"}
+    assert c2.get("python") == {"n": 2, "last": "2026-11-28T10:00:00Z", "m": {"2026-11": 2}}
     assert c2.get("pytorch")["n"] == 1

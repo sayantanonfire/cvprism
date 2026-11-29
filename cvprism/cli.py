@@ -96,6 +96,7 @@ def log(
     ctx: Optional[str] = typer.Option(None, "--project", help="Project alias (mapped to a display name in profile.yaml)."),
     raw: bool = typer.Option(False, "--raw", help="Skip Claude; store your words as-is."),
     link: List[str] = typer.Option([], "--link", help="Public proof URL, e.g. a DOI, PyPI page or video (repeatable)."),
+    when: Optional[str] = typer.Option(None, "--when", help="When the work happened: YYYY, YYYY-MM or YYYY-MM-DD."),
 ) -> None:
     """Record an achievement manually."""
     import os
@@ -105,7 +106,7 @@ def log(
     cfg = _cfg()
     try:
         res = log_entry(text, cfg=cfg, skills=skill, depth=depth, result=result, work=work, ctx=ctx, raw=raw,
-                        links=link)
+                        links=link, when=when)
     except LogError as e:
         _fail(str(e))
     for m in res.messages:

@@ -159,6 +159,11 @@
         "pattern": "^https://[^\\s]{4,500}$"
       },
       "description": "public proof links (not part of the ID hash)"
+    },
+    "w": {
+      "type": "string",
+      "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+      "description": "when the work happened (YYYY, YYYY-MM or YYYY-MM-DD); t is when it was recorded"
     }
   },
   "allOf": [

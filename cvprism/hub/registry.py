@@ -40,11 +40,22 @@ def display_name(slug: str) -> str:
 _title = display_name
 
 
+def work_time(c: dict) -> str:
+    """When the work happened (card `w`), as a sortable RFC 3339 string; falls back to capture time."""
+    w = c.get("w")
+    if not w:
+        return c["t"]
+    w = str(w)
+    return {4: f"{w}-01-01T00:00:00Z", 7: f"{w}-01T00:00:00Z", 10: f"{w}T00:00:00Z"}.get(len(w), c["t"])
+
+
 def build_registry(cards: list[dict], *, vault_id: str, epoch: int, rev: int, generated: str,
-                   seed_skills: dict | None = None) -> dict:
+                   seed_skills: dict | None = None, usage: dict | None = None) -> dict:
     sd = seed() if seed_skills is None else seed_skills
     skills: dict[str, dict] = {}
-    for c in sorted(cards, key=lambda c: (c["t"], c["id"])):
+    months: dict[str, set] = {}
+    for c in sorted(cards, key=lambda c: (work_time(c), c["id"])):
+        wt = work_time(c)
         for s in c["s"]:
             e = skills.get(s)
             if e is None:
@@ -55,16 +66,20 @@ def build_registry(cards: list[dict], *, vault_id: str, epoch: int, rev: int, ge
                     "cat": meta.get("cat", "other"),
                     "dom": [],
                     "max_d": 0,
-                    "first": c["t"],
-                    "last": c["t"],
+                    "first": wt,
+                    "last": wt,
                     "n": 0,
                     "rh": [],
                     "parent": meta.get("parent"),
+                    "hist": [],
                 }
+            if int(c["d"]) > e["max_d"]:
+                e["hist"].append([wt[:7], int(c["d"])])  # a new depth milestone, in work order
             e["max_d"] = max(e["max_d"], int(c["d"]))
-            e["first"] = min(e["first"], c["t"])
-            e["last"] = max(e["last"], c["t"])
+            e["first"] = min(e["first"], wt)
+            e["last"] = max(e["last"], wt)
             e["n"] += 1
+            months.setdefault(s, set()).add(wt[:7])
             for d in c.get("dom", []):
                 if d not in e["dom"]:
                     e["dom"].append(d)
@@ -72,10 +87,15 @@ def build_registry(cards: list[dict], *, vault_id: str, epoch: int, rev: int, ge
                 fp = result_fp(c["r"])
                 if fp not in e["rh"]:
                     e["rh"].append(fp)
-    for e in skills.values():
+    for s, e in skills.items():
         e["dom"].sort()
         e["rh"].sort()
         e["aliases"].sort()
+        used = (usage or {}).get(s) or {}
+        e["months"] = len(months.get(s, set()) | {m for m, n in used.items() if n > 0})
+        e["uses"] = e["n"] + sum(n for n in used.values() if isinstance(n, int))
+        if used:
+            e["last"] = max(e["last"], f"{max(used)}-01T00:00:00Z")
     return {"v": 1, "vault_id": vault_id, "epoch": int(epoch), "rev": int(rev), "generated": generated,
             "skills": dict(sorted(skills.items()))}
 
