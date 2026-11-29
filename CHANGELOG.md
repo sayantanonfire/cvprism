@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.0 (2026-11-29)
+
+### Your evidence ledger, with any AI ([ADR-020](docs/adr/ADR-020-context-ledger.md))
+- `cvprism context`: compact, chronological career context fitted to a token budget, focused by role or job posting, as Markdown or JSON. Paste it into any AI.
+- `cvprism mcp`: an MCP server so Claude Code, Codex CLI, Gemini CLI and other assistants can search evidence, read the timeline and build CVs.
+- `cvprism ai use`: Claude CLI, any OpenAI-compatible API (OpenAI, Gemini, Ollama, LM Studio, OpenRouter) or any command-line AI. Keys are read from environment variables only.
+- **Growth over time:** cards record when the work happened (`--when`), the registry keeps depth milestones per skill, and `cvprism timeline` shows them.
+- **Nothing lost across computers:** monthly usage of each skill now syncs to the hub (`usage.json`).
+- **About 26% fewer tokens per card** when drafting, with proof and project included.
+- `cvprism export`: full JSON backup and JSON Resume.
+- Fixes: work done in a job stays under that job even if an AI files it under projects; CLI output no longer fails on non-UTF-8 Windows pipes.
+
 ## 1.4.0 (2026-11-28)
 
 - **Windows without installing Python:** every release now includes `cvprism-windows.zip`, with the official embeddable Python and everything cvprism needs. Unzip it and double-click **Open cvprism**. CI builds and runs it like a user would before it's published ([ADR-019](docs/adr/ADR-019-windows-bundle.md)).

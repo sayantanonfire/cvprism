@@ -46,6 +46,7 @@ nav:
       - Many computers: guide/multi-device.md
       - Building CVs: guide/building-cvs.md
       - Verifiable CVs: guide/verifiable-cvs.md
+      - Your ledger with any AI: guide/any-ai.md
       - CLI reference: guide/cli.md
   - Design:
       - Architecture: ARCHITECTURE.md
