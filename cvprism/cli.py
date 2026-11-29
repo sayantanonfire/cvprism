@@ -669,6 +669,162 @@ def verify_cmd(
     typer.echo("This proves the file was not changed. Check the proof links for the claims themselves.")
 
 
+cloud_app = typer.Typer(help="Keep a 'CV Prism' folder in Google Drive (or any synced folder) with your CVs and "
+                             "career context, ready to use from anywhere.", no_args_is_help=True)
+app.add_typer(cloud_app, name="cloud")
+
+
+@cloud_app.command("set")
+def cloud_set(
+    folder: Optional[Path] = typer.Argument(None, help="Where to put it, e.g. \"G:\\My Drive\". Leave out to find "
+                                                       "Google Drive automatically."),
+    name: str = typer.Option("CV Prism", "--name", help="Folder name inside it."),
+    formats: str = typer.Option("pdf,docx,md", "--formats", help="CV files to copy (fewer = less space)."),
+    tokens: int = typer.Option(4000, "--context-tokens", min=500, help="Size of the main AI context file."),
+    backup: bool = typer.Option(False, "--backup/--no-backup", help="Also keep a full JSON backup there."),
+    auto: bool = typer.Option(True, "--auto/--manual", help="Update after every build and sync (hub)."),
+) -> None:
+    """Choose the cloud folder. Google Drive for desktop, OneDrive, Dropbox or any synced folder works."""
+    from . import cloud
+
+    cfg = _cfg()
+    if folder is None:
+        found = cloud.detect()
+        if not found:
+            _fail("Couldn't find Google Drive on this computer. Install Google Drive for desktop "
+                  "(https://www.google.com/drive/download/), or give a folder: cvprism cloud set \"G:\\My Drive\"")
+        folder = found[0]
+    folder = folder.expanduser()
+    if not folder.is_dir():
+        _fail(f"{folder} doesn't exist. Give an existing folder (for example your Google Drive's My Drive).")
+    dest = folder if folder.name == name else folder / name
+    fm = [f.strip() for f in formats.split(",") if f.strip()]
+    if not fm or any(f not in ("pdf", "docx", "md") for f in fm):
+        _fail("--formats takes pdf, docx and/or md, e.g. --formats pdf,docx")
+    cfg["cloud"] = {"folder": str(dest), "auto": auto, "formats": fm, "context_tokens": tokens, "backup": backup}
+    config.save_device(cfg)
+    typer.echo(f"cloud folder: {dest}")
+    typer.echo("It updates automatically after builds and syncs." if auto else "Update it with `cvprism cloud update`.")
+    if cfg.get("role") == "hub":
+        for line in cloud.update(cfg):
+            typer.echo(line)
+
+
+@cloud_app.command("update")
+def cloud_update() -> None:
+    """Refresh the cloud folder now (only changed files are rewritten)."""
+    from . import cloud
+
+    try:
+        for line in cloud.update(_cfg()):
+            typer.echo(line)
+    except RuntimeError as e:
+        _fail(str(e))
+
+
+@cloud_app.command("status")
+def cloud_status() -> None:
+    """Show where the cloud folder is and what's in it."""
+    from . import cloud
+
+    cfg = _cfg()
+    t = cloud.target(cfg)
+    if not t:
+        typer.echo("No cloud folder yet. Run `cvprism cloud set`.")
+        found = cloud.detect()
+        if found:
+            typer.echo("Found on this computer: " + ", ".join(str(f) for f in found))
+        return
+    files = [f for f in t.rglob("*") if f.is_file() and not f.name.startswith(".")] if t.is_dir() else []
+    typer.echo(f"cloud folder: {t} ({'auto' if (cfg.get('cloud') or {}).get('auto') else 'manual'})")
+    typer.echo(f"{len(files)} file(s), {sum(f.stat().st_size for f in files) / 1024:.0f} KB")
+    for d in sorted({f.relative_to(t).parts[0] for f in files}):
+        typer.echo(f"  {d}")
+
+
+activity_app = typer.Typer(help="Commit activity calendar across all your GitHub accounts and computers.",
+                           no_args_is_help=True)
+app.add_typer(activity_app, name="activity")
+
+
+@activity_app.command("setup")
+def activity_setup(
+    github: Optional[List[str]] = typer.Option(None, "--github", help="GitHub username (repeat for office + personal)."),
+    email: Optional[List[str]] = typer.Option(None, "--email", help="E-mail you commit with (repeat). Your global git "
+                                                                    "e-mail is always included."),
+    repo: Optional[List[str]] = typer.Option(None, "--repo", help="Extra local repo folder to count (repeat)."),
+    off: bool = typer.Option(False, "--off", help="Stop counting commits on this computer."),
+) -> None:
+    """Choose which accounts and e-mails count. Run on each computer (e-mails) and on the hub (GitHub accounts)."""
+    cfg = _cfg()
+    act = dict(cfg.get("activity") or {})
+    act["enabled"] = not off
+    if github:
+        act["github"] = list(dict.fromkeys(g.strip().lstrip("@") for g in github if g.strip()))
+    if email:
+        act["emails"] = list(dict.fromkeys(e.strip() for e in email if e.strip()))
+    if repo:
+        act["repos"] = list(dict.fromkeys(str(Path(r).expanduser().resolve()) for r in repo))
+    cfg["activity"] = act
+    config.save_device(cfg)
+    if off:
+        typer.echo("Commit counting is off on this computer.")
+        return
+    from . import activity as A
+
+    typer.echo(f"Counting commits by: {', '.join(A.emails(cfg)) or '(no e-mail yet: add --email)'}")
+    if act.get("github"):
+        where = "" if cfg.get("role") == "hub" else " (fetched by your hub: run this there too)"
+        typer.echo(f"GitHub accounts: {', '.join('github.com/' + g for g in act['github'])}{where}")
+    typer.echo("Run `cvprism activity update` now, or it updates on every sync.")
+
+
+@activity_app.command("update")
+def activity_update() -> None:
+    """Count this computer's commits now; on the hub, also refresh GitHub calendars."""
+    from . import activity as A
+    from .vault import utcnow
+
+    cfg = _cfg()
+    ob = Outbox(paths.outbox_dir(), cfg["device_id"])
+    n = ob.write_activity(A.scan_local(cfg), utcnow())
+    typer.echo(f"local commits: {n} month(s) updated")
+    if cfg.get("role") == "hub":
+        v = Path(cfg["vault_path"])
+        inbox = v / "inbox" / cfg["device_id"]
+        if (ob.dir / ob.ACTIVITY).is_file():
+            inbox.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ob.dir / ob.ACTIVITY, inbox / ob.ACTIVITY)
+        A.aggregate_local(v)
+        for line in A.update_github(v, (cfg.get("activity") or {}).get("github") or [], force=True):
+            typer.echo(line)
+        days = A.combined(A.read(v))
+        typer.echo(A.summary(A.stats(days)))
+    else:
+        typer.echo("Run `cvprism sync` to send it to your hub.")
+
+
+@activity_app.command("show")
+def activity_show(svg_out: Optional[Path] = typer.Option(None, "--svg", help="Also save the calendar picture (SVG).")
+                  ) -> None:
+    """Show the combined calendar summary (hub)."""
+    from . import activity as A
+
+    cfg = _cfg()
+    if cfg.get("role") != "hub":
+        _fail("The combined calendar lives on your hub. Run this there.")
+    data = A.read(Path(cfg["vault_path"]))
+    days = A.combined(data)
+    s = A.stats(days)
+    typer.echo(A.summary(s))
+    if s["years"]:
+        typer.echo("per year: " + ", ".join(f"{y}: {n:,}" for y, n in s["years"].items()))
+    typer.echo("sources: " + (", ".join(A.sources(data)) or "none yet: run `cvprism activity setup`"))
+    if svg_out:
+        svg_out.write_text(A.svg(days, sources=A.sources(data)), encoding="utf-8")
+        typer.echo(f"saved {svg_out}")
+
+
 ai_app = typer.Typer(help="Choose the AI cvprism uses: Claude, Gemini, OpenAI, a local model, or any CLI.",
                      no_args_is_help=True)
 app.add_typer(ai_app, name="ai")
