@@ -168,7 +168,8 @@ def test_llm_invented_metric_is_rejected_and_reported(home, tmp_path, fake_claud
     assert "42%" in (out / "rejected.md").read_text(encoding="utf-8")
     assert "rejected 1" in log
     sent = fake.calls()[0]["stdin"]
-    assert sent.count('"id": "c_') <= 60                          # criterion 4 at the LLM boundary
+    assert len(re.findall(r"\| c_[0-9a-f]{16} \|", sent)) <= 60      # criterion 4 at the LLM boundary
+    assert "pos=acme" in sent                                       # compact lines keep placement info
 
 
 def test_docx_output(home, tmp_path):

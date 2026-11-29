@@ -660,6 +660,47 @@ def verify_cmd(
     typer.echo("This proves the file was not changed. Check the proof links for the claims themselves.")
 
 
+@app.command("context")
+def context_cmd(
+    max_tokens: int = typer.Option(4000, "--max-tokens", min=200, help="Token budget for the output."),
+    role: Optional[str] = typer.Option(None, "--role", help="Focus on a role profile."),
+    jd: Optional[Path] = typer.Option(None, "--jd", help="Focus on a job posting (text file)."),
+    since: Optional[str] = typer.Option(None, "--since", help="Only evidence from YYYY or YYYY-MM onwards."),
+    fmt: str = typer.Option("md", "--format", help="md (paste into any AI) or json."),
+    out: Optional[Path] = typer.Option(None, "--out", help="Write to a file instead of the screen."),
+) -> None:
+    """Your career evidence as compact, chronological context for any AI (Claude, Gemini, Codex, ChatGPT, local)."""
+    from .compile.context import build_context
+
+    res = build_context(_cfg(), max_tokens=max_tokens, role=role,
+                        jd_text=jd.read_text(encoding="utf-8") if jd else None, since=since, fmt=fmt)
+    if out:
+        out.write_text(res.text, encoding="utf-8")
+        typer.echo(f"wrote {out}: ~{res.tokens} tokens, {res.shown} card(s) shown, {res.omitted} summarised")
+    else:
+        typer.echo(res.text)
+
+
+@app.command("timeline")
+def timeline_cmd(
+    skill: Optional[str] = typer.Option(None, "--skill", help="Show how one skill grew over time."),
+    since: Optional[str] = typer.Option(None, "--since", help="YYYY or YYYY-MM."),
+) -> None:
+    """Your growth over time: year by year, or one skill's depth milestones."""
+    from .compile.context import skill_history_text, timeline_text
+
+    cfg = _cfg()
+    typer.echo(skill_history_text(cfg, skill) if skill else timeline_text(cfg, since))
+
+
+@app.command("mcp")
+def mcp_cmd() -> None:
+    """Run the MCP server on stdio so any MCP-capable AI assistant can read your evidence and build CVs."""
+    from .mcp_server import serve
+
+    serve()
+
+
 @app.command("app")
 def app_cmd(
     no_browser: bool = typer.Option(False, "--no-browser", help="Don't open the browser automatically."),
