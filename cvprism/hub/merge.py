@@ -145,8 +145,8 @@ def merge(cfg: dict, adapters: list | None = None, *, rebuild: bool = False) -> 
         qseen = {json.loads(ln)["raw"] for ln in complete_lines(qfile.read_bytes())} if qfile.is_file() else set()
         qnew = []
         for f in sorted(dev_dir.glob("*.jsonl")):
-            if f.name == "usage.jsonl":
-                continue  # monthly usage rollups are aggregated separately below
+            if f.name in ("usage.jsonl", "activity.jsonl"):
+                continue  # monthly rollups are aggregated separately below
             for ln in complete_lines(f.read_bytes()):
                 c, why = _validate(ln, dev_dir.name)
                 if c is None:
@@ -164,6 +164,9 @@ def merge(cfg: dict, adapters: list | None = None, *, rebuild: bool = False) -> 
                 fh.write("".join(q + "\n" for q in qnew))
 
     usage_changed = aggregate_usage(vault)
+    from ..activity import aggregate_local
+
+    aggregate_local(vault)
     known = Knowledge().add_cards(kept_existing)
     new = []
     for c in sorted(candidates.values(), key=lambda c: (c["t"], c["id"])):
