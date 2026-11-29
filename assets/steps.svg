@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Using cvprism in five steps</title>
+  <desc id="d">1 Install with one command or a download. 2 Answer four setup questions. 3 Bring in your history from LinkedIn, an old CV or ORCID. 4 Keep working; cvprism notes new skills. 5 Get CVs, any-AI context and a Google Drive folder.</desc>
+  <rect width="1280" height="300" fill="#EEF1F5"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <g stroke="#9AA3B2" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round">
+      <path d="M262 110 H278"/><path d="M510 110 H526"/><path d="M758 110 H774"/><path d="M1006 110 H1022"/>
+    </g>
+
+    <g transform="translate(30,26)">
+      <rect width="232" height="250" rx="10" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="36" cy="36" r="17" fill="#3346C8"/><text x="36" y="43" text-anchor="middle" font-size="17" font-weight="700" fill="#FFF">1</text>
+      <rect x="56" y="66" width="128" height="58" rx="6" fill="#1A2230"/>
+      <text x="68" y="92" font-size="13" fill="#9FE1D6" font-family="Consolas, Menlo, monospace">$ pip install</text>
+      <text x="68" y="110" font-size="13" fill="#FFF" font-family="Consolas, Menlo, monospace">  cvprism</text>
+      <text x="22" y="164" font-size="19" font-weight="650" fill="#1A2230">Install</text>
+      <text x="22" y="190" font-size="14" fill="#5A6577">One command, or the</text>
+      <text x="22" y="209" font-size="14" fill="#5A6577">Windows download: unzip</text>
+      <text x="22" y="228" font-size="14" fill="#5A6577">and double-click.</text>
+    </g>
+
+    <g transform="translate(278,26)">
+      <rect width="232" height="250" rx="10" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="36" cy="36" r="17" fill="#3346C8"/><text x="36" y="43" text-anchor="middle" font-size="17" font-weight="700" fill="#FFF">2</text>
+      <rect x="66" y="62" width="104" height="66" rx="6" fill="#FFF" stroke="#1A2230" stroke-width="2"/>
+      <path d="M78 80h50M78 98h70M78 116h40" stroke="#CDD3DC" stroke-width="7" stroke-linecap="round"/>
+      <path d="M150 112l6 6 12-14" stroke="#2A9D8F" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <text x="22" y="164" font-size="19" font-weight="650" fill="#1A2230">Set up</text>
+      <text x="22" y="190" font-size="14" fill="#5A6577">Four questions in your</text>
+      <text x="22" y="209" font-size="14" fill="#5A6577">browser: name, this</text>
+      <text x="22" y="228" font-size="14" fill="#5A6577">computer, where to sync.</text>
+    </g>
+
+    <g transform="translate(526,26)">
+      <rect width="232" height="250" rx="10" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="36" cy="36" r="17" fill="#3346C8"/><text x="36" y="43" text-anchor="middle" font-size="17" font-weight="700" fill="#FFF">3</text>
+      <rect x="62" y="62" width="40" height="54" rx="4" fill="#FFF" stroke="#1A2230" stroke-width="2"/>
+      <path d="M70 76h24M70 86h24M70 96h16" stroke="#9AA3B2" stroke-width="3"/>
+      <path d="M112 90h26" stroke="#3346C8" stroke-width="4" stroke-linecap="round"/><path d="M132 82l9 8-9 8" stroke="#3346C8" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="150" y="70" width="30" height="38" rx="4" fill="#3346C8"/>
+      <text x="22" y="164" font-size="19" font-weight="650" fill="#1A2230">Bring your history</text>
+      <text x="22" y="190" font-size="14" fill="#5A6577">LinkedIn export, old CV</text>
+      <text x="22" y="209" font-size="14" fill="#5A6577">or ORCID: past jobs and</text>
+      <text x="22" y="228" font-size="14" fill="#5A6577">papers in one go.</text>
+    </g>
+
+    <g transform="translate(774,26)">
+      <rect width="232" height="250" rx="10" fill="#FFF" stroke="#CDD3DC"/>
+      <circle cx="36" cy="36" r="17" fill="#3346C8"/><text x="36" y="43" text-anchor="middle" font-size="17" font-weight="700" fill="#FFF">4</text>
+      <rect x="66" y="66" width="70" height="46" rx="4" fill="#E4E9F1" stroke="#1A2230" stroke-width="2"/><path d="M58 118h86" stroke="#1A2230" stroke-width="4" stroke-linecap="round"/>
+      <rect x="150" y="62" width="32" height="40" rx="4" fill="#FFF" stroke="#3346C8" stroke-width="2"/><path d="M157 74h18M157 82h18M157 90h10" stroke="#3346C8" stroke-width="2.5"/>
+      <text x="22" y="164" font-size="19" font-weight="650" fill="#1A2230">Keep working</text>
+      <text x="22" y="190" font-size="14" fill="#5A6577">New skills and results</text>
+      <text x="22" y="209" font-size="14" fill="#5A6577">become small evidence</text>
+      <text x="22" y="228" font-size="14" fill="#5A6577">cards on every computer.</text>
+    </g>
+
+    <g transform="translate(1022,26)">
+      <rect width="232" height="250" rx="10" fill="#FFF" stroke="#3346C8" stroke-width="2"/>
+      <circle cx="36" cy="36" r="17" fill="#3346C8"/><text x="36" y="43" text-anchor="middle" font-size="17" font-weight="700" fill="#FFF">5</text>
+      <rect x="64" y="60" width="38" height="50" rx="4" fill="#FFF" stroke="#1A2230" stroke-width="2"/><path d="M71 72h24M71 80h24M71 88h16" stroke="#0052CC" stroke-width="2.5"/>
+      <rect x="84" y="70" width="38" height="50" rx="4" fill="#FFF" stroke="#1A2230" stroke-width="2"/><path d="M91 82h24M91 90h24M91 98h16" stroke="#0052CC" stroke-width="2.5"/>
+      <path d="M136 82h12l4 5h22v25h-38z" fill="#3346C8"/>
+      <text x="22" y="164" font-size="19" font-weight="650" fill="#1A2230">Get your CVs</text>
+      <text x="22" y="190" font-size="14" fill="#5A6577">For any role or job, with</text>
+      <text x="22" y="209" font-size="14" fill="#5A6577">proof. Copied to Google</text>
+      <text x="22" y="228" font-size="14" fill="#5A6577">Drive and ready for any AI.</text>
+    </g>
+  </g>
+</svg>

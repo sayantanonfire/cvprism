@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://sayantanonfire.github.io/cvprism/guide/getting-started/">
       
       
-        <link rel="prev" href="../..">
+        <link rel="prev" href="../step-by-step/">
       
       
         <link rel="next" href="../app/">
@@ -340,6 +340,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../step-by-step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step by step (start here)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -582,6 +610,34 @@
     
   
     Your ledger with any AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../drive-and-activity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Google Drive folder & commit calendar
   
 
     
@@ -1008,7 +1064,12 @@
 <p>On Windows, download <code>cvprism-windows.zip</code> from the <a href="https://github.com/sayantanonfire/cvprism/releases/latest">latest release</a>, unzip, and double-click <strong>Open cvprism</strong> (Python included). With Python installed, double-click <code>start.bat</code> or run <code>./start.sh</code>. Setup and the <a href="../app/">cvprism app</a> open in your browser.</p>
 </div>
 <p>You need <strong>Python 3.10+</strong> (3.12+ for PDF output) and, for automatic capture, <strong>Claude Code</strong>. There is no database and no server.</p>
+<p>New to all this? Follow the illustrated <a href="../step-by-step/">Step by step</a> guide instead.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>cvprism
+cvprism<span class="w"> </span>init<span class="w"> </span>--web<span class="w">          </span><span class="c1"># setup in your browser</span>
+</code></pre></div>
+<p>Or from source:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/sayantanonfire/cvprism.git
 <span class="nb">cd</span><span class="w"> </span>cvprism
 ./start.sh<span class="w">          </span><span class="c1"># Windows: start.bat</span>
