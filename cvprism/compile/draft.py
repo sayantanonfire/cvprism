@@ -141,7 +141,8 @@ Hard rules:
 - Never introduce a number that is not in a cited card's "r" (value/base) or text. No estimates, no "dozens".
 - Market-facing wording; prefer the role vocabulary only where the evidence supports it.
 - Past tense, concise (<= 30 words), no client or person names, no ids in the text.
-- Place each bullet under the position whose id is given for its cards ("pos"), or under a project ("ctx").
+- Put each bullet under its position ("pos=<id>"). Use "projects" ONLY for cards with pos=-. A card's
+  project ("ctx") is a label, not a reason to leave its position.
 - At most {per_pos} bullets per position. Merge overlapping cards into one stronger bullet.
 
 Writing rules (what recruiters reward):
@@ -230,10 +231,17 @@ def llm_bullets(selected: list[dict], profile: dict, role: dict, cfg: dict) -> d
     for p in res.get("positions") or []:
         out["positions"][p.get("id")] = [{"text": b.get("text", ""), "cites": b.get("cites") or [], "project": None}
                                          for b in p.get("bullets") or []]
+    by_id = {c["id"]: c for c in selected}
     for p in res.get("projects") or []:
         label = by_ctx.get(p.get("ctx")) or str(p.get("ctx", "Selected work")).replace("-", " ").capitalize()
-        out["projects"][label] = [{"text": b.get("text", ""), "cites": b.get("cites") or [], "project": None}
-                                  for b in p.get("bullets") or []]
+        for b in p.get("bullets") or []:
+            bullet = {"text": b.get("text", ""), "cites": b.get("cites") or [], "project": None}
+            # Work done in a job belongs under that job (recruiters read experience by position).
+            pos = {assign_position(by_id[c], profile) for c in bullet["cites"] if c in by_id}
+            if len(pos) == 1 and None not in pos:
+                out["positions"].setdefault(pos.pop(), []).append(dict(bullet, project=label))
+            else:
+                out["projects"].setdefault(label, []).append(bullet)
     return out
 
 

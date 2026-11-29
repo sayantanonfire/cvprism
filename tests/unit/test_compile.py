@@ -270,3 +270,28 @@ def test_sparse_last_page_detection(tmp_path):
     empty.write_bytes(b"x" * 60_000)
     assert last_page_sparse([full, empty]) is False
     assert last_page_sparse([full]) is False
+
+
+def test_llm_project_bullets_move_under_their_position(home, tmp_path, fake_claude):
+    """Regression: an AI may file job work under Projects; it belongs under the job, labelled by project."""
+    make_fixture_vault(tmp_path)
+    draft = {"summary": {"text": "Applied AI scientist", "cites": [SETUP["id"]]}, "positions": [],
+             "projects": [{"ctx": "flood-copilot", "bullets": [
+                 {"text": "Cut scenario setup from 120 to 15 minutes by automating HEC-RAS", "cites": [SETUP["id"]]}]}]}
+    fake_claude(json.dumps({"type": "result", "structured_output": draft}))
+    out, _ = build("--role", "applied-ai", "--format", "md")
+    md = (out / "cv.md").read_text(encoding="utf-8")
+    acme = md.split("### Senior Data Scientist, Acme Water", 1)[1].split("###", 1)[0]
+    assert "120 to 15 minutes" in acme and "LLM copilot for flood forecasting" in acme
+
+
+def test_cli_output_survives_non_utf8_pipes(home, tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    make_fixture_vault(tmp_path)
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    p = subprocess.run([sys.executable, "-m", "cvprism", "timeline", "--skill", "hec-ras"], capture_output=True,
+                       env=env, timeout=120)
+    assert p.returncode == 0, p.stderr.decode("utf-8", "replace")[-400:]

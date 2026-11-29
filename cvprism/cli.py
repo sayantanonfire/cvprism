@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import platform
 import shutil
 import sys
@@ -38,6 +39,14 @@ def _cfg() -> dict:
 
 @app.callback(invoke_without_command=True)
 def _main(version: bool = typer.Option(False, "--version", help="Show version and exit.")) -> None:
+    # Pipes and redirects on Windows default to a legacy code page that can't encode "→" or accents;
+    # interactive consoles already use Unicode, so only non-terminal streams are switched to UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if not stream.isatty() and (stream.encoding or "").lower().replace("-", "") != "utf8":
+                stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
     if version:
         typer.echo(f"cvprism {__version__}")
         raise typer.Exit()
@@ -658,6 +667,82 @@ def verify_cmd(
             _fail("The signature does not match those keys: this CV was not signed by that person.")
         typer.echo(f"Signed by {'GitHub user ' + github if github else 'the key in ' + keys.name}.")
     typer.echo("This proves the file was not changed. Check the proof links for the claims themselves.")
+
+
+ai_app = typer.Typer(help="Choose the AI cvprism uses: Claude, Gemini, OpenAI, a local model, or any CLI.",
+                     no_args_is_help=True)
+app.add_typer(ai_app, name="ai")
+
+
+@ai_app.command("use")
+def ai_use(
+    provider: str = typer.Argument(..., help="claude | gemini | openai | ollama | lmstudio | openrouter | command"),
+    model: Optional[str] = typer.Option(None, "--model", help="Model name for that provider."),
+    base_url: Optional[str] = typer.Option(None, "--base-url", help="Override the API address."),
+    api_key_env: Optional[str] = typer.Option(None, "--api-key-env",
+                                              help="Name of the environment variable holding your key (never the key)."),
+    command: Optional[str] = typer.Option(None, "--command", help="For 'command': the CLI to run, e.g. \"gemini\"."),
+) -> None:
+    """Switch AI provider. API keys are read from environment variables and never written to disk."""
+    cfg = _cfg()
+    preset = llm.PRESETS.get(provider)
+    if preset is None:
+        _fail(f"Unknown provider. Choose one of: {', '.join(llm.PRESETS)}")
+    if provider == "command" and not command:
+        _fail("Give the command, e.g. --command \"gemini\" (it must read the prompt on stdin and print JSON).")
+    if preset["backend"] == "openai" and not model:
+        _fail(f"Give a model name, e.g. cvprism ai use {provider} --model <name>")
+    ex = dict(cfg.get("extraction") or {})
+    for k in ("backend", "base_url", "api_key_env", "command"):
+        ex.pop(k, None)
+    ex.update({k: v for k, v in preset.items() if v is not None})
+    if base_url:
+        ex["base_url"] = base_url
+    if api_key_env:
+        ex["api_key_env"] = api_key_env
+    if command:
+        ex["command"] = command
+    if model:
+        ex["model"] = model
+    elif provider == "claude":
+        ex["model"] = "haiku"
+    cfg["extraction"] = ex
+    config.save_device(cfg)
+    typer.echo(f"cvprism now uses {provider}" + (f" ({model})" if model else ""))
+    if ex.get("api_key_env"):
+        typer.echo(f"Set your key in the environment variable {ex['api_key_env']} (it is never stored by cvprism).")
+
+
+@ai_app.command("status")
+def ai_status() -> None:
+    """Show which AI cvprism uses."""
+    _cfg()
+    s = llm._settings()
+    name = llm.backend_name()
+    label = {"openai": "openai-compatible API", "command": "command-line AI", "claude": "Claude Code CLI"}.get(name, name)
+    typer.echo(f"backend: {label}")
+    if name == "openai":
+        typer.echo(f"endpoint: {s.get('base_url')}\nmodel: {s.get('model')}")
+        if s.get("api_key_env"):
+            typer.echo(f"key from: ${s['api_key_env']} ({'set' if os.environ.get(s['api_key_env']) else 'NOT set'})")
+    elif name == "command":
+        typer.echo(f"command: {s.get('command')}")
+    else:
+        typer.echo(f"model: {s.get('model') or 'account default'}")
+
+
+@app.command("export")
+def export_cmd(
+    fmt: str = typer.Option("json", "--format", help="json (full cvprism backup) or jsonresume (open standard)."),
+    out: Path = typer.Option(..., "--out", help="File to write."),
+) -> None:
+    """Export everything you own: a full JSON backup, or JSON Resume for other resume tools."""
+    from .compile.export import write
+
+    if fmt not in ("json", "jsonresume"):
+        _fail("--format must be json or jsonresume")
+    p = write(_cfg(), fmt, out)
+    typer.echo(f"wrote {p} ({p.stat().st_size / 1024:.0f} KB)")
 
 
 @app.command("context")
