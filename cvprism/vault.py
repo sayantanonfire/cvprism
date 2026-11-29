@@ -65,7 +65,7 @@ def init_vault(path: Path, vault_id: str | None = None) -> str:
     for sub in ("inbox", "roles", "market"):
         (path / sub).mkdir(exist_ok=True)
     # written here, not shipped as package data: setuptools globs skip dotfiles
-    (path / ".gitignore").write_text("build/\nstaging/\n*.tmp\n", encoding="utf-8", newline="\n")
+    (path / ".gitignore").write_text("build/\nstaging/\nMy CVs/\n*.tmp\n", encoding="utf-8", newline="\n")
     _write_json(path / "vault.json", {"v": 1, "vault_id": vid, "created": now})
     _write_json(path / "hub.json", {"v": 1, "hub_device_id": None, "epoch": 1})
     _write_json(path / "registry.json", {"v": 1, "vault_id": vid, "epoch": 1, "rev": 0, "generated": now, "skills": {}})

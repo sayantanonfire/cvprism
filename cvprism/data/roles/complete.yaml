@@ -1,0 +1,12 @@
+# Complete CV: everything you have evidence for, research and industry alike. A good master copy.
+v: 1
+id: complete
+title: Complete CV
+sections: [summary, experience, projects, publications, education, talks, fieldwork, teaching, awards, skills, certifications]
+include: {min_depth: 2}
+weights: {delivery: 0.7, results: 0.9, publications: 0.7, research: 0.7, recency: 0.5, depth: 0.8}
+vocabulary: []
+limits: {pages: 4, bullets_per_position: 8, skills_max: 40, cards_to_llm: 100}
+template: classic
+outputs: [pdf, docx, md]
+tone: clear, factual, past tense

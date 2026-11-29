@@ -277,7 +277,18 @@ def build_cv(cfg: dict, role_name: str, *, use_llm: bool = True, formats: list[s
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out = (out_root or vault / "build" / role["id"]) / stamp
-    out.mkdir(parents=True, exist_ok=True)
+    n = 2
+    while out.exists():  # two builds in the same second must not mix their files
+        out = out.with_name(f"{stamp}-{n}")
+        n += 1
+    out.mkdir(parents=True)
+    from .. import activity as _activity
+
+    act = _activity.for_vault(vault)
+    if act:
+        (out / "commit-activity.svg").write_text(act[0], encoding="utf-8")
+        (out / "commit-activity.txt").write_text(act[1] + "\n", encoding="utf-8")
+        log.append(f"activity: {act[1]}")
     pubs = publications(vault, profile)
     per_pos = int(role["limits"]["bullets_per_position"])
     cv = assemble(profile, role, bullets, selected, registry, pubs, cards_by_id, per_pos)
@@ -379,4 +390,10 @@ def build_cv(cfg: dict, role_name: str, *, use_llm: bool = True, formats: list[s
             raise BuildError(f"CV built in {out}, but publishing failed: {e}") from e
         log.append(f"published verify page: {url}")
     (out / "build.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    if out_root is None:
+        from .. import cloud
+
+        mine = cloud.refresh_my_cvs(vault, out, role, (profile.get("person") or {}).get("name") or "")
+        log.append(f"latest copy: {mine}")
+        log += cloud.auto_update(cfg)
     return BuildResult(out_dir=out, log=log, meta=meta)
