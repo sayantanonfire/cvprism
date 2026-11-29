@@ -37,8 +37,10 @@ So your first CV isn't empty, start from what already exists. Use any of these, 
 | Source | Command | What it adds |
 | --- | --- | --- |
 | LinkedIn | `cvprism import-linkedin Basic_LinkedInDataExport.zip` | Jobs, education, skills, with the dates you worked there |
-| Your old CV (Word or PDF) | `cvprism import-cv old_cv.docx` | Jobs and achievements |
+| Your old CVs (Word, PDF, text) | `cvprism import-cv old_cv.docx`, or a whole folder: `cvprism import-cv "C:\Old CVs"` | Achievements, dated by the job they appear under. Lines repeated across CV versions are read once, and files already imported are skipped, so re-running costs nothing |
 | ORCID | `cvprism import-orcid 0000-0002-1825-0097` | Your publications |
+| Google Scholar | Export BibTeX (My profile › select all › Export › BibTeX), then `cvprism import-bibtex citations.bib` | Your publications |
+| Your links | `cvprism profile link linkedin https://www.linkedin.com/in/you` (also `scholar`, `github`, `orcid`, `website`), or the app's Import page | Shown at the top of every CV |
 | Something you remember | `cvprism log "Led a 10-day field survey" --when 2021-06` | One achievement, dated when it happened |
 
 Each piece of evidence becomes a small **evidence card**: one sentence, the skills it shows, and how deep you went (L1 used → L5 published or taught).

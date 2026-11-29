@@ -148,6 +148,29 @@ def _rcv_date(v) -> str | int | None:
     return v if re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", v) else None
 
 
+_NETS = [("LinkedIn", r"linkedin\.com/in/([^/?#]+)"), ("GitHub", r"github\.com/([^/?#]+)/?$"),
+          ("GitLab", r"gitlab\.com/([^/?#]+)/?$"), ("Google Scholar", r"scholar\.google\.[a-z.]+/citations\?.*\buser=([\w-]+)"),
+          ("ORCID", r"orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])"), ("ResearchGate", r"researchgate\.net/profile/([^/?#]+)"),
+          ("StackOverflow", r"stackoverflow\.com/users/(\d+/[^/?#]+)"), ("X", r"(?:x|twitter)\.com/([^/?#]+)/?$"),
+          ("YouTube", r"youtube\.com/@([^/?#]+)")]
+
+
+def social_networks(links: list[dict]) -> tuple[list[dict], list[str]]:
+    """Profile links -> RenderCV social networks (icons + names in the PDF header), other links -> websites."""
+    nets, sites = [], []
+    for l in links:
+        url = str(l.get("url") or "")
+        for name, pat in _NETS:
+            m = re.search(pat, url, re.I)
+            if m:
+                nets.append({"network": name, "username": m.group(1)})
+                break
+        else:
+            if url:
+                sites.append(url)
+    return nets, sites
+
+
 def to_rendercv(cv: dict, theme: str) -> dict:
     p = cv["person"]
     out = {"name": p["name"]}
@@ -156,9 +179,11 @@ def to_rendercv(cv: dict, theme: str) -> dict:
     for k in ("location", "email", "phone"):
         if p.get(k):
             out[k] = p[k]
-    links = p.get("links") or []
-    if links:
-        out["website"] = links[0]["url"]
+    nets, sites = social_networks(p.get("links") or [])
+    if nets:
+        out["social_networks"] = nets
+    if sites:
+        out["website"] = sites[0]
     sections = {}
     for sec in cv["sections"]:
         items = []

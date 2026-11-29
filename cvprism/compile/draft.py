@@ -64,6 +64,17 @@ def skills_section(cards: list[dict], registry: dict, role: dict) -> list[dict]:
     for c in cards:
         for s in c["s"]:
             weight[s] += 1 + int(c["d"]) / 5
+    # current skills first: used in the last 12 months, or asked for by job postings you saved (role vocabulary)
+    from datetime import datetime, timedelta, timezone
+
+    recent = (datetime.now(timezone.utc) - timedelta(days=365)).strftime("%Y-%m-%d")
+    wanted = {str(v).lower() for v in role.get("vocabulary") or []}
+    for s in list(weight):
+        meta = reg.get(s) or {}
+        if str(meta.get("last") or "") >= recent:
+            weight[s] += 3
+        if s in wanted or str(meta.get("name") or display_name(s)).lower() in wanted:
+            weight[s] += 3
     groups: dict[str, list[str]] = defaultdict(list)
     limit = int((role.get("limits") or {}).get("skills_max", 24))
     priority = [s for s in role.get("x_priority_skills") or [] if s in reg]  # JD skills with evidence first

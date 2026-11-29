@@ -259,3 +259,17 @@ def h_escape(v):
     import html as _h
 
     return _h.escape(v, quote=True)
+
+
+def test_links_form_saves_profile_links(hub):
+    s, _, tmp = hub
+    from cvprism import yamlio
+
+    c = Client(s).login()
+    code, body, _ = c.post("/links", {"linkedin": "https://www.linkedin.com/in/asha", "scholar": "",
+                                      "github": "", "orcid": "", "website": ""})
+    assert code == 200 and "Links saved" in body and "linkedin.com/in/asha" in body
+    links = yamlio.load(tmp / "vault" / "profile.yaml")["person"]["links"]
+    assert {"label": "LinkedIn", "url": "https://www.linkedin.com/in/asha"} in links
+    code, body, _ = c.post("/links", {"linkedin": "javascript:alert(1)"})
+    assert code == 400

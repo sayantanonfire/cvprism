@@ -207,7 +207,9 @@ Office account, personal account, and the office GitLab that never reaches GitHu
 | --- | --- |
 | Do everything in the browser | `cvprism app` (or double-click `start.bat`) |
 | Start from my LinkedIn profile | `cvprism import-linkedin Basic_LinkedInDataExport.zip` |
-| Start from my old CV | `cvprism import-cv old_cv.docx` |
+| Start from my old CVs | `cvprism import-cv old_cv.docx` or a whole folder (repeats are skipped) |
+| Add LinkedIn / Google Scholar links | `cvprism profile link linkedin https://…` |
+| Add Google Scholar publications | `cvprism import-bibtex citations.bib` |
 | Add my publications | `cvprism import-orcid 0000-0002-1825-0097` |
 | Record something by hand | `cvprism log "Led a 10-day field survey"` (or `/cv-log` inside Claude Code) |
 | Capture automatically from now on | `cvprism install` (undo any time with `cvprism uninstall`) |

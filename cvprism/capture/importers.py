@@ -30,6 +30,8 @@ class ImportReport:
     positions: int = 0
     education: int = 0
     certifications: int = 0
+    skipped_files: int = 0
+    skipped_lines: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -202,26 +204,115 @@ def cv_text(path: Path) -> tuple[str, list[str]]:
     return text, bullets
 
 
+_MON = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+_ONE = rf"(?:{_MON}\s+(\d{{4}})|(\d{{1,2}})/(\d{{4}})|(\d{{4}}))"
+_RANGE = re.compile(rf"{_ONE}\s*(?:-|–|—|to)\s*(?:{_ONE}|present|current|now|today)", re.I)
+_MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                                       "dec"), 1)}
+_BULLET = re.compile(r"^\s*[-*•●▪]\s+")
+CV_SUFFIXES = (".docx", ".md", ".txt", ".pdf")
+
+
+def _range_start(line: str) -> str | None:
+    m = _RANGE.search(line)
+    if not m or len(line) > 140:
+        return None
+    mon, y1, mm, y2, y3 = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
+    if y1:
+        return f"{y1}-{_MONTHS[mon.lower()[:3]]:02d}"
+    if y2 and 1 <= int(mm) <= 12:
+        return f"{y2}-{int(mm):02d}"
+    return y3
+
+
+def cv_sections(text: str) -> list[tuple[str | None, list[str]]]:
+    """Split a CV into (start date of the job/study it belongs to, lines). Lines before any dated header: None."""
+    out: list[tuple[str | None, list[str]]] = [(None, [])]
+    for ln in text.splitlines():
+        if not ln.strip():
+            continue
+        start = _range_start(ln)
+        if start:
+            out.append((start, []))
+        else:
+            out[-1][1].append(ln.strip())
+    return [(w, ls) for w, ls in out if ls]
+
+
+def _norm_line(s: str) -> str:
+    import hashlib
+
+    return hashlib.sha1(re.sub(r"[^a-z0-9]+", " ", _BULLET.sub("", s).lower()).strip().encode()).hexdigest()[:12]
+
+
+def _import_state() -> tuple[Path, dict]:
+    from .. import paths
+
+    f = paths.home() / "state" / "imported_cvs.json"
+    data = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    return f, {"files": set(data.get("files", [])), "lines": set(data.get("lines", []))}
+
+
 def import_cv(path: Path, cfg: dict, *, use_llm: bool = True) -> ImportReport:
-    rep = ImportReport()
+    """Import one old CV or a whole folder of them (oldest file first).
+
+    To save tokens, a file imported before is skipped entirely, and lines already seen in any earlier CV are
+    removed before anything is sent to the AI. Lines under a dated job header get that date as the work date.
+    """
+    import hashlib
+
     path = Path(path)
-    if not path.is_file():
+    if path.is_dir():
+        files = sorted((f for f in path.rglob("*") if f.suffix.lower() in CV_SUFFIXES and f.is_file()),
+                       key=lambda f: (f.stat().st_mtime, f.name))
+    elif path.is_file():
+        files = [path]
+    else:
         raise FileNotFoundError(path)
-    text, bullets = cv_text(path)
+    rep = ImportReport()
+    state_file, state = _import_state()
     known = load_knowledge(cfg["device_id"])
     redactor = load_redactor(cfg)
-    if use_llm:
+    ai_ok = use_llm
+    for f in files:
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        if digest in state["files"]:
+            rep.skipped_files += 1
+            continue
         try:
-            chunks = [text[i:i + 6000] for i in range(0, len(text), 6000)] or [""]
-            for ch in chunks:
-                for cand in _llm_cards(ch, "existing CV", cfg, known):
-                    _emit(cand, cfg, known, redactor, rep, ch, None, ref="cv-import")
-            return rep
-        except llm.LLMUnavailable as e:
-            rep.notes.append(f"Claude unavailable ({e}); used keyword matching on bullet points")
-    for b in bullets:
-        if len(b) >= 8:
-            _text_cards(b, "cv-import", None, cfg, known, redactor, rep, use_llm=False, fallback_txt=b[:220])
+            text, _ = cv_text(f)
+        except ValueError as e:
+            rep.notes.append(f"{f.name}: {e}")
+            continue
+        for when, lines in cv_sections(text):
+            new = []
+            for ln in lines:
+                h = _norm_line(ln)
+                if h in state["lines"] or len(ln) < 8:
+                    rep.skipped_lines += h in state["lines"]
+                    continue
+                state["lines"].add(h)
+                new.append(ln)
+            if not new:
+                continue
+            if ai_ok:
+                try:
+                    block = "\n".join(new)
+                    for ch in [block[i:i + 6000] for i in range(0, len(block), 6000)]:
+                        for cand in _llm_cards(ch, "existing CV", cfg, known):
+                            _emit(cand, cfg, known, redactor, rep, ch, when, ref="cv-import")
+                    continue
+                except llm.LLMUnavailable as e:
+                    ai_ok = False
+                    rep.notes.append(f"AI unavailable ({e}); used keyword matching on bullet points")
+            for b in new:
+                if _BULLET.match(b) or f.suffix.lower() == ".docx":
+                    b = _BULLET.sub("", b)
+                    _text_cards(b, "cv-import", when, cfg, known, redactor, rep, use_llm=False, fallback_txt=b[:220])
+        state["files"].add(digest)
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(json.dumps({"files": sorted(state["files"]), "lines": sorted(state["lines"])}),
+                          encoding="utf-8")
     return rep
 
 

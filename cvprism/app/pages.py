@@ -127,7 +127,8 @@ numbers are kept only if you type them.</p>{message(msg, error)}
 <button type="submit">Save evidence</button></form>"""
 
 
-def import_form(msg: str = "", error: bool = False) -> str:
+def import_form(msg: str = "", error: bool = False, links: dict | None = None) -> str:
+    links = links or {}
     return f"""<h1>Bring in what you have</h1><p class="lede">Start from your LinkedIn data or an old CV. Imported
 lines are marked for review, because they're self-reported.</p>{message(msg, error)}
 <form class="card" method="post" action="/import" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{csrf}}">
@@ -136,8 +137,16 @@ lines are marked for review, because they're self-reported.</p>{message(msg, err
 <option value="cv">An old CV (.docx, .md, .txt or .pdf)</option></select>
 <label for="file">File<span class="hint">LinkedIn: Settings → Data privacy → Get a copy of your data.</span></label>
 <input type="file" id="file" name="file" required>
-<label class="check"><input type="checkbox" name="use_ai"> Let Claude read it more carefully (slower)</label>
-<button type="submit">Import</button></form>"""
+<label class="check"><input type="checkbox" name="use_ai"> Let the AI read it more carefully (slower)</label>
+<button type="submit">Import</button></form>
+<p class="muted">Several old CVs? Upload them one by one, oldest first. Lines already seen in an earlier CV are
+skipped automatically, so nothing is read twice.</p>
+<h2>Your links</h2><p class="muted">Shown at the top of every CV. Leave a box empty to remove that link.</p>
+<form class="card" method="post" action="/links"><input type="hidden" name="csrf" value="{{csrf}}">
+{''.join(f"<label for='{k}'>{t}</label><input type='url' id='{k}' name='{k}' value='{h(links.get(t, ''))}' placeholder='https://'>"
+         for k, t in (("linkedin", "LinkedIn"), ("scholar", "Google Scholar"), ("github", "GitHub"), ("orcid", "ORCID"),
+                      ("website", "Website")))}
+<button type="submit">Save links</button></form>"""
 
 
 def projects_page(projects: list[dict], is_hub: bool, msg: str = "", error: bool = False) -> str:
