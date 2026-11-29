@@ -26,3 +26,8 @@ Thumbs.db
 # generated at docs build time from CONTRIBUTING.md
 docs/contributing.md
 site/
+
+# never commit account secrets or recovery codes
+z_pypl_Recovery_Codes/
+*Recovery-Codes*
+*recovery-codes*
