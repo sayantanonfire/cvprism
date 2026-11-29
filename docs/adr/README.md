@@ -23,5 +23,6 @@ Each ADR records one non-obvious choice: its context, the decision, the alternat
 | [017](ADR-017-signed-builds-open-spec.md) | Signed builds with existing SSH keys, and an open manifest specification | Accepted |
 | [018](ADR-018-local-app.md) | A local, server-rendered browser app for non-developers | Accepted |
 | [019](ADR-019-windows-bundle.md) | A no-install Windows download built from the official embeddable Python | Accepted |
+| [020](ADR-020-context-ledger.md) | The evidence ledger is the product: portable, chronological and AI-neutral | Accepted |
 
 Template: Context → Decision → Alternatives considered → Consequences.

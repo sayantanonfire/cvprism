@@ -51,6 +51,7 @@ One immutable fact about the user's capability. Cards are never edited. A correc
 | `flags` | `needs_metric`, `needs_review`, `low_confidence`, `manual_raw` | no |
 | `sup` | IDs this card supersedes | no |
 | `lnk` | Public proof URLs (https, max 5); see [Verifiable CVs](guide/verifiable-cvs.md) | no |
+| `w` | When the work happened (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`); `t` is when it was recorded | no |
 | `lang` | BCP-47, default `en` | no |
 
 ### Canonical form for `id`

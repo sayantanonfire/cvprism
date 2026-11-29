@@ -137,6 +137,19 @@ This builds four CVs for a made-up person in about ten seconds, completely offli
   <img src="docs/assets/terminal.svg" alt="Terminal: logging an achievement creates a card; logging it again only updates a counter; building for a job posting reports 7 skills with evidence and 6 gaps" width="88%">
 </p>
 
+## 🧠 Your career context, for any AI
+
+The CV is one view. The real asset is your **evidence ledger**: a dated, deduplicated record of what you built and learned on every computer, in plain files you own (about 350 bytes per piece of evidence). Use it with any AI:
+
+```bash
+cvprism context --jd posting.txt --max-tokens 3000 --out ctx.md   # paste into Claude, Gemini, ChatGPT…
+claude mcp add cvprism -- cvprism mcp                              # or let MCP assistants query it directly
+cvprism ai use ollama --model llama3.1                             # or run cvprism's own AI steps locally
+cvprism timeline --skill hec-ras                                   # L3 (2024-06) → L4 (2025-11)
+```
+
+[Read more: your ledger with any AI](https://sayantanonfire.github.io/cvprism/guide/any-ai/)
+
 ## 🛠️ Everyday use
 
 | I want to… | Command |
@@ -153,6 +166,9 @@ This builds four CVs for a made-up person in about ten seconds, completely offli
 | Link a project's public repo | `cvprism project set flood-copilot --public --url https://github.com/you/flood-copilot` |
 | Add proof outside git | `cvprism link <card-id> https://doi.org/…` |
 | Publish a verify page | `cvprism build --role academic --publish` |
+| Give my context to any AI | `cvprism context --max-tokens 4000 --out ctx.md` |
+| See how my skills grew | `cvprism timeline` |
+| Back up / move my data | `cvprism export --format json --out backup.json` |
 | Check that everything works | `cvprism doctor` |
 
 Five starter roles are included: `academic`, `industry-ds`, `applied-ai`, `hydrodynamics`, `geospatial`. Adding your own means copying one small text file. See [Building CVs](https://sayantanonfire.github.io/cvprism/guide/building-cvs/).

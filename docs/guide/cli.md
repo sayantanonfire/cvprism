@@ -31,6 +31,10 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `demo`: Build sample CVs (3 roles + a job posting)...
 * `link`: Attach a public proof link to an existing...
 * `verify`: Check a CV file against its published...
+* `export`: Export everything you own: a full JSON...
+* `context`: Your career evidence as compact,...
+* `timeline`: Your growth over time: year by year, or...
+* `mcp`: Run the MCP server on stdio so any...
 * `app`: Open cvprism in your browser: add...
 * `roles`: List starter roles and the roles in your...
 * `sync`: Push this device&#x27;s cards to every...
@@ -38,6 +42,7 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `purge`: Erase a card everywhere this device can...
 * `market`: Market intel: recurring phrases from job...
 * `project`: Projects: public (linked), private or local.
+* `ai`: Choose the AI cvprism uses: Claude,...
 * `hub`: Hub-only operations: merge, rebuild, promote.
 
 ## `cvprism init`
@@ -86,6 +91,7 @@ $ cvprism log [OPTIONS] {text}
 * `--project <str>`: Project alias (mapped to a display name in profile.yaml).
 * `--raw`: Skip Claude; store your words as-is.
 * `--link <list[str]>`: Public proof URL, e.g. a DOI, PyPI page or video (repeatable).
+* `--when <str>`: When the work happened: YYYY, YYYY-MM or YYYY-MM-DD.
 * `--help`: Show this message and exit.
 
 ## `cvprism status`
@@ -330,6 +336,72 @@ $ cvprism verify [OPTIONS] {file}
 * `--keys <path>`: Also check the signature against SSH public keys in this file.
 * `--help`: Show this message and exit.
 
+## `cvprism export`
+
+Export everything you own: a full JSON backup, or JSON Resume for other resume tools.
+
+**Usage**:
+
+```console
+$ cvprism export [OPTIONS]
+```
+
+**Options**:
+
+* `--format <str>`: json (full cvprism backup) or jsonresume (open standard).  [default: json]
+* `--out <path>`: File to write.  [required]
+* `--help`: Show this message and exit.
+
+## `cvprism context`
+
+Your career evidence as compact, chronological context for any AI (Claude, Gemini, Codex, ChatGPT, local).
+
+**Usage**:
+
+```console
+$ cvprism context [OPTIONS]
+```
+
+**Options**:
+
+* `--max-tokens <int range>`: Token budget for the output.  [default: 4000; x&gt;=200]
+* `--role <str>`: Focus on a role profile.
+* `--jd <path>`: Focus on a job posting (text file).
+* `--since <str>`: Only evidence from YYYY or YYYY-MM onwards.
+* `--format <str>`: md (paste into any AI) or json.  [default: md]
+* `--out <path>`: Write to a file instead of the screen.
+* `--help`: Show this message and exit.
+
+## `cvprism timeline`
+
+Your growth over time: year by year, or one skill&#x27;s depth milestones.
+
+**Usage**:
+
+```console
+$ cvprism timeline [OPTIONS]
+```
+
+**Options**:
+
+* `--skill <str>`: Show how one skill grew over time.
+* `--since <str>`: YYYY or YYYY-MM.
+* `--help`: Show this message and exit.
+
+## `cvprism mcp`
+
+Run the MCP server on stdio so any MCP-capable AI assistant can read your evidence and build CVs.
+
+**Usage**:
+
+```console
+$ cvprism mcp [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
 ## `cvprism app`
 
 Open cvprism in your browser: add evidence, import, manage projects and build CVs without a terminal.
@@ -538,6 +610,61 @@ Show projects, their visibility and folder mappings on this computer.
 
 ```console
 $ cvprism project list [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+## `cvprism ai`
+
+Choose the AI cvprism uses: Claude, Gemini, OpenAI, a local model, or any CLI.
+
+**Usage**:
+
+```console
+$ cvprism ai [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `use`: Switch AI provider.
+* `status`: Show which AI cvprism uses.
+
+### `cvprism ai use`
+
+Switch AI provider. API keys are read from environment variables and never written to disk.
+
+**Usage**:
+
+```console
+$ cvprism ai use [OPTIONS] {provider}
+```
+
+**Arguments**:
+
+* `provider <str>`: claude | gemini | openai | ollama | lmstudio | openrouter | command  [required]
+
+**Options**:
+
+* `--model <str>`: Model name for that provider.
+* `--base-url <str>`: Override the API address.
+* `--api-key-env <str>`: Name of the environment variable holding your key (never the key).
+* `--command <str>`: For &#x27;command&#x27;: the CLI to run, e.g. &quot;gemini&quot;.
+* `--help`: Show this message and exit.
+
+### `cvprism ai status`
+
+Show which AI cvprism uses.
+
+**Usage**:
+
+```console
+$ cvprism ai status [OPTIONS]
 ```
 
 **Options**:

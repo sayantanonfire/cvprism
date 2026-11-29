@@ -60,6 +60,38 @@ def collect_from(adapter, vault: Path, purged: set[str]) -> int:
     return n
 
 
+def read_usage(vault: Path) -> dict[str, dict[str, int]]:
+    f = vault / "usage.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+
+
+def aggregate_usage(vault: Path) -> bool:
+    """Combine every device's latest monthly rollup into vault/usage.json: {skill: {month: count}}."""
+    latest: dict[tuple, dict] = {}
+    for f in sorted((vault / "inbox").glob("*/usage.jsonl")):
+        for ln in complete_lines(f.read_bytes()):
+            try:
+                row = json.loads(ln)
+            except json.JSONDecodeError:
+                continue
+            if row.get("k") != "usage" or row.get("dev") != f.parent.name or not isinstance(row.get("s"), dict):
+                continue
+            key = (row["dev"], str(row.get("m", ""))[:7])
+            if key not in latest or str(row.get("t", "")) >= str(latest[key].get("t", "")):
+                latest[key] = row
+    usage: dict[str, dict[str, int]] = {}
+    for (_dev, month), row in sorted(latest.items()):
+        for skill, n in row["s"].items():
+            if isinstance(n, int) and n > 0:
+                usage.setdefault(skill, {})
+                usage[skill][month] = usage[skill].get(month, 0) + n
+    usage = {s: dict(sorted(m.items())) for s, m in sorted(usage.items())}
+    if usage == read_usage(vault):
+        return False
+    atomic_write(vault / "usage.json", json.dumps(usage, indent=1) + "\n")
+    return True
+
+
 def _validate(line: str, dev: str) -> tuple[dict | None, str | None]:
     try:
         c = json.loads(line)
@@ -113,6 +145,8 @@ def merge(cfg: dict, adapters: list | None = None, *, rebuild: bool = False) -> 
         qseen = {json.loads(ln)["raw"] for ln in complete_lines(qfile.read_bytes())} if qfile.is_file() else set()
         qnew = []
         for f in sorted(dev_dir.glob("*.jsonl")):
+            if f.name == "usage.jsonl":
+                continue  # monthly usage rollups are aggregated separately below
             for ln in complete_lines(f.read_bytes()):
                 c, why = _validate(ln, dev_dir.name)
                 if c is None:
@@ -129,6 +163,7 @@ def merge(cfg: dict, adapters: list | None = None, *, rebuild: bool = False) -> 
             with qfile.open("a", encoding="utf-8", newline="\n") as fh:
                 fh.write("".join(q + "\n" for q in qnew))
 
+    usage_changed = aggregate_usage(vault)
     known = Knowledge().add_cards(kept_existing)
     new = []
     for c in sorted(candidates.values(), key=lambda c: (c["t"], c["id"])):
@@ -151,13 +186,13 @@ def merge(cfg: dict, adapters: list | None = None, *, rebuild: bool = False) -> 
 
     reg_file = vault / "registry.json"
     reg = json.loads(reg_file.read_text(encoding="utf-8")) if reg_file.is_file() else {"rev": 0}
-    if new or rewrite or reg.get("rev", 0) == 0:
+    if new or rewrite or usage_changed or reg.get("rev", 0) == 0:
         from .registry import build_registry
 
         hub = json.loads((vault / "hub.json").read_text(encoding="utf-8"))
         rev = int(reg.get("rev", 0)) + 1 if int(reg.get("epoch", hub["epoch"])) == int(hub["epoch"]) else 1
         new_reg = build_registry(read_cards(vault), vault_id=cfg["vault_id"], epoch=hub["epoch"], rev=rev,
-                                 generated=_now())
+                                 generated=_now(), usage=read_usage(vault))
         atomic_write(reg_file, json.dumps(new_reg, indent=1, ensure_ascii=False) + "\n")
         rep.rev = rev
     else:

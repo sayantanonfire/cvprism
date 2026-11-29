@@ -97,6 +97,10 @@ def sync(cfg: dict) -> SyncReport:
             rep.add(f"demoted to spoke: {other['hub_device_id']} is hub at epoch {other['epoch']}")
 
     ob = Outbox(paths.outbox_dir(), cfg["device_id"])
+    from ..novelty.counters import Counters
+    from ..vault import utcnow
+
+    ob.write_usage(Counters(paths.counters_file()).by_month(), utcnow())
     purged = local_purged()
     for a in adapters:
         try:

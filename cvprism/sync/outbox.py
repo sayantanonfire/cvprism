@@ -40,8 +40,35 @@ class Outbox:
             os.fsync(f.fileno())
         return path
 
+    USAGE = "usage.jsonl"
+
     def files(self) -> list[Path]:
-        return sorted(self.dir.glob("*.jsonl")) if self.dir.is_dir() else []
+        """Card files only (YYYY-MM.jsonl)."""
+        return sorted(p for p in self.dir.glob("*.jsonl") if p.name != self.USAGE) if self.dir.is_dir() else []
+
+    def sync_files(self) -> list[Path]:
+        """Everything a transport carries: card files plus the usage rollup."""
+        extra = [self.dir / self.USAGE] if (self.dir / self.USAGE).is_file() else []
+        return self.files() + extra
+
+    def write_usage(self, by_month: dict[str, dict[str, int]], now: str) -> int:
+        """Append one line per month whose counts changed since the last line (append-only, ADR-001)."""
+        path = self.dir / self.USAGE
+        latest: dict[str, dict] = {}
+        if path.is_file():
+            for row in iter_jsonl(path):
+                latest[row.get("m")] = row.get("s") or {}
+        lines = []
+        for month in sorted(by_month):
+            if latest.get(month) != by_month[month]:
+                lines.append(json.dumps({"v": 1, "k": "usage", "dev": self.device_id, "m": month,
+                                         "s": dict(sorted(by_month[month].items())), "t": now},
+                                        separators=(",", ":")) + "\n")
+        if lines:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8", newline="\n") as f:
+                f.write("".join(lines))
+        return len(lines)
 
     def iter_cards(self) -> Iterator[dict]:
         for f in self.files():

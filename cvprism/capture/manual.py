@@ -78,6 +78,7 @@ def log_entry(
     raw: bool = False,
     now: str | None = None,
     links: list[str] | None = None,
+    when: str | None = None,
 ) -> LogResult:
     out = LogResult(card=None)
     if os.environ.get("CVPRISM_EXTRACTING"):
@@ -85,6 +86,10 @@ def log_entry(
         return out
     from ..compile.evidence import is_https
 
+    import re as _re
+
+    if when and not _re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", when):
+        raise LogError("--when must look like YYYY, YYYY-MM or YYYY-MM-DD (when the work happened).")
     bad = [u for u in links or [] if not is_https(u)]
     if bad:
         raise LogError(f"Links must be public https:// URLs: {', '.join(bad)}")
@@ -118,7 +123,7 @@ def log_entry(
             raise LogError("Could not identify a skill; pass --skill.")
     # manual entries are the user's own words: deny-list scrubbing applies, but never drop silently
     oc = build_and_emit(fields, cfg=cfg, known=known, src="manual", source_text=text, redactor=load_redactor(cfg),
-                        r=r, flags=flags, ctx=ctx, work=work, now=now, links=links)
+                        r=r, flags=flags, ctx=ctx, work=work, now=now, links=links, when=when)
     if oc.dropped:
         raise LogError(f"Card not saved: {oc.dropped}")
     out.messages += oc.messages
