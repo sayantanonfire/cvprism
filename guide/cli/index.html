@@ -770,6 +770,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-import-bibtex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism import-bibtex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -898,6 +909,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cvprism-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism profile
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cvprism profile">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-profile-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism profile link
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-profile-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism profile links
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1647,6 +1697,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-import-bibtex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism import-bibtex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1775,6 +1836,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cvprism-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism profile
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cvprism profile">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-profile-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism profile link
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-profile-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism profile links
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2099,8 +2199,9 @@
 <li><code>show</code>: Pretty-print the most recent cards from...</li>
 <li><code>build</code>: Build a tailored CV on the hub.</li>
 <li><code>import-linkedin</code>: Bootstrap profile facts and evidence cards...</li>
-<li><code>import-cv</code>: Turn an existing CV into evidence cards...</li>
+<li><code>import-cv</code>: Turn old CVs into dated evidence cards...</li>
 <li><code>import-orcid</code>: Fetch your public ORCID works and add new...</li>
+<li><code>import-bibtex</code>: Add publications from a BibTeX file...</li>
 <li><code>demo</code>: Build sample CVs (3 roles + a job posting)...</li>
 <li><code>link</code>: Attach a public proof link to an existing...</li>
 <li><code>verify</code>: Check a CV file against its published...</li>
@@ -2113,6 +2214,7 @@
 <li><code>sync</code>: Push this device&#x27;s cards to every...</li>
 <li><code>suppress</code>: Hide a card from merge and compile without...</li>
 <li><code>purge</code>: Erase a card everywhere this device can...</li>
+<li><code>profile</code>: Your profile links (LinkedIn, Google...</li>
 <li><code>market</code>: Market intel: recurring phrases from job...</li>
 <li><code>project</code>: Projects: public (linked), private or local.</li>
 <li><code>cloud</code>: Keep a &#x27;CV Prism&#x27; folder in Google Drive...</li>
@@ -2263,13 +2365,13 @@
 <li><code>--help</code>: Show this message and exit.</li>
 </ul>
 <h2 id="cvprism-import-cv"><code>cvprism import-cv</code><a class="headerlink" href="#cvprism-import-cv" title="Permanent link">&para;</a></h2>
-<p>Turn an existing CV into evidence cards (flagged for review).</p>
+<p>Turn old CVs into dated evidence cards (flagged for review). Repeats are skipped, so re-running is free.</p>
 <p><strong>Usage</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>import-cv<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">{</span>path<span class="o">}</span>
 </code></pre></div>
 <p><strong>Arguments</strong>:</p>
 <ul>
-<li><code>path &lt;path&gt;</code>: Existing CV: .md, .txt, .docx (or .pdf with pypdf installed).  [required]</li>
+<li><code>path &lt;path&gt;</code>: An old CV (.md, .txt, .docx, .pdf) or a folder of them.  [required]</li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul>
@@ -2284,6 +2386,19 @@
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>orcid &lt;str&gt;</code>: Your ORCID iD, e.g. 0000-0002-1825-0097.  [required]</li>
+</ul>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h2 id="cvprism-import-bibtex"><code>cvprism import-bibtex</code><a class="headerlink" href="#cvprism-import-bibtex" title="Permanent link">&para;</a></h2>
+<p>Add publications from a BibTeX file (Google Scholar: My profile &gt; select all &gt; Export &gt; BibTeX). Hub only.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>import-bibtex<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">{</span>path<span class="o">}</span>
+</code></pre></div>
+<p><strong>Arguments</strong>:</p>
+<ul>
+<li><code>path &lt;path&gt;</code>: A .bib file, e.g. exported from Google Scholar.  [required]</li>
 </ul>
 <p><strong>Options</strong>:</p>
 <ul>
@@ -2431,6 +2546,43 @@
 <p><strong>Options</strong>:</p>
 <ul>
 <li><code>--yes</code>: Confirm the rewrite.</li>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h2 id="cvprism-profile"><code>cvprism profile</code><a class="headerlink" href="#cvprism-profile" title="Permanent link">&para;</a></h2>
+<p>Your profile links (LinkedIn, Google Scholar, GitHub, ORCID, website). Hub only.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>profile<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<p><strong>Commands</strong>:</p>
+<ul>
+<li><code>link</code>: Add or change a link shown at the top of...</li>
+<li><code>links</code>: List the links shown at the top of your CVs.</li>
+</ul>
+<h3 id="cvprism-profile-link"><code>cvprism profile link</code><a class="headerlink" href="#cvprism-profile-link" title="Permanent link">&para;</a></h3>
+<p>Add or change a link shown at the top of every CV.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>profile<span class="w"> </span>link<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">{</span>name<span class="o">}</span><span class="w"> </span><span class="o">{</span>url<span class="o">}</span>
+</code></pre></div>
+<p><strong>Arguments</strong>:</p>
+<ul>
+<li><code>name &lt;str&gt;</code>: linkedin, scholar, github, orcid, researchgate, website, ...  [required]</li>
+<li><code>url &lt;str&gt;</code>: The full https:// address. Use &quot;&quot; to remove the link.  [required]</li>
+</ul>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h3 id="cvprism-profile-links"><code>cvprism profile links</code><a class="headerlink" href="#cvprism-profile-links" title="Permanent link">&para;</a></h3>
+<p>List the links shown at the top of your CVs.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>profile<span class="w"> </span>links<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
 <li><code>--help</code>: Show this message and exit.</li>
 </ul>
 <h2 id="cvprism-market"><code>cvprism market</code><a class="headerlink" href="#cvprism-market" title="Permanent link">&para;</a></h2>

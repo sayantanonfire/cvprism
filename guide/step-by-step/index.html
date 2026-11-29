@@ -1248,14 +1248,24 @@
 <td>Jobs, education, skills, with the dates you worked there</td>
 </tr>
 <tr>
-<td>Your old CV (Word or PDF)</td>
-<td><code>cvprism import-cv old_cv.docx</code></td>
-<td>Jobs and achievements</td>
+<td>Your old CVs (Word, PDF, text)</td>
+<td><code>cvprism import-cv old_cv.docx</code>, or a whole folder: <code>cvprism import-cv "C:\Old CVs"</code></td>
+<td>Achievements, dated by the job they appear under. Lines repeated across CV versions are read once, and files already imported are skipped, so re-running costs nothing</td>
 </tr>
 <tr>
 <td>ORCID</td>
 <td><code>cvprism import-orcid 0000-0002-1825-0097</code></td>
 <td>Your publications</td>
+</tr>
+<tr>
+<td>Google Scholar</td>
+<td>Export BibTeX (My profile › select all › Export › BibTeX), then <code>cvprism import-bibtex citations.bib</code></td>
+<td>Your publications</td>
+</tr>
+<tr>
+<td>Your links</td>
+<td><code>cvprism profile link linkedin https://www.linkedin.com/in/you</code> (also <code>scholar</code>, <code>github</code>, <code>orcid</code>, <code>website</code>), or the app's Import page</td>
+<td>Shown at the top of every CV</td>
 </tr>
 <tr>
 <td>Something you remember</td>
