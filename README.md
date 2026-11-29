@@ -1,102 +1,167 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="cvprism: work from several computers passes through a prism and comes out as several tailored CVs" width="100%">
+  <img src="docs/assets/hero-memory.svg" alt="Work from an office laptop, a lab workstation and a home PC flows into one dated career memory, which any AI can read and which builds academic, industry or job-specific CVs" width="100%">
+</p>
+
+<h1 align="center">cvprism</h1>
+
+<p align="center">
+  <b>Your continuous career memory, readable by any AI.</b><br>
+  cvprism quietly records what you learn and build every day, on every computer you use,<br>
+  and keeps it as one dated, deduplicated record of your work. Any AI can read it, and any CV can be built from it.
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/cvprism/"><img alt="PyPI" src="https://img.shields.io/pypi/v/cvprism?color=0052CC&label=pip%20install%20cvprism"></a>
   <a href="https://github.com/sayantanonfire/cvprism/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/sayantanonfire/cvprism/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://sayantanonfire.github.io/cvprism/"><img alt="Documentation" src="https://img.shields.io/badge/docs-online-3346C8"></a>
-  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-2A9D8F">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/os-Windows%20%7C%20macOS%20%7C%20Linux-5A6577">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1A2230"></a>
 </p>
 
 <p align="center">
-  <b>Your continuous career memory.</b><br>
-  cvprism records the skills you use every day, on every computer, and turns them into honest CVs<br>
-  for any role or job posting, with links to your git history and other proof where it exists.<br>
-  Works with any AI. Free and open source.
-</p>
-
-<p align="center">
-  <a href="#-try-it-in-one-minute">Try it</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="https://sayantanonfire.github.io/cvprism/guide/step-by-step/">Step-by-step guide</a> ·
-  <a href="#%EF%B8%8F-what-you-get">What you get</a> ·
-  <a href="https://sayantanonfire.github.io/cvprism/">Documentation</a>
+  <a href="#-the-idea-in-one-minute">The idea</a> ·
+  <a href="#-how-your-career-memory-is-built">How it's built</a> ·
+  <a href="#-any-ai-can-read-it">Any AI</a> ·
+  <a href="#-try-it">Try it</a> ·
+  <a href="https://sayantanonfire.github.io/cvprism/guide/step-by-step/">Step-by-step guide</a>
 </p>
 
 ---
 
-## 🤔 The problem
+## 💡 The idea in one minute
 
-- **You learn something new almost every day:** a tool, a library, a method. Your CV gets updated once a year, from memory, and most of it is forgotten.
-- **One CV can't speak to everyone.** A university, a tech company and an engineering consultancy each want different things first. Most people with mixed backgrounds keep several CVs and none of them is current.
-- **Your work is spread out:** an office laptop, a lab computer, a home PC, maybe different Claude accounts.
+You learn something new almost every day: a tool, a method, a result. None of it is written down, so when you need a CV, you rebuild your career from memory, and most of it is lost.
 
-cvprism fixes all three, and it never asks you to write a CV from scratch again.
+AI can now reformat a CV in seconds, so **the layout is the easy part. What matters is the context underneath**: what you actually did, when, how deeply, and where the proof is. cvprism builds and maintains that context for you, continuously, across all your computers.
 
-## 👥 Who it's for
-
-| | |
+| Without cvprism | With cvprism |
 | --- | --- |
-| **Developers and data people** | Skills come straight from Claude Code sessions and git commits, with links to the exact commits. Office and personal GitHub accounts combine into one commit calendar. |
-| **Researchers and scientists** | Publications from ORCID or BibTeX, talks, field campaigns and teaching become an academic CV, with an industry version from the same evidence. |
-| **Professionals in any field** | No coding needed: import LinkedIn or your old CV, add achievements in one sentence, and use the browser app. Your CVs wait in a Google Drive folder with plain names. |
+| Your work history lives in your head and is mostly forgotten | Every new skill or result is recorded the day it happens |
+| Each computer, account and old CV holds a fragment | One memory, merged from every computer, old CV, LinkedIn and ORCID |
+| Each AI chat starts from zero ("tell me about your experience") | Any AI gets your full, current, dated context in one paste or one connection |
+| A new CV means hours of rewriting | An academic, industry or job-specific CV in seconds, from the same facts |
 
-## 🧭 How it works
+## 🧬 How your career memory is built
 
 <p align="center">
-  <img src="docs/assets/how-it-works.svg" alt="Four steps: you work as usual; cvprism notes the skill, never your files; your computers share the notes; you get a CV for any job with proof for every line" width="100%">
+  <img src="docs/assets/context-pipeline.svg" alt="Five steps: capture from your work on every computer; distil to one sentence with skills and depth, never code or files; skip anything already known so no tokens are spent twice; date it with when it happened; add it to a chronological index any AI can read" width="100%">
 </p>
 
-1. **You work as usual.** cvprism watches quietly: Claude Code sessions, git commits, new libraries in your projects. You can also tell it things directly: `cvprism log "Presented at EGU 2026"`.
-2. **It writes a small evidence card** for each new skill or result: what you did, how deep, and any number you actually stated. It never stores your code, files, data or client names.
-3. **Your computers share the cards** with one main computer (the hub), over a private GitHub repo, Google Drive / OneDrive / Dropbox, a USB stick or Syncthing. The design makes conflicts impossible.
-4. **You ask for a CV** for a role (academic, industry, applied AI, your field) or paste a job posting. You get PDF, Word and Markdown, plus a report of what the job asks for that you can't yet prove.
+<details>
+<summary><b>▶ What exactly is captured, and what is never captured?</b></summary>
 
-## 🖼️ What you get
+| Recorded | Never recorded |
+| --- | --- |
+| Skill and tool names (`PyTorch`, `HEC-RAS`) | Your code, files, notebooks or data |
+| What you did, in one sentence | Client, employer or colleague names (you choose public-safe project names) |
+| How deep you went: L1 used · L2 applied · L3 built · L4 led · L5 published or taught | Passwords, keys and tokens (a secret scanner drops any card containing one) |
+| Numbers **you** stated | Full chat transcripts (only a stripped-down summary is ever read) |
+| When it happened, when it was recorded, and a proof link if the work is public | |
 
-<table>
-<tr>
-<td width="52%" valign="top">
-<img src="docs/assets/sample-cv.png" alt="A CV generated by cvprism for a synthetic person: bullets end with blue links to the exact commits, and closed-source work is marked (private repository)" width="100%">
-<p align="center"><sub>A real cvprism output for a made-up person (<code>cvprism demo</code>).</sub></p>
-</td>
-<td valign="top">
+Sources: AI coding sessions (Claude Code), git commits, watched project folders, old CVs (a whole folder at once), LinkedIn exports, ORCID, Google Scholar BibTeX, and one-line notes (`cvprism log "Presented at EGU 2026" --when 2026-04`).
+</details>
 
-**Proof you can click.** Lines backed by public work end with a **blue link** to the exact commit, paper or release. Closed-source work keeps its skills and says *(private repository)*. Nothing is hidden.
+<details>
+<summary><b>▶ Why it stays small and cheap: nothing is read or stored twice</b></summary>
 
-**Every line has a receipt.** Next to each CV, `evidence.md` shows the card behind every bullet:
+- A session or commit is processed once. Running it again costs nothing.
+- A new card is written only for a **new skill, a deeper level, or a new result**. Using Python for the hundredth time just adds to a counter.
+- Importing ten versions of your old CV? Files already imported are skipped, and lines seen in an earlier version are removed **before** anything reaches the AI.
+- Each piece of evidence is about 350 bytes. Six years of work is about half a megabyte, and a full career context fits in a few thousand tokens.
+</details>
 
-```text
-- Cut scenario setup time for 2D flood simulations
-  through automation (scenario setup time 120 → 15 min)
-  - c_9a59b3fedb34160f (2025-11-01, claude_session,
-    depth 4)
+## 💻 One memory from all your computers
+
+```mermaid
+flowchart LR
+    accTitle: One career memory from several computers
+    accDescr: Office, lab and home computers each add evidence; it syncs to one main computer that keeps the career memory and copies it to Google Drive and to any AI.
+    office["💻 Office laptop"] -->|new evidence| sync(("Google Drive · GitHub<br/>USB · Syncthing"))
+    lab["🔬 Lab workstation"] -->|new evidence| sync
+    home["🏠 Home PC"] -->|new evidence| sync
+    sync --> hub["🧠 Main computer<br/>career memory"]
+    hub --> drive["☁️ CV Prism folder<br/>in Google Drive"]
+    hub --> ai["🤖 Any AI"]
+    hub --> cv["📄 Any CV"]
 ```
 
-**Numbers are checked.** If a drafted line mentions a number that isn't in the evidence, code removes it and lists it in `rejected.md`.
+Each computer only ever adds to its own files, so there are no sync conflicts, and the same achievement arriving from two computers is stored once. Offline? Evidence waits and syncs later. [More about several computers](https://sayantanonfire.github.io/cvprism/guide/multi-device/)
 
-**Honest gap reports.** Tailor to a job and you also get `gaps.md`:
+## 📈 Watch your skills grow
 
-```text
-## No evidence
-- Hydraulic modelling (related evidence:
-  Flood modelling, HEC-RAS)
-- Kubernetes
-- PyTorch
-## Thin evidence (depth 1: used only)
-- Docker
+Because every entry is dated, your memory shows how you developed, not just what you know today:
+
+_Example: one person's career memory from 2019 to 2025, with depth levels rising over time._
+
+```mermaid
+timeline
+    2019 : Python tooling for data pipelines (L2)
+    2021 : SAR archives in Earth Engine (L2)
+    2022 : U-Net flood mapping (L3)
+    2024 : HEC-RAS dam-break study (L3, private)
+    2025 : MCP server for an AI copilot (L3) : HEC-RAS automation, 120 → 15 min (L4)
 ```
 
-</td>
-</tr>
-</table>
+```text
+$ cvprism timeline --skill hec-ras
+HEC-RAS: L3 (2024-06) → L4 (2025-11)
+2 card(s), evidence in 2 month(s), 2 recorded uses
+```
 
-## 🧠 Why a career memory matters today
+## 🤖 Any AI can read it
 
-People learn something new almost every day, and AI now makes every CV look equally polished ([52% of HR professionals](https://www.hrdive.com/news/job-candidates-ai-usage-is-obscuring-their-viability-report-finds/875232/) name the resume as the evidence most likely to be exaggerated). cvprism keeps a dated record of real work as it happens, so a CV says what someone actually did and when, and points to the git history and other proof behind it. That gives a recruiter genuine information to look at, rather than polish alone.
+Your memory is plain files you own, so it works with any assistant, today and in future:
+
+| How | Command | Works with |
+| --- | --- | --- |
+| Paste it | `cvprism context --max-tokens 4000 --out my-career.md` | ChatGPT, Gemini, Claude, Copilot, any chat |
+| Focus it on one job | `cvprism context --jd posting.txt --max-tokens 3000` | any chat |
+| Connect it (MCP) | `claude mcp add cvprism -- cvprism mcp` | Claude Code, Codex CLI, Gemini CLI |
+| Use it from Google Drive | `cvprism cloud set` | any device, any AI |
+
+<details>
+<summary><b>▶ See what an AI receives</b></summary>
+
+```text
+# Career context: Asha Verma
+How to use: every line below is evidence recorded by cvprism. Use only these facts and cite card ids...
+
+## Skill growth
+- HEC-RAS: L3 2024-06 → L4 2025-11 · 2 card(s) · evidence in 2 month(s)
+- MCP server development: L3 2025-09 · 1 card(s)
+
+## Timeline (oldest first)
+2019-08 | L2 | python | Wrote Python tooling for hydrological data pipelines | captured | c_90dfacaf…
+2024-06 | L3 | hec-ras | [Dam-break study] Ran a dam-break inundation analysis | private repo | c_dca1a0f1…
+2025-11 | L4 | hec-ras,flood-modelling | Cut scenario setup time (120 → 15 min) | public github.com/… | c_9a59b3fe…
+```
+
+It always fits the token budget you choose. When there's more than fits, the lines most relevant to the role or job are kept and the rest are summarised under Skill growth.
+</details>
+
+## 📄 Then any CV is one step away
+
+With the context in place, the CV itself is the easy part, and it's never written from scratch again:
+
+```bash
+cvprism build --role complete     # everything, as a master copy
+cvprism build --role academic     # publications and research first
+cvprism build --role industry-ds  # or applied-ai, hydrodynamics, geospatial, your own
+cvprism build --jd posting.txt    # tailored to one job, with a report of skills you can't yet prove
+```
+
+You get PDF, Word and Markdown in plainly named folders (`My CVs/Academic CV/Asha Verma - Academic CV.pdf`), checked for applicant tracking systems. Every line cites its evidence; a number the evidence doesn't contain is removed. Change the layout yourself or with any AI: the facts stay the same.
+
+<details>
+<summary><b>▶ See a CV and its Evidence page</b></summary>
+
+<p align="center">
+  <img src="docs/assets/sample-cv.png" alt="A CV generated by cvprism for a synthetic person: bullets end with links to the exact commits, and closed-source work is marked (private repository)" width="80%">
+</p>
+<p align="center">
+  <img src="docs/assets/sample-evidence.png" alt="The Evidence page: each CV line with its proof level and its link, private-repository label or capture date" width="80%">
+</p>
+</details>
 
 ## 🔎 What a recruiter can rely on, and what not
 
@@ -104,198 +169,96 @@ cvprism is open source, so here is exactly what it does and doesn't prove:
 
 | On the CV | How much it tells a recruiter |
 | --- | --- |
-| A blue link to a public commit, repository, paper (DOI) or release | **Checkable by anyone.** Click it and see the work. |
-| Commit calendar | GitHub's numbers can be compared with each public profile. The candidate chooses which accounts to include, and commits recorded on their own computers are counted by their own copy of cvprism. |
-| "Captured" lines | Recorded automatically by cvprism on the candidate's computer at the time the work happened. Harder to fake than a typed CV, but the files are the candidate's own and could be edited. |
+| A link to a public commit, repository, paper (DOI) or release | **Checkable by anyone.** Click it and see the work. |
+| Commit calendar across your accounts | GitHub's numbers can be compared with each public profile. The candidate chooses which accounts to include. |
+| "Captured on own computer" lines | Recorded automatically by cvprism when the work happened. Harder to fake than a typed CV, but the files are the candidate's own and could be edited. |
 | "Self-reported" lines | Typed in or imported by the candidate, like any CV. |
-| Signed verify page | Shows the CV file hasn't changed since it was built and signed. It doesn't prove the claims themselves; the links do. |
+| Signed verify page | Shows the CV file hasn't changed since it was built. It doesn't prove the claims themselves; the links do. |
 
-In short: treat cvprism as an honest, dated record with proof where proof exists, not as a certificate.
+In short: an honest, dated record with proof where proof exists, not a certificate. [How verification works](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/)
 
-<table>
-<tr>
-<td width="48%" valign="top">
-<img src="docs/assets/sample-evidence.png" alt="The Evidence page: each CV line with its proof level (public proof, captured, self-reported) and its link, private-repository label or capture date" width="100%">
-</td>
-<td valign="top">
-
-Every CV ends with an **Evidence** page grading each line:
-
-| Proof level | Meaning |
-| --- | --- |
-| **Public proof** | Click and see the work |
-| **Third-party confirmed** | Published with a DOI |
-| **Captured** | Recorded automatically on your computer when it happened |
-| **Self-reported** | You entered it |
-
-Mark a project public once (`cvprism project set flood-copilot --public --url …`) and every line from it links to its exact commit. Private projects are listed in full, without links.
-
-Optionally publish a **verify page** with a QR code and a file fingerprint, and **sign** it with the SSH key you already use for GitHub, so anyone can confirm the CV file is unchanged since you built it. The format is an [open specification](docs/spec/evidence-linked-cv-v1.md) any tool can adopt. [Read how verification works](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/)
-
-</td>
-</tr>
-</table>
-
-## 🚀 Try it in one minute
-
-```bash
-pip install cvprism
-cvprism demo --out cvprism-demo      # four CVs for a made-up person, offline, in about ten seconds
-cvprism init --web                   # then set up your own, in the browser
-```
-
-You need [Python 3.10 or newer](https://www.python.org/downloads/) (3.12+ for PDF output). On Windows, tick **"Add python.exe to PATH"** when installing. Prefer the source? `git clone` this repo and run `./start.sh` (Windows: `start.bat`).
-
-**Not a developer, on Windows?** Download **`cvprism-windows.zip`** from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it, and double-click **Open cvprism**. No Python install needed.
-
-**Already have Python?** Just double-click `start.bat` (or run `./start.sh` with no arguments). Setup opens in your browser, and from then on every double-click opens the **cvprism app**: add evidence, upload your LinkedIn export or old CV, choose which projects are public, and build CVs, all without a terminal. [About the app](https://sayantanonfire.github.io/cvprism/guide/app/)
-
-The demo also creates the `CV Prism` folder exactly as it would appear in your Google Drive.
+<details>
+<summary><b>▶ One commit calendar for all your accounts</b></summary>
 
 <p align="center">
-  <img src="docs/assets/terminal.svg" alt="Terminal: logging an achievement creates a card; logging it again only updates a counter; building for a job posting reports 7 skills with evidence and 6 gaps" width="88%">
+  <img src="docs/assets/commit-activity.png" alt="A commit calendar combining a personal and an office GitHub account with commits recorded on the candidate's computers" width="100%">
 </p>
 
-## 🪜 Step by step
+`cvprism activity setup --github my-personal-name --github my-office-name --email me@office.com` combines office and personal GitHub accounts with commits that never reach GitHub. Each commit counts once. It shows steady work; it isn't a certificate.
+</details>
 
-<p align="center">
-  <img src="docs/assets/steps.svg" alt="Five steps: install, set up, bring your history from LinkedIn or an old CV, keep working while cvprism notes new skills, get your CVs in Google Drive and ready for any AI" width="100%">
-</p>
-
-New to the terminal? The [illustrated step-by-step guide](https://sayantanonfire.github.io/cvprism/guide/step-by-step/) walks through each screen in about 15 minutes.
-
-## 🧠 Your career context, for any AI
-
-The CV is one view. The real asset is your **evidence ledger**: a dated, deduplicated record of what you built and learned on every computer, in plain files you own (about 350 bytes per piece of evidence). Use it with any AI:
-
-```bash
-cvprism context --jd posting.txt --max-tokens 3000 --out ctx.md   # paste into Claude, Gemini, ChatGPT…
-claude mcp add cvprism -- cvprism mcp                              # or let MCP assistants query it directly
-cvprism ai use ollama --model llama3.1                             # or run cvprism's own AI steps locally
-cvprism timeline --skill hec-ras                                   # L3 (2024-06) → L4 (2025-11)
-```
-
-[Read more: your ledger with any AI](https://sayantanonfire.github.io/cvprism/guide/any-ai/)
-
-## ☁️ Your CVs in Google Drive, wherever you are
+<details>
+<summary><b>▶ Your CVs and context in Google Drive, wherever you are</b></summary>
 
 <p align="center">
   <img src="docs/assets/drive-folder.svg" alt="A Google Drive folder called CV Prism with a Start here file, career context for AI, one folder per kind of CV, and proof" width="100%">
 </p>
 
+`cvprism cloud set` keeps a small **CV Prism** folder up to date: your career context for any AI, every CV in a plainly named folder, and your proof. Usually under 1 MB; only changed files upload; no Google sign-in. [More](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/)
+</details>
+
+## 🚀 Try it
+
 ```bash
-cvprism cloud set          # finds Google Drive for desktop; OneDrive, Dropbox or any folder work too
+pip install cvprism
+cvprism demo --out cvprism-demo      # a made-up person's memory, CVs and Drive folder, offline, in ~10 seconds
+cvprism init --web                   # then set up your own, in the browser
 ```
 
-Your hub keeps a small **CV Prism** folder up to date after every build and sync: each CV in its own plainly named folder (`Academic CV`, `Industry CV - Data Scientist`, `Job application - …`), your career context ready to paste into any AI, and your proof. It's usually under 1 MB, and only changed files upload. No Google sign-in or API key is involved. [More about the Drive folder](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/)
-
-## 📈 One commit calendar for all your accounts
+You need [Python 3.10+](https://www.python.org/downloads/) (3.12+ for PDF output). **No terminal?** On Windows, download `cvprism-windows.zip` from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it and double-click **Open cvprism**. Importing old CVs, adding links and building CVs all work in the browser app.
 
 <p align="center">
-  <img src="docs/assets/commit-activity.png" alt="A commit calendar: 1,505 commits in the last 12 months on 293 days, combining a personal and an office GitHub account with commits recorded on the candidate's computers" width="100%">
+  <img src="docs/assets/steps.svg" alt="Five steps: install, set up, bring your history from LinkedIn or old CVs, keep working while cvprism notes new skills, get your CVs and context" width="100%">
 </p>
 
-```bash
-cvprism activity setup --github my-personal-name --github my-office-name --email me@office.com
-```
+New to all this? The [illustrated step-by-step guide](https://sayantanonfire.github.io/cvprism/guide/step-by-step/) takes about 15 minutes.
 
-Office account, personal account, and the office GitLab that never reaches GitHub, all in one calendar: total commits, active days, longest streak, busiest day. GitHub's numbers come from public profiles, so they can be compared there; commits on your own computers are counted by cvprism. Each commit counts once, even when it's on two computers. It's a picture of steady work, not a certificate. The calendar goes into every CV folder and onto your verify page.
-
-## 🛠️ Everyday use
+<details>
+<summary><b>▶ Everyday commands</b></summary>
 
 | I want to… | Command |
 | --- | --- |
-| Do everything in the browser | `cvprism app` (or double-click `start.bat`) |
+| Do everything in the browser | `cvprism app` |
 | Start from my LinkedIn profile | `cvprism import-linkedin Basic_LinkedInDataExport.zip` |
-| Start from my old CVs | `cvprism import-cv old_cv.docx` or a whole folder (repeats are skipped) |
-| Add LinkedIn / Google Scholar links | `cvprism profile link linkedin https://…` |
-| Add Google Scholar publications | `cvprism import-bibtex citations.bib` |
-| Add my publications | `cvprism import-orcid 0000-0002-1825-0097` |
-| Record something by hand | `cvprism log "Led a 10-day field survey"` (or `/cv-log` inside Claude Code) |
-| Capture automatically from now on | `cvprism install` (undo any time with `cvprism uninstall`) |
+| Start from my old CVs | `cvprism import-cv "old CVs"` (a file or a whole folder; repeats are skipped) |
+| Add publications | `cvprism import-orcid 0000-0002-1825-0097` or `cvprism import-bibtex citations.bib` (Google Scholar export) |
+| Add my LinkedIn / Scholar links | `cvprism profile link linkedin https://…` |
+| Record something by hand | `cvprism log "Led a 10-day field survey" --when 2021-06` |
+| Capture automatically from now on | `cvprism install` (undo with `cvprism uninstall`) |
 | Sync my computers | `cvprism sync` (the background agent also does this every 15 minutes) |
-| Build a CV for a role | `cvprism build --role academic` |
-| Build a CV for a job posting | `cvprism build --jd posting.txt` or a URL |
-| Link a project's public repo | `cvprism project set flood-copilot --public --url https://github.com/you/flood-copilot` |
-| Add proof outside git | `cvprism link <card-id> https://doi.org/…` |
-| Publish a verify page | `cvprism build --role academic --publish` |
-| Give my context to any AI | `cvprism context --max-tokens 4000 --out ctx.md` |
-| Keep my CVs in Google Drive | `cvprism cloud set` |
-| Combine my GitHub accounts' activity | `cvprism activity setup --github personal --github office` |
-| Use Gemini, OpenAI or a local model | `cvprism ai use gemini --model <name>` |
 | See how my skills grew | `cvprism timeline` |
-| Back up / move my data | `cvprism export --format json --out backup.json` |
+| Give my context to any AI | `cvprism context --max-tokens 4000 --out my-career.md` |
+| Choose the AI cvprism uses | `cvprism ai use claude` · `gemini` · `openai` · `ollama` (local) |
+| Keep everything in Google Drive | `cvprism cloud set` |
+| Build a CV | `cvprism build --role academic` or `--jd posting.txt` |
+| Back up or move my data | `cvprism export --format json` (or `jsonresume`) |
 | Check that everything works | `cvprism doctor` |
-
-Six starter roles are included: `complete` (everything), `academic`, `industry-ds`, `applied-ai`, `hydrodynamics`, `geospatial`. Adding your own means copying one small text file. See [Building CVs](https://sayantanonfire.github.io/cvprism/guide/building-cvs/).
-
-## 💻 Several computers
-
-```mermaid
-flowchart LR
-    accTitle: Several computers, one hub
-    accDescr: Spoke computers send evidence cards to the hub over any transport; the hub sends the list of known skills back.
-    a["💻 Office laptop"] -- cards --> t(("GitHub · Drive · USB · Syncthing"))
-    b["💻 Lab computer"] -- cards --> t
-    t -- cards --> h["🏠 Hub: builds your CVs"]
-    h -. known skills .-> t
-```
-
-Each computer only ever adds to its own files, and each card's ID comes from its content, so the same achievement arriving twice is stored once. Offline? Cards wait and go out later. Lost the hub? Promote another computer and it rebuilds everything. Details: [Several computers](https://sayantanonfire.github.io/cvprism/guide/multi-device/).
-
-## 🔒 Privacy
-
-| cvprism records | cvprism never records |
-| --- | --- |
-| Skill and tool names (`PyTorch`, `HEC-RAS`) | Your code, files, notebooks or data |
-| What you did, in one sentence | Client, employer or colleague names (you choose public-safe project names) |
-| How deep you went (used → built → published) | Passwords, keys, tokens; a secret scanner drops any card that contains one |
-| Numbers **you** stated | Full chat transcripts (only a stripped-down summary is ever read) |
-
-Everything is plain text files you own: no database, no server, no account. The code is public and your vault is a separate private folder. Full details: [Security & privacy](docs/SECURITY_PRIVACY.md).
+</details>
 
 ## ❓ FAQ
 
 <details>
-<summary><b>Do I need Claude Code?</b></summary>
+<summary><b>Do I need Claude Code, or to be a developer?</b></summary>
 
-No. Claude Code sessions are one source of evidence. Git commits, watched folders, LinkedIn and CV imports, ORCID and one-line notes all work without it. For the AI steps (turning sessions into evidence, polishing wording) you can choose Claude, Gemini, OpenAI or a free local model (`cvprism ai use …`), or build with no AI at all (`--no-llm`).
+No. AI coding sessions are one source. Old CVs, LinkedIn, ORCID, Google Scholar, git, watched folders and one-line notes all work without it, and the browser app needs no terminal. For the AI steps you can choose Claude, Gemini, OpenAI or a free local model, or use none at all (`--no-llm`).
 </details>
 
 <details>
 <summary><b>Does it make things up?</b></summary>
 
-No. Every bullet must cite at least one evidence card, and every number must be traceable to that evidence or to a fact you wrote yourself. This is checked by code, not by asking an AI nicely. Anything that fails is removed and listed in <code>rejected.md</code>.
+It's built not to. Every CV line must cite at least one evidence card, and every number must trace to that evidence or to a fact you wrote. This is checked by code, not by asking an AI nicely; anything that fails is removed and listed in <code>rejected.md</code>.
 </details>
 
 <details>
-<summary><b>Will it get through applicant tracking systems (ATS)?</b></summary>
+<summary><b>Where is my data, and who can see it?</b></summary>
 
-Every build reads its own PDF or Word file back the way an ATS does and reports the result in <code>ats.md</code>: name and email read first, standard headings, every line readable, proof links kept as text. For a job posting it also scores keyword coverage, and separates skills you could still add (you have evidence) from real gaps.
-</details>
-
-<details>
-<summary><b>Will it sound repetitive or generic?</b></summary>
-
-No two lines start with the same verb, lines that say the same thing are merged, and weak openers ("Responsible for…") and buzzwords ("passionate", "results-driven") are flagged in <code>quality.md</code>. Lines are written as challenge → action → result.
-</details>
-
-<details>
-<summary><b>Will it fill my CV with trivial things?</b></summary>
-
-No. A card is created only for a new skill, a deeper level of a known skill, a new measurable result, or non-code work like papers and talks. Using Python for the hundredth time just updates a counter.
+In plain text files on your own computers (and your Google Drive, if you choose). No server, no account, no database. The code is public; your memory is a separate private folder. See <a href="docs/SECURITY_PRIVACY.md">Security & privacy</a>.
 </details>
 
 <details>
 <summary><b>What does it cost?</b></summary>
 
-cvprism is free and open source (Apache-2.0). AI steps use your own Claude Code login or the AI of your choice, including free local models. You can build CVs with no AI at all using <code>--no-llm</code>.
-</details>
-
-<details>
-<summary><b>Can I edit the result?</b></summary>
-
-Yes. Each build includes the Markdown, a Word file, and the RenderCV source (<code>cv.rendercv.yaml</code>) for layout tweaks. Your evidence and profile are plain YAML/JSON files you can read and edit.
+Nothing: it's free and open source (Apache-2.0). AI steps use your own AI login or a free local model, and the memory is built so nothing is sent to the AI twice.
 </details>
 
 ---
@@ -305,22 +268,14 @@ Yes. Each build includes the Markdown, a Word file, and the RenderCV source (<co
 | | |
 | --- | --- |
 | [Step by step](https://sayantanonfire.github.io/cvprism/guide/step-by-step/) | Illustrated, for everyone: install to first CV in 15 minutes |
-| [Getting started](https://sayantanonfire.github.io/cvprism/guide/getting-started/) | Install, import, capture, build |
-| [Google Drive & commit calendar](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/) | Your CVs anywhere; one calendar for all accounts |
-| [CLI reference](https://sayantanonfire.github.io/cvprism/guide/cli/) | Every command and option |
-| [Architecture](docs/ARCHITECTURE.md) | Components, data flow, failure modes |
-| [File formats](docs/SCHEMA.md) · [Sync protocol](docs/SYNC.md) | For people building on cvprism |
-| [Decision records](docs/adr/) | Why things are the way they are |
+| [Your memory with any AI](https://sayantanonfire.github.io/cvprism/guide/any-ai/) | Context files, MCP, choosing your AI |
+| [Several computers](https://sayantanonfire.github.io/cvprism/guide/multi-device/) · [Google Drive & calendar](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/) | One memory everywhere |
+| [Building CVs](https://sayantanonfire.github.io/cvprism/guide/building-cvs/) · [Verifiable CVs](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/) | Roles, job postings, proof |
+| [Architecture](docs/ARCHITECTURE.md) · [File formats](docs/SCHEMA.md) · [Decision records](docs/adr/) | For people building on cvprism |
 | [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) | What's done and what's next |
 
 ## 🤝 Contributing
 
-New role profiles, skill names, sync adapters and translations are all welcome, and most need no Python. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md).
+New role profiles, skill names, sync adapters and translations are welcome, and most need no Python. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md).
 
-## 🙏 Built with
-
-[RenderCV](https://github.com/rendercv/rendercv) and [Typst](https://typst.app) for typesetting, [Claude Code](https://claude.com/claude-code) for understanding your work, [Typer](https://typer.tiangolo.com), [watchdog](https://github.com/gorakhargosh/watchdog) and [python-docx](https://github.com/python-openxml/python-docx).
-
-## 📜 License
-
-[Apache-2.0](LICENSE). Your career data is yours: it never leaves the places you choose.
+Built with [RenderCV](https://github.com/rendercv/rendercv), [Typst](https://typst.app), [Typer](https://typer.tiangolo.com), [watchdog](https://github.com/gorakhargosh/watchdog) and [python-docx](https://github.com/python-openxml/python-docx). Licensed under [Apache-2.0](LICENSE); your career data is yours.
