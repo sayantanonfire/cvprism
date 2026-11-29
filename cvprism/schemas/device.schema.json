@@ -115,6 +115,38 @@
         "timeout_s": {
           "type": "integer",
           "default": 120
+        },
+        "backend": {
+          "enum": [
+            "claude",
+            "openai",
+            "command"
+          ],
+          "default": "claude"
+        },
+        "base_url": {
+          "type": "string",
+          "description": "OpenAI-compatible API base URL (OpenAI, Gemini, Ollama, ...)"
+        },
+        "api_key_env": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "name of the environment variable holding the API key"
+        },
+        "command": {
+          "type": [
+            "string",
+            "array"
+          ],
+          "description": "CLI that reads the prompt on stdin and prints JSON"
+        },
+        "compile_model": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
