@@ -223,6 +223,10 @@ class AppServer:
                 if path == "/build":
                     return self._page(200, "Build a CV", "/build",
                                       pages.build_form(_roles(cfg) if _vault(cfg) else [], _vault(cfg) is not None))
+                if path == "/drive":
+                    return self._drive(cfg)
+                if path == "/activity":
+                    return self._activity(cfg)
                 return self._page(404, "Not found", "", "<h1>Page not found</h1>")
 
             def _download(self, cfg: dict, rel: str):
@@ -267,6 +271,10 @@ class AppServer:
                     return self._post_import(cfg, files, one)
                 if path == "/build":
                     return self._post_build(cfg, fields, one)
+                if path == "/drive":
+                    return self._post_drive(cfg, fields, one)
+                if path == "/activity":
+                    return self._post_activity(cfg, one)
                 return self._page(404, "Not found", "", "<h1>Page not found</h1>")
 
             def _post_add(self, cfg, fields, one):
@@ -316,6 +324,84 @@ class AppServer:
                        f"Profile: +{rep.positions} position(s), +{rep.education} education, +{rep.certifications} "
                        f"certification(s). Imported lines are marked for review.")
                 return self._page(200, "Import", "/import", pages.import_form(msg))
+
+            def _drive(self, cfg, msg="", error=False, code=200):
+                from .. import cloud
+
+                c = cfg.get("cloud") or {}
+                t = cloud.target(cfg)
+                status = ""
+                if t and t.is_dir():
+                    fs = [f for f in t.rglob("*") if f.is_file() and not f.name.startswith(".")]
+                    status = f"{len(fs)} file(s), {sum(f.stat().st_size for f in fs) / 1024:.0f} KB"
+                return self._page(code, "Google Drive", "/drive",
+                                  pages.drive_page(str(t) if t else None, [str(f) for f in cloud.detect()],
+                                                   c.get("formats") or ["pdf", "docx", "md"], _vault(cfg) is not None,
+                                                   status, msg, error))
+
+            def _post_drive(self, cfg, fields, one):
+                from .. import cloud
+
+                try:
+                    if one("action") == "set":
+                        folder = Path(one("folder")).expanduser()
+                        if not one("folder") or not folder.is_dir():
+                            raise RuntimeError(f"{folder} doesn't exist. Choose an existing folder, such as your "
+                                               f"Google Drive's My Drive.")
+                        fm = [f for f in fields.get("formats", []) if f in ("pdf", "docx", "md")] or ["pdf", "docx"]
+                        dest = folder if folder.name == cloud.DEFAULT_NAME else folder / cloud.DEFAULT_NAME
+                        cfg["cloud"] = {**(cfg.get("cloud") or {}), "folder": str(dest), "auto": True, "formats": fm}
+                        config.save_device(cfg)
+                    msg = " · ".join(cloud.update(cfg))
+                    return self._drive(cfg, msg)
+                except (RuntimeError, OSError) as e:
+                    return self._drive(cfg, str(e), True, 400)
+
+            def _activity(self, cfg, msg="", error=False):
+                from .. import activity as A
+
+                v = _vault(cfg)
+                svg, summary, sources = None, "", []
+                if v is not None:
+                    data = A.read(v)
+                    days = A.combined(data)
+                    if days:
+                        svg, summary, sources = A.svg(days, sources=A.sources(data)), A.summary(A.stats(days)), \
+                            A.sources(data)
+                act = cfg.get("activity") or {}
+                return self._page(200, "Commit activity", "/activity",
+                                  pages.activity_page(svg, summary, sources, act.get("github") or [],
+                                                      act.get("emails") or [], v is not None, msg, error))
+
+            def _post_activity(self, cfg, one):
+                import shutil
+
+                from .. import activity as A
+                from ..sync.outbox import Outbox
+                from ..vault import utcnow
+
+                def split(s: str) -> list[str]:
+                    return [x.strip().lstrip("@") for x in s.replace(";", ",").split(",") if x.strip()]
+
+                act = dict(cfg.get("activity") or {})
+                act.update({"enabled": True, "github": split(one("github")), "emails": split(one("emails"))})
+                cfg["activity"] = act
+                config.save_device(cfg)
+                log: list[str] = []
+                try:
+                    ob = Outbox(paths.outbox_dir(), cfg["device_id"])
+                    ob.write_activity(A.scan_local(cfg), utcnow())
+                    v = _vault(cfg)
+                    if v is not None:
+                        if (ob.dir / ob.ACTIVITY).is_file():
+                            inbox = v / "inbox" / cfg["device_id"]
+                            inbox.mkdir(parents=True, exist_ok=True)
+                            shutil.copyfile(ob.dir / ob.ACTIVITY, inbox / ob.ACTIVITY)
+                        A.aggregate_local(v)
+                        log = A.update_github(v, act["github"], force=True)
+                except Exception as e:  # noqa: BLE001 - show the problem, keep the app running
+                    return self._activity(cfg, f"Saved, but updating failed: {e}", True)
+                return self._activity(cfg, " · ".join(["Saved.", *log]))
 
             def _post_build(self, cfg, fields, one):
                 from ..compile.build import BuildError, build_cv

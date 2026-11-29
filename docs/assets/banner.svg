@@ -78,7 +78,7 @@
   <!-- wordmark -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#1A2230">
     <text x="440" y="342" font-size="46" font-weight="700" letter-spacing="-1">cvprism</text>
-    <text x="440" y="376" font-size="17" fill="#5A6577">Work on many machines. Get many CVs.</text>
-    <text x="440" y="398" font-size="17" fill="#5A6577">Write none of them by hand.</text>
+    <text x="440" y="376" font-size="17" fill="#5A6577">Proof-backed CVs, built from</text>
+    <text x="440" y="398" font-size="17" fill="#5A6577">the work you actually do.</text>
   </g>
 </svg>

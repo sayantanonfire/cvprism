@@ -204,3 +204,58 @@ def test_spoke_sees_add_but_not_build(home, device, tmp_path):
         assert code == 200 and "built on your main computer" in body
     finally:
         s.stop()
+
+
+# ---- Google Drive folder and activity (ADR-021) ------------------------------------------------------------
+
+def test_drive_page_sets_and_updates_folder(hub, monkeypatch):
+    s, cfg, tmp = hub
+    from cvprism import cloud, config
+
+    drive = tmp / "My Drive"
+    drive.mkdir()
+    monkeypatch.setattr(cloud, "detect", lambda: [drive])
+    c = Client(s).login()
+    code, body, _ = c.get("/drive")
+    assert code == 200 and "Google Drive" in body and h_escape(str(drive)) in body
+    code, body, _ = c.post("/drive", {"action": "set", "folder": str(drive), "formats": "md"})
+    assert code == 200 and "CV Prism" in body
+    assert config.load_device()["cloud"]["folder"] == str(drive / "CV Prism")
+    assert (drive / "CV Prism" / "Start here.txt").exists()
+    code, body, _ = c.post("/drive", {"action": "update"})
+    assert code == 200 and "file(s) changed" in body
+
+
+def test_drive_page_rejects_missing_folder(hub, tmp_path):
+    s, _, _ = hub
+    code, body, _ = Client(s).login().post("/drive", {"action": "set", "folder": str(tmp_path / "nope")})
+    assert code == 400 and "doesn" in body
+
+
+def test_activity_page_shows_calendar_and_saves_accounts(hub):
+    s, cfg, tmp = hub
+    import json as _json
+
+    from cvprism import config
+
+    (tmp / "vault" / "activity.json").write_text(_json.dumps({"local": {"2026-11-02": 3}, "github": {}}),
+                                                 encoding="utf-8")
+    c = Client(s).login()
+    code, body, _ = c.get("/activity")
+    assert code == 200 and "<svg" in body and "3 commits" in body
+    code, body, _ = c.post("/activity", {"github": "me-personal, me-office", "emails": "me@x.example"})
+    assert code == 200
+    act = config.load_device()["activity"]
+    assert act["github"] == ["me-personal", "me-office"] and act["emails"] == ["me@x.example"]
+
+
+def test_build_result_says_where_the_named_copy_is(hub):
+    s, _, _ = hub
+    code, body, _ = Client(s).login().post("/build", {"role": "academic", "formats": "md"})
+    assert code == 200 and "My CVs" in body and "Academic CV" in body
+
+
+def h_escape(v):
+    import html as _h
+
+    return _h.escape(v, quote=True)

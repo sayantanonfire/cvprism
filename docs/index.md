@@ -2,7 +2,9 @@
 
 # cvprism
 
-**Work on many machines. Get many CVs. Write none of them by hand.**
+**Proof-backed CVs, built from the work you actually do.**
+
+New here? Start with the illustrated [Step by step](guide/step-by-step.md) guide.
 
 You pick up new skills nearly every day: a library, an API, a model, a field method. Your CV gets updated once a year, from memory, as one generic document. cvprism closes that gap.
 
@@ -24,11 +26,10 @@ flowchart LR
 ## See it in 30 seconds
 
 ```bash
-git clone https://github.com/sayantanonfire/cvprism.git && cd cvprism
-./start.sh --name demo --role hub --vault ~/cvprism-vault --yes   # Windows: start.bat ...
+pip install cvprism
 cvprism demo --out ~/cvprism-demo
 ```
 
-`cvprism demo` builds three role CVs and one job-tailored CV for a synthetic person, fully offline. Open `cv.pdf`, then `evidence.md` to see which card backs each bullet, and `gaps.md` to see what the job asks for that the evidence does not cover.
+`cvprism demo` builds three role CVs and one job-tailored CV for a synthetic person, fully offline, plus the `CV Prism` folder exactly as it would appear in your Google Drive. Open `cv.pdf`, then `evidence.md` to see which card backs each bullet, and `gaps.md` to see what the job asks for that the evidence does not cover.
 
 Next: [Getting started](guide/getting-started.md).

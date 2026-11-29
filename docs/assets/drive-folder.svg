@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470" role="img" aria-labelledby="t d">
+  <title id="t">The CV Prism folder in Google Drive</title>
+  <desc id="d">A Google Drive folder called CV Prism holds a Start here file, career context for any AI, one folder per kind of CV with PDF and Word files named after you, and proof such as your commit calendar. It is open from any computer or phone.</desc>
+  <rect width="1280" height="470" fill="#EEF1F5"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <!-- window -->
+    <rect x="40" y="32" width="700" height="406" rx="12" fill="#FFFFFF" stroke="#CDD3DC"/>
+    <path d="M40 44a12 12 0 0 1 12-12h676a12 12 0 0 1 12 12v32H40z" fill="#F6F8FB"/>
+    <circle cx="66" cy="54" r="6" fill="#E5534B"/><circle cx="86" cy="54" r="6" fill="#E3B341"/><circle cx="106" cy="54" r="6" fill="#57AB5A"/>
+    <text x="136" y="60" font-size="16" fill="#5A6577">My Drive  ›  <tspan font-weight="650" fill="#1A2230">CV Prism</tspan></text>
+    <line x1="40" y1="76" x2="740" y2="76" stroke="#CDD3DC"/>
+
+    <g font-size="17" fill="#1A2230">
+      <!-- file: start here -->
+      <g transform="translate(70,104)">
+        <path d="M0 0h18l8 8v22H0z" fill="#FFFFFF" stroke="#5A6577" stroke-width="1.6"/><path d="M5 14h14M5 20h14" stroke="#9AA3B2" stroke-width="2"/>
+        <text x="40" y="21" font-weight="650">Start here.txt</text>
+      </g>
+      <!-- folder: context -->
+      <g transform="translate(70,150)">
+        <path d="M0 4h12l4 5h18v21H0z" fill="#3346C8"/>
+        <text x="48" y="22" font-weight="650">Career context for AI</text>
+      </g>
+      <g font-size="15" fill="#5A6577">
+        <text x="118" y="200">career-context.md  ·  career-context-short.md  ·  How to use with any AI.txt</text>
+      </g>
+      <!-- folder: CVs -->
+      <g transform="translate(70,224)">
+        <path d="M0 4h12l4 5h18v21H0z" fill="#3346C8"/>
+        <text x="48" y="22" font-weight="650">CVs</text>
+      </g>
+      <g transform="translate(118,266)" font-size="16">
+        <path d="M0 3h10l3 4h15v17H0z" fill="#7FB0EE"/><text x="40" y="19">Academic CV</text>
+        <path d="M0 37h10l3 4h15v17H0z" fill="#7FB0EE"/><text x="40" y="53">Industry CV - Applied AI Scientist</text>
+        <path d="M0 71h10l3 4h15v17H0z" fill="#7FB0EE"/><text x="40" y="87">Job application - Senior Applied AI Engineer</text>
+        <text x="40" y="117" font-size="14" fill="#5A6577">Asha Verma - Senior Applied AI Engineer CV.pdf · .docx · Proof for every line.md</text>
+      </g>
+      <!-- folder: proof -->
+      <g transform="translate(70,398)">
+        <path d="M0 4h12l4 5h18v21H0z" fill="#3346C8"/>
+        <text x="48" y="22" font-weight="650">Proof</text>
+        <text x="110" y="22" font-size="15" fill="#5A6577">Commit activity across all your accounts</text>
+      </g>
+    </g>
+
+    <!-- right: uses -->
+    <g transform="translate(790,32)">
+      <text x="0" y="22" font-size="21" font-weight="650" fill="#1A2230">Open it anywhere, use it at once</text>
+      <text x="0" y="48" font-size="15" fill="#5A6577">Updated by cvprism after every build and sync.</text>
+
+      <g transform="translate(0,78)">
+        <rect width="450" height="92" rx="10" fill="#FFFFFF" stroke="#CDD3DC"/>
+        <rect x="20" y="22" width="34" height="46" rx="4" fill="#FFFFFF" stroke="#1A2230" stroke-width="2"/>
+        <path d="M27 34h20M27 42h20M27 50h12" stroke="#3346C8" stroke-width="3" stroke-linecap="round"/>
+        <text x="76" y="40" font-size="17" font-weight="650" fill="#1A2230">Apply in two minutes</text>
+        <text x="76" y="64" font-size="15" fill="#5A6577">Upload the PDF to LinkedIn or a job portal</text>
+      </g>
+      <g transform="translate(0,186)">
+        <rect width="450" height="92" rx="10" fill="#FFFFFF" stroke="#CDD3DC"/>
+        <rect x="18" y="26" width="40" height="30" rx="8" fill="#3346C8"/><path d="M28 56l-4 10 12-10z" fill="#3346C8"/>
+        <circle cx="30" cy="41" r="3" fill="#FFF"/><circle cx="38" cy="41" r="3" fill="#FFF"/><circle cx="46" cy="41" r="3" fill="#FFF"/>
+        <text x="76" y="40" font-size="17" font-weight="650" fill="#1A2230">Ask any AI about your career</text>
+        <text x="76" y="64" font-size="15" fill="#5A6577">ChatGPT, Gemini, Claude or a local model</text>
+      </g>
+      <g transform="translate(0,294)">
+        <rect width="450" height="92" rx="10" fill="#FFFFFF" stroke="#CDD3DC"/>
+        <g transform="translate(18,28)">
+          <rect width="9" height="9" rx="2" fill="#C6DBF7"/><rect x="12" width="9" height="9" rx="2" fill="#2F7BE0"/><rect x="24" width="9" height="9" rx="2" fill="#7FB0EE"/><rect x="36" width="9" height="9" rx="2" fill="#0052CC"/>
+          <rect y="12" width="9" height="9" rx="2" fill="#0052CC"/><rect x="12" y="12" width="9" height="9" rx="2" fill="#C6DBF7"/><rect x="24" y="12" width="9" height="9" rx="2" fill="#2F7BE0"/><rect x="36" y="12" width="9" height="9" rx="2" fill="#7FB0EE"/>
+          <rect y="24" width="9" height="9" rx="2" fill="#7FB0EE"/><rect x="12" y="24" width="9" height="9" rx="2" fill="#0052CC"/><rect x="24" y="24" width="9" height="9" rx="2" fill="#EEF1F6"/><rect x="36" y="24" width="9" height="9" rx="2" fill="#2F7BE0"/>
+        </g>
+        <text x="76" y="40" font-size="17" font-weight="650" fill="#1A2230">Show steady, real work</text>
+        <text x="76" y="64" font-size="15" fill="#5A6577">One calendar for office and personal accounts</text>
+      </g>
+      <text x="0" y="420" font-size="15" fill="#5A6577">Under 1 MB · only changed files are uploaded</text>
+    </g>
+  </g>
+</svg>

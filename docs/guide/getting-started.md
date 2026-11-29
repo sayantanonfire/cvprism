@@ -5,7 +5,16 @@
 
 You need **Python 3.10+** (3.12+ for PDF output) and, for automatic capture, **Claude Code**. There is no database and no server.
 
+New to all this? Follow the illustrated [Step by step](step-by-step.md) guide instead.
+
 ## Install
+
+```bash
+pip install cvprism
+cvprism init --web          # setup in your browser
+```
+
+Or from source:
 
 ```bash
 git clone https://github.com/sayantanonfire/cvprism.git

@@ -101,6 +101,13 @@ def sync(cfg: dict) -> SyncReport:
     from ..vault import utcnow
 
     ob.write_usage(Counters(paths.counters_file()).by_month(), utcnow())
+    if (cfg.get("activity") or {}).get("enabled"):
+        from ..activity import scan_local
+
+        try:
+            ob.write_activity(scan_local(cfg), utcnow())
+        except Exception as e:  # noqa: BLE001 - activity is a bonus; never block card sync
+            rep.add(f"activity: local scan skipped ({type(e).__name__})")
     purged = local_purged()
     for a in adapters:
         try:
@@ -135,6 +142,17 @@ def sync(cfg: dict) -> SyncReport:
             except (Unavailable, VaultMismatch) as e:
                 rep.add(f"{a.name}: publish failed ({e})")
         accept_registry(json.loads(files["registry.json"]))
+        gh = (cfg.get("activity") or {}).get("github") or []
+        if gh:
+            from ..activity import update_github
+
+            for line in update_github(vault, gh):
+                rep.add(f"activity: {line}")
+        if m.new_cards:
+            from ..cloud import auto_update
+
+            for line in auto_update(cfg):
+                rep.add(line)
     else:
         best = None
         for a in adapters:

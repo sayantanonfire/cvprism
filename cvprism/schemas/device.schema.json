@@ -237,6 +237,61 @@
           }
         }
       }
+    },
+    "activity": {
+      "type": "object",
+      "description": "commit activity calendar (ADR-021)",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "github": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "repos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cloud": {
+      "type": "object",
+      "description": "readable CV Prism folder in Google Drive or any synced folder (ADR-021)",
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "auto": {
+          "type": "boolean"
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pdf",
+              "docx",
+              "md"
+            ]
+          }
+        },
+        "context_tokens": {
+          "type": "integer"
+        },
+        "backup": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

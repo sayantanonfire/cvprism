@@ -53,7 +53,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 
 """
 
 NAV = [("/", "Home"), ("/add", "Add evidence"), ("/import", "Bring in what you have"), ("/projects", "Projects"),
-       ("/cards", "My evidence"), ("/build", "Build a CV")]
+       ("/cards", "My evidence"), ("/build", "Build a CV"), ("/drive", "Google Drive"), ("/activity", "Activity")]
 DEPTHS = [("1", "I used it"), ("2", "I applied it in real work"), ("3", "I built something with it"),
           ("4", "I led it / it's in production"), ("5", "I published or taught it")]
 LEVEL_TEXT = {"public": "Public proof", "confirmed": "Third-party confirmed", "captured": "Captured",
@@ -95,6 +95,8 @@ def home(name: str, role: str, counts: dict, projects: int, last_build: str | No
 <a class="action" href="/import"><b>Bring in what you have</b><span>Your LinkedIn export or an old CV.</span></a>
 <a class="action" href="/projects"><b>Projects</b><span>Choose which work gets public proof links.</span></a>
 <a class="action" href="/build"><b>Build a CV</b><span>For a role, or tailored to a job posting.</span></a>
+<a class="action" href="/drive"><b>Google Drive</b><span>Your CVs and AI context, ready on any device.</span></a>
+<a class="action" href="/activity"><b>Commit activity</b><span>One calendar for all your accounts.</span></a>
 </div>"""
 
 
@@ -202,5 +204,68 @@ def build_result(rel_dir: str, files: list[str], log: list[str], reports: dict[s
     names = {"cv.pdf": "Download PDF", "cv.docx": "Download Word", "cv.md": "Download Markdown"}
     dl = "".join(f'<a href="/download/{quote(rel_dir + "/" + f)}">{names[f]}</a>' for f in files if f in names)
     rep = "".join(f"<h2>{h(title)}</h2><pre>{h(text)}</pre>" for title, text in reports.items() if text)
-    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(' · '.join(log[-3:]))}</p>"
+    saved = next((x.split(": ", 1)[1] for x in log if x.startswith("latest copy: ")), None)
+    where = f"<p class='panel'>Saved with a clear name in <b>My CVs</b>: {h(saved)}</p>" if saved else ""
+    cloud = next((x for x in log if "file(s) changed" in x), None)
+    if cloud:
+        where += f"<p class='muted'>Google Drive folder updated: {h(cloud)}</p>"
+    summary = [x for x in log if not x.startswith(("latest copy", "cloud folder"))][-3:]
+    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(' · '.join(summary))}</p>{where}"
             f"<div class='downloads'>{dl}</div>{rep}")
+
+
+def _folder_value(path: str) -> str:
+    p = path.rstrip("\\/")
+    return p[: -len("CV Prism")].rstrip("\\/") if p.endswith("CV Prism") else p
+
+
+def drive_page(current: str | None, found: list[str], formats: list[str], is_hub: bool, status: str = "",
+               msg: str = "", error: bool = False) -> str:
+    intro = ("<h1>Google Drive</h1><p class='lede'>Keep a <b>CV Prism</b> folder in Google Drive with your latest CVs, "
+             "named in plain words, and your career context for any AI. Open it from any computer or phone. "
+             "It stays small, and only changed files are uploaded.</p>")
+    if not is_hub:
+        return intro + ("<p class='panel'>The folder is written by your main computer (the hub), which has all your "
+                        "evidence. Set it up there.</p>")
+    suggest = current or (found[0] if found else "")
+    hint = ("Found on this computer: " + ", ".join(h(f) for f in found)) if found else (
+        "Google Drive for desktop wasn't found. Install it from google.com/drive/download, or type any synced "
+        "folder (OneDrive, Dropbox).")
+    fm = "".join(f"<label class='check'><input type='checkbox' name='formats' value='{k}'"
+                 f"{' checked' if k in formats else ''}> {t}</label>"
+                 for k, t in (("pdf", "PDF"), ("docx", "Word"), ("md", "Markdown")))
+    now = (f"<div class='panel'><b>Current folder:</b> {h(current)}<br><span class='muted'>{h(status)}</span>"
+           f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+           f"<input type='hidden' name='action' value='update'><button type='submit'>Update now</button></form></div>"
+           if current else "")
+    return f"""{intro}{message(msg, error)}{now}
+<h2>{'Change the folder' if current else 'Choose the folder'}</h2>
+<form class="card" method="post" action="/drive"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="action" value="set">
+<label for="folder">Folder<span class="hint">{hint}</span></label>
+<input type="text" id="folder" name="folder" value="{h(_folder_value(suggest)) if suggest else ''}">
+<label>CV files to keep there</label>{fm}
+<button type="submit">Use this folder</button></form>"""
+
+
+def activity_page(svg: str | None, summary: str, sources: list[str], github: list[str], emails: list[str],
+                  is_hub: bool, msg: str = "", error: bool = False) -> str:
+    cal = (f"<div class='panel' style='max-width:none;overflow-x:auto'>{svg}</div>"
+           f"<p class='muted'>{h(summary)}<br>Sources: {h(', '.join(sources))}</p>" if svg else
+           "<p class='panel'>No commits recorded yet. Add your accounts below, then sync.</p>")
+    gh_hint = "Separate several with commas, e.g. your office and personal accounts."
+    if not is_hub:
+        gh_hint += " GitHub accounts are read by your main computer: add them there too."
+    return f"""<h1>Commit activity</h1><p class="lede">One calendar for all your GitHub accounts and the commits made on
+your computers, each commit counted once. Recruiters can check GitHub's numbers on the public profiles.</p>
+{message(msg, error)}{cal if is_hub else ''}
+<h2>Accounts</h2>
+<form class="card" method="post" action="/activity"><input type="hidden" name="csrf" value="{{csrf}}">
+<label for="github">GitHub usernames<span class="hint">{h(gh_hint)}</span></label>
+<input type="text" id="github" name="github" value="{h(', '.join(github))}">
+<label for="emails">E-mails you commit with<span class="hint">Used to find your commits in repos on this computer,
+including work that never reaches GitHub. Your global git e-mail is always included.</span></label>
+<input type="text" id="emails" name="emails" value="{h(', '.join(emails))}">
+<button type="submit">Save and update</button></form>
+<p class="muted">Private work on GitHub is counted only if you turn on "Include private contributions on my
+profile" in your GitHub settings.</p>"""
