@@ -119,7 +119,7 @@ cvprism activity update
 
 ![A commit calendar combining personal and office GitHub accounts with commits recorded on your computers](../assets/commit-activity.png)
 
-It shows your total commits over the last 12 months, active days, longest streak and busiest day. GitHub's numbers come from each public profile, so a recruiter can check them. Commits that never reach GitHub (an office GitLab, say) are counted on your computers, and each commit counts once even if it's on two machines. The calendar is saved in each CV folder, in the Drive folder's **Proof** folder, and on your verify page.
+It shows your total commits over the last 12 months, active days, longest streak and busiest day. GitHub's numbers come from each public profile, so a recruiter can compare them there. You choose which accounts to include, so it's a picture of steady work, not a certificate. Commits that never reach GitHub (an office GitLab, say) are counted on your computers, and each commit counts once even if it's on two machines. The calendar is saved in each CV folder, in the Drive folder's **Proof** folder, and on your verify page.
 
 !!! note "Private work on GitHub"
     GitHub shows private contributions on your profile only if you turn on **Settings › Public profile › Include private contributions on my profile**.

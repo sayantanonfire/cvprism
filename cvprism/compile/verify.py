@@ -83,9 +83,9 @@ def page_html(manifest: dict, page_url: str | None, activity_svg: str | None = N
     act = ""
     if activity_svg:
         act = (f'<h2>Commit activity</h2><div class="act">{activity_svg}</div>'
-               f'<p class="muted">{e(activity_note or "")}. GitHub counts come from each public profile, so anyone can '
-               f'cross-check them; other commits were recorded by cvprism on the candidate\'s computers and are counted '
-               f'once each.</p>')
+               f'<p class="muted">{e(activity_note or "")}. GitHub counts come from the public profiles the candidate chose '
+               f'to include and can be compared there; other commits were recorded by cvprism on the candidate\'s own '
+               f'computers, each counted once. This shows steady work; it is not a certificate.</p>')
     rows = []
     for b in manifest["bullets"]:
         if b.get("links"):
