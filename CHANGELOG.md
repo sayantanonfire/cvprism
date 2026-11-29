@@ -9,6 +9,7 @@
 - **New starter role `complete`:** everything you have evidence for, as a master CV.
 - **Illustrated step-by-step guide** for non-developers. The README and docs now start from `pip install cvprism`.
 - Fix: two builds in the same second no longer share a folder.
+- **Honest wording:** cvprism is described as a continuous career memory. The README, docs, verify page and Evidence page now say plainly what a recruiter can rely on (public links can be checked by anyone; captured lines are recorded on the candidate's own computer; a signature proves the file is unchanged, not the claims). The "Captured" proof level is now labelled "Captured on own computer".
 
 ## 1.5.0 (2026-11-29)
 

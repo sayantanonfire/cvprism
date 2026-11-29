@@ -2,7 +2,7 @@
 
 # cvprism
 
-**Proof-backed CVs, built from the work you actually do.**
+**Your continuous career memory, turned into honest CVs.**
 
 New here? Start with the illustrated [Step by step](guide/step-by-step.md) guide.
 

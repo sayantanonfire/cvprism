@@ -49,7 +49,7 @@ cvprism activity show --svg calendar.svg
 
 **How it counts, without double counting:**
 
-- **GitHub accounts** use each account's public contribution calendar, so anyone can cross-check the numbers on github.com.
+- **GitHub accounts** use each account's public contribution calendar, so anyone can compare the numbers on github.com. You choose which accounts to include, and commit dates are set by whoever commits, so the calendar shows steady work rather than certifying it.
 - **Your computers** count commits by your e-mails in the repos cvprism knows (mapped projects, plus any `--repo` you add). Only short commit ids and dates are sent to the hub, never code or messages.
 - A commit seen on two computers counts once.
 - When you've added a GitHub account, repos hosted on github.com are left to GitHub's count, so the same commit isn't counted twice.

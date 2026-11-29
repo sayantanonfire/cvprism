@@ -18,7 +18,7 @@ def no_link_text(level: str | None) -> str:
     return "no link yet" if level == "self-reported" else "local work"
 
 
-LEVEL_LABEL = {"public": "Public proof", "confirmed": "Third-party confirmed", "captured": "Captured",
+LEVEL_LABEL = {"public": "Public proof", "confirmed": "Third-party confirmed", "captured": "Captured on own computer",
                "self-reported": "Self-reported"}
 PRIVATE_LABEL = "private repository"
 _HTTPS = re.compile(r"^https://[^\s]{4,500}$")

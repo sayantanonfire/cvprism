@@ -12,9 +12,10 @@
 </p>
 
 <p align="center">
-  <b>Proof-backed CVs, built from the work you actually do.</b><br>
-  cvprism notices the skills you use every day, on every computer, and turns them into CVs<br>
-  for any role or job posting. Every line links to proof. Works with any AI. Free and open source.
+  <b>Your continuous career memory.</b><br>
+  cvprism records the skills you use every day, on every computer, and turns them into honest CVs<br>
+  for any role or job posting, with links to your git history and other proof where it exists.<br>
+  Works with any AI. Free and open source.
 </p>
 
 <p align="center">
@@ -75,7 +76,7 @@ cvprism fixes all three, and it never asks you to write a CV from scratch again.
     depth 4)
 ```
 
-**Numbers can't be invented.** If a drafted line mentions a number that isn't in the evidence, code removes it and lists it in `rejected.md`.
+**Numbers are checked.** If a drafted line mentions a number that isn't in the evidence, code removes it and lists it in `rejected.md`.
 
 **Honest gap reports.** Tailor to a job and you also get `gaps.md`:
 
@@ -93,9 +94,23 @@ cvprism fixes all three, and it never asks you to write a CV from scratch again.
 </tr>
 </table>
 
-## ✅ A CV recruiters can check
+## 🧠 Why a career memory matters today
 
-AI polish made every CV look equally good, so recruiters stopped trusting polish ([52% of HR professionals](https://www.hrdive.com/news/job-candidates-ai-usage-is-obscuring-their-viability-report-finds/875232/) now name the resume as the evidence most likely to be exaggerated). cvprism gives honest candidates something polish can't fake: proof.
+People learn something new almost every day, and AI now makes every CV look equally polished ([52% of HR professionals](https://www.hrdive.com/news/job-candidates-ai-usage-is-obscuring-their-viability-report-finds/875232/) name the resume as the evidence most likely to be exaggerated). cvprism keeps a dated record of real work as it happens, so a CV says what someone actually did and when, and points to the git history and other proof behind it. That gives a recruiter genuine information to look at, rather than polish alone.
+
+## 🔎 What a recruiter can rely on, and what not
+
+cvprism is open source, so here is exactly what it does and doesn't prove:
+
+| On the CV | How much it tells a recruiter |
+| --- | --- |
+| A blue link to a public commit, repository, paper (DOI) or release | **Checkable by anyone.** Click it and see the work. |
+| Commit calendar | GitHub's numbers can be compared with each public profile. The candidate chooses which accounts to include, and commits recorded on their own computers are counted by their own copy of cvprism. |
+| "Captured" lines | Recorded automatically by cvprism on the candidate's computer at the time the work happened. Harder to fake than a typed CV, but the files are the candidate's own and could be edited. |
+| "Self-reported" lines | Typed in or imported by the candidate, like any CV. |
+| Signed verify page | Shows the CV file hasn't changed since it was built and signed. It doesn't prove the claims themselves; the links do. |
+
+In short: treat cvprism as an honest, dated record with proof where proof exists, not as a certificate.
 
 <table>
 <tr>
@@ -110,12 +125,12 @@ Every CV ends with an **Evidence** page grading each line:
 | --- | --- |
 | **Public proof** | Click and see the work |
 | **Third-party confirmed** | Published with a DOI |
-| **Captured** | Recorded automatically when it happened |
+| **Captured** | Recorded automatically on your computer when it happened |
 | **Self-reported** | You entered it |
 
 Mark a project public once (`cvprism project set flood-copilot --public --url …`) and every line from it links to its exact commit. Private projects are listed in full, without links.
 
-Optionally publish a **verify page** with a QR code and a file fingerprint, and **sign** it with the SSH key you already use for GitHub, so anyone can confirm the CV is unedited and really yours. The format is an [open specification](docs/spec/evidence-linked-cv-v1.md) any tool can adopt. [Read how verification works](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/)
+Optionally publish a **verify page** with a QR code and a file fingerprint, and **sign** it with the SSH key you already use for GitHub, so anyone can confirm the CV file is unchanged since you built it. The format is an [open specification](docs/spec/evidence-linked-cv-v1.md) any tool can adopt. [Read how verification works](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/)
 
 </td>
 </tr>
@@ -184,7 +199,7 @@ Your hub keeps a small **CV Prism** folder up to date after every build and sync
 cvprism activity setup --github my-personal-name --github my-office-name --email me@office.com
 ```
 
-Office account, personal account, and the office GitLab that never reaches GitHub, all in one calendar: total commits, active days, longest streak, busiest day. GitHub's numbers come from public profiles, so recruiters can check them. Each commit counts once, even when it's on two computers. The calendar goes into every CV folder and onto your verify page.
+Office account, personal account, and the office GitLab that never reaches GitHub, all in one calendar: total commits, active days, longest streak, busiest day. GitHub's numbers come from public profiles, so they can be compared there; commits on your own computers are counted by cvprism. Each commit counts once, even when it's on two computers. It's a picture of steady work, not a certificate. The calendar goes into every CV folder and onto your verify page.
 
 ## 🛠️ Everyday use
 

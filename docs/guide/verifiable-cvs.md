@@ -1,6 +1,9 @@
 # Verifiable CVs
 
-AI made every CV look polished, so recruiters stopped trusting polish. cvprism makes honesty checkable instead: lines with public proof carry a blue link to the work itself, every line is graded by how strong its proof is, and private work keeps its skills without exposing anything.
+AI made every CV look polished, so polish says little. cvprism shows where each line comes from instead: lines with public proof carry a blue link to the work itself, every line is labelled by how strong its proof is, and private work keeps its skills without exposing anything.
+
+!!! note "What this proves, honestly"
+    Public links can be checked by anyone. "Captured" lines were recorded by cvprism on your own computer when the work happened: harder to fake than a typed CV, but the files are yours and could be edited. A signed verify page proves the CV file is unchanged, not that every claim is true. cvprism is an honest, dated record with proof where proof exists, not a certificate.
 
 ## What the reader sees
 
@@ -13,7 +16,7 @@ AI made every CV look polished, so recruiters stopped trusting polish. cvprism m
 | --- | --- |
 | Public proof | Anyone can click and see the work |
 | Third-party confirmed | Published with a DOI |
-| Captured | Recorded automatically at the time (Claude Code session, commit, project folder) |
+| Captured | Recorded automatically on your computer at the time (Claude Code session, commit, project folder) |
 | Self-reported | You entered it (manual log or import) |
 
 ## Mark your projects once
