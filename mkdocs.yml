@@ -41,12 +41,14 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Guide:
+      - "Step by step (start here)": guide/step-by-step.md
       - Getting started: guide/getting-started.md
       - The app (no terminal): guide/app.md
       - Many computers: guide/multi-device.md
       - Building CVs: guide/building-cvs.md
       - Verifiable CVs: guide/verifiable-cvs.md
       - Your ledger with any AI: guide/any-ai.md
+      - Google Drive folder & commit calendar: guide/drive-and-activity.md
       - CLI reference: guide/cli.md
   - Design:
       - Architecture: ARCHITECTURE.md

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 (2026-11-29)
+
+### Your CVs everywhere, named in plain words ([ADR-021](docs/adr/ADR-021-cloud-folder-and-activity.md))
+- **CV Prism folder in Google Drive:** `cvprism cloud set` finds Google Drive for desktop (OneDrive, Dropbox or any synced folder also work). The hub keeps a small folder up to date with your CVs, career context for any AI (with ready-made requests), skill growth and proof. Only changed files are uploaded.
+- **My CVs:** every build refreshes `My CVs/Academic CV/Asha Verma - Academic CV.pdf`, `Industry CV - …`, `Job application - …` and `Complete CV (everything)`. Reports get plain names: "Proof for every line", "ATS check", "Skills the job asks for".
+- **Commit calendar across accounts:** `cvprism activity setup --github personal --github office --email …` combines several GitHub accounts and commits recorded on all your computers (office GitLab included) into one calendar. It shows total, active days, longest streak and busiest day, and appears in every build, the Drive folder and the verify page. Each commit counts once.
+- **New starter role `complete`:** everything you have evidence for, as a master CV.
+- **Illustrated step-by-step guide** for non-developers. The README and docs now start from `pip install cvprism`.
+- Fix: two builds in the same second no longer share a folder.
+
 ## 1.5.0 (2026-11-29)
 
 ### Your evidence ledger, with any AI ([ADR-020](docs/adr/ADR-020-context-ledger.md))

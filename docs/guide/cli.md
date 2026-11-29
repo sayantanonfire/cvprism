@@ -42,6 +42,8 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `purge`: Erase a card everywhere this device can...
 * `market`: Market intel: recurring phrases from job...
 * `project`: Projects: public (linked), private or local.
+* `cloud`: Keep a &#x27;CV Prism&#x27; folder in Google Drive...
+* `activity`: Commit activity calendar across all your...
 * `ai`: Choose the AI cvprism uses: Claude,...
 * `hub`: Hub-only operations: merge, rebuild, promote.
 
@@ -614,6 +616,144 @@ $ cvprism project list [OPTIONS]
 
 **Options**:
 
+* `--help`: Show this message and exit.
+
+## `cvprism cloud`
+
+Keep a &#x27;CV Prism&#x27; folder in Google Drive (or any synced folder) with your CVs and career context, ready to use from anywhere.
+
+**Usage**:
+
+```console
+$ cvprism cloud [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `set`: Choose the cloud folder.
+* `update`: Refresh the cloud folder now (only changed...
+* `status`: Show where the cloud folder is and what&#x27;s...
+
+### `cvprism cloud set`
+
+Choose the cloud folder. Google Drive for desktop, OneDrive, Dropbox or any synced folder works.
+
+**Usage**:
+
+```console
+$ cvprism cloud set [OPTIONS] [folder]
+```
+
+**Arguments**:
+
+* `folder <path>`: Where to put it, e.g. &quot;G:\My Drive&quot;. Leave out to find Google Drive automatically.
+
+**Options**:
+
+* `--name <str>`: Folder name inside it.  [default: CV Prism]
+* `--formats <str>`: CV files to copy (fewer = less space).  [default: pdf,docx,md]
+* `--context-tokens <int range>`: Size of the main AI context file.  [default: 4000; x&gt;=500]
+* `--backup / --no-backup`: Also keep a full JSON backup there.  [default: no-backup]
+* `--auto / --manual`: Update after every build and sync (hub).  [default: auto]
+* `--help`: Show this message and exit.
+
+### `cvprism cloud update`
+
+Refresh the cloud folder now (only changed files are rewritten).
+
+**Usage**:
+
+```console
+$ cvprism cloud update [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+### `cvprism cloud status`
+
+Show where the cloud folder is and what&#x27;s in it.
+
+**Usage**:
+
+```console
+$ cvprism cloud status [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+## `cvprism activity`
+
+Commit activity calendar across all your GitHub accounts and computers.
+
+**Usage**:
+
+```console
+$ cvprism activity [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `setup`: Choose which accounts and e-mails count.
+* `update`: Count this computer&#x27;s commits now; on the...
+* `show`: Show the combined calendar summary (hub).
+
+### `cvprism activity setup`
+
+Choose which accounts and e-mails count. Run on each computer (e-mails) and on the hub (GitHub accounts).
+
+**Usage**:
+
+```console
+$ cvprism activity setup [OPTIONS]
+```
+
+**Options**:
+
+* `--github <list[str]>`: GitHub username (repeat for office + personal).
+* `--email <list[str]>`: E-mail you commit with (repeat). Your global git e-mail is always included.
+* `--repo <list[str]>`: Extra local repo folder to count (repeat).
+* `--off`: Stop counting commits on this computer.
+* `--help`: Show this message and exit.
+
+### `cvprism activity update`
+
+Count this computer&#x27;s commits now; on the hub, also refresh GitHub calendars.
+
+**Usage**:
+
+```console
+$ cvprism activity update [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+### `cvprism activity show`
+
+Show the combined calendar summary (hub).
+
+**Usage**:
+
+```console
+$ cvprism activity show [OPTIONS]
+```
+
+**Options**:
+
+* `--svg <path>`: Also save the calendar picture (SVG).
 * `--help`: Show this message and exit.
 
 ## `cvprism ai`
