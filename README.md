@@ -211,7 +211,7 @@ You need [Python 3.10+](https://www.python.org/downloads/) (3.12+ for PDF output
   <img src="docs/assets/steps.svg" alt="Five steps: install, set up, bring your history from LinkedIn or old CVs, keep working while cvprism notes new skills, get your CVs and context" width="100%">
 </p>
 
-New to all this? The [illustrated step-by-step guide](https://sayantanonfire.github.io/cvprism/guide/step-by-step/) takes about 15 minutes.
+New to all this? The [illustrated step-by-step guide](https://sayantanonfire.github.io/cvprism/guide/step-by-step/) takes about 15 minutes. For every detail (installing, old CVs, several computers, Google Drive, any AI, troubleshooting), read the **[Handbook](https://sayantanonfire.github.io/cvprism/guide/handbook/)**.
 
 <details>
 <summary><b>▶ Everyday commands</b></summary>
@@ -268,6 +268,7 @@ Nothing: it's free and open source (Apache-2.0). AI steps use your own AI login 
 | | |
 | --- | --- |
 | [Step by step](https://sayantanonfire.github.io/cvprism/guide/step-by-step/) | Illustrated, for everyone: install to first CV in 15 minutes |
+| [Handbook](https://sayantanonfire.github.io/cvprism/guide/handbook/) | Everything in full detail, from install to troubleshooting, with a command cheat sheet |
 | [Your memory with any AI](https://sayantanonfire.github.io/cvprism/guide/any-ai/) | Context files, MCP, choosing your AI |
 | [Several computers](https://sayantanonfire.github.io/cvprism/guide/multi-device/) · [Google Drive & calendar](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/) | One memory everywhere |
 | [Building CVs](https://sayantanonfire.github.io/cvprism/guide/building-cvs/) · [Verifiable CVs](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/) | Roles, job postings, proof |

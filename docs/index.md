@@ -4,7 +4,7 @@
 
 **Your continuous career memory, turned into honest CVs.**
 
-New here? Start with the illustrated [Step by step](guide/step-by-step.md) guide.
+New here? Start with the illustrated [Step by step](guide/step-by-step.md) guide, or read the complete [Handbook](guide/handbook.md).
 
 You pick up new skills nearly every day: a library, an API, a model, a field method. Your CV gets updated once a year, from memory, as one generic document. cvprism closes that gap.
 
