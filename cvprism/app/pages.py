@@ -1,43 +1,79 @@
-"""Server-rendered pages for `cvprism app` (no JavaScript). Every value is escaped with h()."""
+"""Server-rendered pages for `cvprism app`. Every value is escaped with h().
+
+Plain words only (see guide.py). The only script is /static/app.js, which makes "Browse…" fill a folder box
+without a reload; every page also works without it. Colour code: main computer indigo, extra computers teal,
+shared meeting folder amber.
+"""
 from __future__ import annotations
 
 import html
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
+
+from . import features, guide
+from .guide import EXTRA, MAIN, SHARED, about, tip
 
 CSS = """
-:root{--paper:#EEF1F5;--ink:#1A2230;--muted:#5A6577;--line:#CDD3DC;--act:#3346C8;--ok:#1E7A6E;--err:#B3261E;--field:#FFF;--link:#0052CC}
+:root{--paper:#EEF1F5;--ink:#1A2230;--muted:#5A6577;--line:#CDD3DC;--act:#3346C8;--ok:#1E7A6E;--err:#B3261E;
+--field:#FFF;--link:#0052CC;--main:""" + MAIN + """;--extra:""" + EXTRA + """;--shared:""" + SHARED + """}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .spectrum{height:6px;background:linear-gradient(90deg,#3346C8 0 20%,#2A9D8F 20% 40%,#E9C46A 40% 60%,#F4A261 60% 80%,#E5533D 80%)}
 header{background:#fff;border-bottom:1px solid var(--line)}
-.bar{max-width:980px;margin:0 auto;padding:10px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:700;font-size:18px;margin-right:12px;color:var(--ink);text-decoration:none}
-nav a{color:var(--muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+.bar{max-width:1040px;margin:0 auto;padding:10px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center;flex:1}
+nav a,nav summary{color:var(--muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent;cursor:pointer}
 nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--act)}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-main{max-width:980px;margin:0 auto;padding:32px 24px 72px}
-h1{font-size:26px;line-height:1.25;margin:0 0 6px;font-weight:650}
-h2{font-size:18px;margin:28px 0 10px}
-.lede{color:var(--muted);margin:0 0 26px;max-width:68ch}
+nav details{position:relative}
+nav details[open] .menu{display:flex}
+nav .menu{display:none;position:absolute;z-index:5;top:34px;left:0;flex-direction:column;background:#fff;
+border:1px solid var(--line);border-radius:8px;padding:6px 0;min-width:190px;box-shadow:0 6px 20px #1a22301f}
+nav .menu a{padding:7px 14px;border:0}
+nav .menu a:hover{background:#F2F4F8}
+nav .help{margin-left:auto;font-weight:600;color:var(--act)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;
+color:#fff;text-decoration:none;white-space:nowrap}
+.badge.main{background:var(--main)}.badge.extra{background:var(--extra)}.badge.shared{background:var(--shared)}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block}
+main{max-width:1040px;margin:0 auto;padding:30px 24px 72px}
+h1{font-size:26px;line-height:1.25;margin:0 0 10px;font-weight:650}
+h2{font-size:18px;margin:30px 0 10px}
+.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
 a{color:var(--link)}
+.about{background:#fff;border:1px solid var(--line);border-left:4px solid var(--act);border-radius:0 8px 8px 0;
+padding:10px 14px;margin:0 0 22px;max-width:760px}
+.tip{margin:0 0 0 6px;padding:0;width:20px;height:20px;border-radius:50%;border:1px solid var(--act);background:#fff;
+color:var(--act);font-size:12px;font-weight:700;line-height:18px;cursor:pointer;vertical-align:1px}
+.tip:hover{background:var(--act);color:#fff}
+.tip-pop{max-width:340px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink);
+font-weight:400;font-size:14px;line-height:1.5;box-shadow:0 10px 30px #1a223033;margin:auto}
+.tip-pop::backdrop{background:#1a22300d}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:8px 0 28px}
 .action{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--ink);text-decoration:none}
 .action b{display:block;font-size:16px;margin-bottom:4px}
 .action span{color:var(--muted);font-size:14px}
 .action:hover{border-color:var(--act)}
-.facts{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 8px;color:var(--muted)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 18px;color:var(--muted)}
 .facts strong{color:var(--ink);font-size:20px;display:block}
-form.card,.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;max-width:720px}
+form.card,.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;max-width:760px}
+.panel.wide{max-width:none}
 label{display:block;font-weight:550;margin:14px 0 4px}
 .hint{display:block;color:var(--muted);font-weight:400;font-size:13.5px}
 input[type=text],input[type=url],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;color:inherit}
 textarea{min-height:170px}
 .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.pick{display:flex;gap:8px}
+.pick input{flex:1}
+a.browse,a.use{display:inline-block;white-space:nowrap;background:#fff;border:1px solid var(--act);color:var(--act);
+border-radius:6px;padding:8px 14px;text-decoration:none;font-weight:600}
+a.browse:hover{background:#EEF0FB}
+a.use{background:var(--act);color:#fff;margin:0 0 12px}
 .check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
 button{margin-top:20px;background:var(--act);color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
 button.small{margin:0;padding:6px 12px;font-size:14px}
+button.ghost{background:#fff;color:var(--err);border:1px solid var(--line)}
 :focus-visible{outline:3px solid #9AA8F0;outline-offset:2px}
-.msg{border-left:4px solid var(--ok);background:#E7F4F1;padding:10px 14px;margin:0 0 22px;border-radius:0 6px 6px 0;max-width:720px}
+.msg{border-left:4px solid var(--ok);background:#E7F4F1;padding:10px 14px;margin:0 0 22px;border-radius:0 6px 6px 0;max-width:760px}
 .msg.err{border-left-color:var(--err);background:#FBEAE9}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #E3E7ED;vertical-align:top}
@@ -49,28 +85,79 @@ td select,td input[type=url]{width:auto;min-width:130px}
 .downloads{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 24px}
 .downloads a{background:var(--act);color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600}
 pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;white-space:pre-wrap;font-size:13.5px;max-width:900px}
-@media (max-width:640px){.row{grid-template-columns:1fr}}
+.checklist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:0 0 26px;max-width:760px}
+.checklist summary{font-weight:650;font-size:17px;cursor:pointer}
+.checklist ol{list-style:none;padding:0;margin:12px 0 0}
+.checklist li{display:flex;gap:14px;padding:10px 0;border-top:1px solid #E9ECF1}
+.checklist .num{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
+font-weight:700;color:var(--muted)}
+.checklist li.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.checklist li.done b{color:var(--muted);text-decoration:line-through}
+.checklist li.next .num{border-color:var(--act);color:var(--act)}
+.checklist .why{display:block;color:var(--muted);font-size:14px}
+.checklist a.go{display:inline-block;margin-top:6px;background:var(--act);color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:600;font-size:14px}
+.netfig{width:100%;max-width:760px;height:auto;display:block}
+ol.plain{max-width:760px;padding-left:20px}
+ol.plain li{margin:6px 0}
+.faq{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:0 0 8px;max-width:760px}
+.faq summary{font-weight:600;cursor:pointer}
+.faq p{margin:8px 0 2px;color:var(--ink)}
+.browser{display:grid;grid-template-columns:220px 1fr;gap:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.browser ul{list-style:none;margin:0;padding:0}
+.browser li a{display:block;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+.browser li a:hover{background:#EEF0FB}
+.places{border-right:1px solid var(--line);padding-right:12px}
+.here{word-break:break-all}
+.devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0 18px}
+.conn-folder,.conn-repo{display:none}
+form:has(select.conn-kind option[value=gdrive]:checked) .conn-folder,
+form:has(select.conn-kind option[value=syncthing]:checked) .conn-folder,
+form:has(select.conn-kind option[value=git]:checked) .conn-repo{display:block}
+.device{background:#fff;border:1px solid var(--line);border-left:8px solid var(--extra);border-radius:10px;padding:12px 14px}
+.device.main{border-left-color:var(--main)}.device.shared{border-left-color:var(--shared)}
+.device b{display:block}
+.device .muted{font-size:13.5px}
+@media (max-width:640px){.row{grid-template-columns:1fr}.browser{grid-template-columns:1fr}.places{border:0}}
 """
 
-NAV = [("/", "Home"), ("/add", "Add evidence"), ("/import", "Bring in what you have"), ("/projects", "Projects"),
-       ("/cards", "My evidence"), ("/build", "Build a CV"), ("/drive", "Google Drive"), ("/activity", "Activity")]
 DEPTHS = [("1", "I used it"), ("2", "I applied it in real work"), ("3", "I built something with it"),
           ("4", "I led it / it's in production"), ("5", "I published or taught it")]
 LEVEL_TEXT = {"public": "Public proof", "confirmed": "Third-party confirmed", "captured": "Captured",
               "self-reported": "Self-reported"}
+CONNECTIONS = {"gdrive": "Google Drive (or OneDrive, Dropbox) folder", "git": "Private GitHub repository",
+               "usb": "USB stick", "syncthing": "Syncthing folder", "local": "Folder on this computer"}
 
 
 def h(v) -> str:
     return html.escape("" if v is None else str(v), quote=True)
 
 
-def layout(title: str, active: str, body: str) -> bytes:
-    nav = "".join(f'<a href="{p}"{" aria-current=page" if p == active else ""}>{h(t)}</a>' for p, t in NAV)
+def role_badge(role: str | None) -> str:
+    if role == "hub":
+        return "<a class='badge main' href='/computers' title='Your CVs are made here'><span class='dot'></span>Main computer</a>"
+    if role == "spoke":
+        return "<a class='badge extra' href='/computers' title='Sends your work to the main computer'><span class='dot'></span>Extra computer</a>"
+    return ""
+
+
+def layout(title: str, active: str, body: str, role: str | None = None, cfg: dict | None = None,
+           csrf: str = "") -> bytes:
+    def link(f):
+        return f'<a href="{f.path}"{" aria-current=page" if f.path == active else ""}>{h(f.title)}</a>'
+
+    main = "".join(link(f) for f in features.menu(cfg, "main"))
+    more_items = features.menu(cfg, "more")
+    more = (f"<details><summary>More ▾</summary><div class='menu'>{''.join(link(f) for f in more_items)}</div>"
+            f"</details>") if more_items else ""
+    helpl = "".join(f'<a class="help" href="{f.path}"{" aria-current=page" if f.path == active else ""}>? {h(f.title)}</a>'
+                    for f in features.menu(cfg, "help"))
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-            f"<meta name='viewport' content='width=device-width,initial-scale=1'><title>{h(title)} · cvprism</title>"
-            f"<style>{CSS}</style></head><body><div class='spectrum' aria-hidden='true'></div>"
-            f"<header><div class='bar'><a class='brand' href='/'>cvprism</a><nav aria-label='Main'>{nav}</nav></div>"
-            f"</header><main>{body}</main></body></html>").encode("utf-8")
+            f"<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='csrf' content='{h(csrf)}'>"
+            f"<title>{h(title)} · cvprism</title><style>{CSS}</style>"
+            f"<script src='/static/app.js' defer></script></head><body><div class='spectrum' aria-hidden='true'></div>"
+            f"<header><div class='bar'><a class='brand' href='/'>cvprism</a>{role_badge(role)}"
+            f"<nav aria-label='Main'>{main}{more}{helpl}</nav></div></header><main>{body}</main></body></html>"
+            ).encode("utf-8")
 
 
 def message(text: str | None, error: bool = False) -> str:
@@ -79,25 +166,46 @@ def message(text: str | None, error: bool = False) -> str:
     return f"<p class='msg{' err' if error else ''}' role='{'alert' if error else 'status'}'>{h(text)}</p>"
 
 
-def home(name: str, role: str, counts: dict, projects: int, last_build: str | None) -> str:
+def folder_field(fid: str, label: str, value: str, back: str, *, tip_key: str = "", hint: str = "",
+                 title: str = "Choose a folder", append: bool = False, name: str | None = None) -> str:
+    """A folder box with a Browse… button. With the script the system folder window opens and fills the box;
+    without it the link opens the in-page folder browser."""
+    href = "/folders?" + urlencode({"field": name or fid, "back": back, "path": value or ""})
+    hint_html = f"<span class='hint'>{h(hint)}</span>" if hint else ""
+    return (f"<label for='{h(fid)}'>{h(label)}{tip(tip_key)}{hint_html}</label>"
+            f"<div class='pick'><input type='text' id='{h(fid)}' name='{h(name or fid)}' value='{h(value)}'>"
+            f"<a class='browse' href='{h(href)}' data-browse='{h(fid)}' data-title='{h(title)}'"
+            f"{' data-append=1' if append else ''}>Browse…</a></div>")
+
+
+# ---- pages ---------------------------------------------------------------------------------------------------
+
+def home(name: str, role: str, counts: dict, projects: int, last_build: str | None, steps: list) -> str:
     total = sum(counts.values())
-    facts = (f"<div class='facts'><div><strong>{total}</strong>evidence cards</div>"
+    facts = (f"<div class='facts'><div><strong>{total}</strong>achievements</div>"
              f"<div><strong>{counts.get('public', 0)}</strong>with public proof</div>"
              f"<div><strong>{projects}</strong>projects</div>"
              f"<div><strong>{h(last_build or 'none yet')}</strong>last CV</div></div>")
-    who = h(name) if name and name != "Your Name" else "Welcome"
-    where = ("This is your main computer: your CVs are built here." if role == "hub" else
-             "This computer sends your evidence to your main computer, where CVs are built.")
-    return f"""<h1>{who}</h1><p class="lede">{where} Everything stays on your computers.</p>{facts}
-<h2>What would you like to do?</h2>
-<div class="actions">
-<a class="action" href="/add"><b>Add evidence</b><span>A paper, a talk, field work, a result, a skill you used.</span></a>
-<a class="action" href="/import"><b>Bring in what you have</b><span>Your LinkedIn export or an old CV.</span></a>
-<a class="action" href="/projects"><b>Projects</b><span>Choose which work gets public proof links.</span></a>
-<a class="action" href="/build"><b>Build a CV</b><span>For a role, or tailored to a job posting.</span></a>
-<a class="action" href="/drive"><b>Google Drive</b><span>Your CVs and AI context, ready on any device.</span></a>
-<a class="action" href="/activity"><b>Commit activity</b><span>One calendar for all your accounts.</span></a>
-</div>"""
+    who = f"Welcome, {h(name)}" if name and name != "Your Name" else "Welcome"
+    where = ("This is your <b style='color:var(--main)'>main computer</b>: your CVs are made here." if role == "hub" else
+             "This is an <b style='color:var(--extra)'>extra computer</b>: it passes your work to your main computer, "
+             "where CVs are made.")
+    tiles = [("/add", "Add achievement", "A paper, a talk, field work, a result, a skill you used."),
+             ("/import", "Import", "An old CV, a folder of them, or your LinkedIn download.")]
+    if role == "hub":
+        tiles += [("/projects", "Projects", "Choose which work gets public proof links."),
+                  ("/build", "Build a CV", "For a kind of job, or tailored to a job advert.")]
+    tiles += [("/computers", "My computers", "How your computers share your achievements."),
+              ("/help", "Help", "Plain answers and the ideas behind cvprism.")]
+    acts = "".join(f"<a class='action' href='{p}'><b>{h(t)}</b><span>{h(s)}</span></a>" for p, t, s in tiles)
+    if not total:
+        facts = ""
+    if guide.all_required_done(steps):
+        rest = f"{guide.checklist_html(steps)}<h2>What would you like to do?</h2><div class='actions'>{acts}</div>"
+    else:  # while getting started, one clear path: the checklist
+        rest = (f"{guide.checklist_html(steps)}<p class='muted'>New here? <a href='/help'>Read how cvprism works</a> "
+                f"(two minutes).</p>")
+    return f"<h1>{who}</h1><p class='lede'>{where} Everything stays on your own computers.</p>{facts}{rest}"
 
 
 def add_form(projects: list[dict], values: dict | None = None, msg: str = "", error: bool = False) -> str:
@@ -107,120 +215,135 @@ def add_form(projects: list[dict], values: dict | None = None, msg: str = "", er
         for p in projects)
     depth = "".join(f"<option value='{k}'{' selected' if str(v.get('depth', '2')) == k else ''}>{h(t)}</option>"
                     for k, t in DEPTHS)
-    return f"""<h1>Add evidence</h1><p class="lede">One achievement at a time. Only write what you can stand behind:
-numbers are kept only if you type them.</p>{message(msg, error)}
+    return f"""<h1>Add an achievement</h1>{about('add')}{message(msg, error)}
 <form class="card" method="post" action="/add"><input type="hidden" name="csrf" value="{{csrf}}">
-<label for="what">What did you do?<span class="hint">One sentence, e.g. "Calibrated a 2D flood model for the Hooghly estuary".</span></label>
+<label for="what">What did you do?{tip('what')}<span class="hint">One sentence, e.g. "Calibrated a 2D flood model for the Hooghly estuary".</span></label>
 <input type="text" id="what" name="what" required value="{h(v.get('what'))}">
-<label for="skill">Skills<span class="hint">Comma-separated, e.g. "HEC-RAS, model calibration".</span></label>
+<label for="skill">Skills you used{tip('skills')}<span class="hint">Separate with commas, e.g. "HEC-RAS, model calibration".</span></label>
 <input type="text" id="skill" name="skill" value="{h(v.get('skill'))}">
-<label for="depth">How deep did you go?</label><select id="depth" name="depth">{depth}</select>
-<label>Result, if you measured one<span class="hint">e.g. metric "setup time", value "15", unit "min". Leave empty if there isn't one.</span></label>
-<div class="row"><input type="text" name="result_metric" aria-label="Metric" placeholder="metric" value="{h(v.get('result_metric'))}">
-<input type="text" name="result_value" aria-label="Value" placeholder="value" value="{h(v.get('result_value'))}">
+<label for="depth">How deep did you go?{tip('depth')}</label><select id="depth" name="depth">{depth}</select>
+<label>A result you measured, if any{tip('result')}<span class="hint">e.g. "setup time", "15", "min". Leave empty if there isn't one.</span></label>
+<div class="row"><input type="text" name="result_metric" aria-label="What you measured" placeholder="what you measured" value="{h(v.get('result_metric'))}">
+<input type="text" name="result_value" aria-label="Number" placeholder="number" value="{h(v.get('result_value'))}">
 <input type="text" name="result_unit" aria-label="Unit" placeholder="unit" value="{h(v.get('result_unit'))}"></div>
-<label for="link">Proof link<span class="hint">Optional public https:// link: a DOI, repository, video, certificate page.</span></label>
+<label for="link">Proof link{tip('proof_link')}<span class="hint">Optional: a public https:// link to a paper, code, video or certificate.</span></label>
 <input type="url" id="link" name="link" value="{h(v.get('link'))}">
-<label for="project">Project</label><select id="project" name="project">{opts}</select>
-<label class="check"><input type="checkbox" name="work"{' checked' if v.get('work') else ''}> This isn't code (paper, talk, field work, award, teaching)</label>
-<label class="check"><input type="checkbox" name="use_ai"{' checked' if v.get('use_ai') else ''}> Let Claude polish the wording (it can't add claims or numbers)</label>
-<button type="submit">Save evidence</button></form>"""
+<label for="project">Project{tip('project')}</label><select id="project" name="project">{opts}</select>
+<label class="check"><input type="checkbox" name="work"{' checked' if v.get('work') else ''}> This isn't software (paper, talk, field work, award, teaching){tip('not_code')}</label>
+<label class="check"><input type="checkbox" name="use_ai"{' checked' if v.get('use_ai') else ''}> Let the AI tidy the wording (it can't add claims or numbers){tip('polish')}</label>
+<button type="submit">Save achievement</button></form>"""
 
 
-def import_form(msg: str = "", error: bool = False, links: dict | None = None) -> str:
+def import_form(msg: str = "", error: bool = False, links: dict | None = None, folder: str = "") -> str:
     links = links or {}
-    return f"""<h1>Bring in what you have</h1><p class="lede">Start from your LinkedIn data or an old CV. Imported
-lines are marked for review, because they're self-reported.</p>{message(msg, error)}
+    link_rows = "".join(
+        f"<label for='{k}'>{t}</label><input type='url' id='{k}' name='{k}' value='{h(links.get(t, ''))}' placeholder='https://'>"
+        for k, t in (("linkedin", "LinkedIn"), ("scholar", "Google Scholar"), ("github", "GitHub"), ("orcid", "ORCID"),
+                     ("website", "Website")))
+    return f"""<h1>Import what you already have</h1>{about('import')}{message(msg, error)}
+<h2>One file</h2>
 <form class="card" method="post" action="/import" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{csrf}}">
-<label for="kind">What are you uploading?</label>
-<select id="kind" name="kind"><option value="linkedin">LinkedIn data export (.zip)</option>
-<option value="cv">An old CV (.docx, .md, .txt or .pdf)</option></select>
+<label for="kind">What are you uploading?{tip('import_kind')}</label>
+<select id="kind" name="kind"><option value="cv">An old CV (.docx, .pdf, .md or .txt)</option>
+<option value="linkedin">LinkedIn download (.zip)</option></select>
 <label for="file">File<span class="hint">LinkedIn: Settings → Data privacy → Get a copy of your data.</span></label>
 <input type="file" id="file" name="file" required>
-<label class="check"><input type="checkbox" name="use_ai"> Let the AI read it more carefully (slower)</label>
-<button type="submit">Import</button></form>
-<p class="muted">Several old CVs? Upload them one by one, oldest first. Lines already seen in an earlier CV are
-skipped automatically, so nothing is read twice.</p>
-<h2>Your links</h2><p class="muted">Shown at the top of every CV. Leave a box empty to remove that link.</p>
+<label class="check"><input type="checkbox" name="use_ai"> Let the AI read it more carefully (slower){tip('import_ai')}</label>
+<button type="submit">Import this file</button></form>
+<h2>A whole folder of old CVs</h2>
+<form class="card" method="post" action="/import-folder"><input type="hidden" name="csrf" value="{{csrf}}">
+{folder_field('folder', 'Folder with your old CVs', folder, '/import', tip_key='import_folder',
+              hint='Every .docx, .pdf, .md and .txt inside is read, oldest first.', title='Choose the folder with your old CVs')}
+<label class="check"><input type="checkbox" name="use_ai"> Let the AI read them more carefully (slower){tip('import_ai')}</label>
+<button type="submit">Import the folder</button></form>
+<h2 id="links">Your profile links{tip('links')}</h2><p class="muted">Shown at the top of every CV. Leave a box empty to remove that link.</p>
 <form class="card" method="post" action="/links"><input type="hidden" name="csrf" value="{{csrf}}">
-{''.join(f"<label for='{k}'>{t}</label><input type='url' id='{k}' name='{k}' value='{h(links.get(t, ''))}' placeholder='https://'>"
-         for k, t in (("linkedin", "LinkedIn"), ("scholar", "Google Scholar"), ("github", "GitHub"), ("orcid", "ORCID"),
-                      ("website", "Website")))}
-<button type="submit">Save links</button></form>"""
+{link_rows}<button type="submit">Save links</button></form>"""
 
 
 def projects_page(projects: list[dict], is_hub: bool, msg: str = "", error: bool = False) -> str:
     if not is_hub:
-        return "<h1>Projects</h1><p class='lede'>Project settings live on your main computer.</p>"
+        return ("<h1>Projects</h1>" + about("projects") +
+                "<p class='panel'>Project settings live on your <b style='color:var(--main)'>main computer</b>.</p>")
     rows = []
     for p in projects:
         vis = p.get("visibility", "local")
         sel = "".join(f"<option value='{k}'{' selected' if vis == k else ''}>{t}</option>"
-                      for k, t in (("public", "Public: show links"), ("private", "Private repository"),
-                                   ("local", "Local only")))
-        rows.append(f"<tr><td><b>{h(p.get('display') or p['ctx'])}</b><br><span class='muted'>{h(p['ctx'])}</span></td>"
+                      for k, t in (("public", "Public: show proof links"), ("private", "Private: skills only"),
+                                   ("local", "Local only: no label")))
+        rows.append(f"<tr><td><b>{h(p.get('display') or p['ctx'])}</b></td>"
                     f"<td><form method='post' action='/projects'><input type='hidden' name='csrf' value='{{csrf}}'>"
                     f"<input type='hidden' name='ctx' value='{h(p['ctx'])}'>"
-                    f"<select name='visibility' aria-label='Visibility'>{sel}</select>"
-                    f"<input type='url' name='url' aria-label='Repository or project link' placeholder='https://…' value='{h(p.get('url'))}'>"
+                    f"<select name='visibility' aria-label='How it appears'>{sel}</select>"
+                    f"<input type='url' name='url' aria-label='Project link' placeholder='https://…' value='{h(p.get('url'))}'>"
                     f"<button class='small' type='submit'>Save</button></form></td></tr>")
-    table = ("<table><thead><tr><th>Project</th><th>How it appears on your CV</th></tr></thead><tbody>"
-             + "".join(rows) + "</tbody></table>") if rows else "<p class='muted'>No projects yet.</p>"
-    return f"""<h1>Projects</h1><p class="lede">Public projects get blue proof links to the exact work. Private ones
-keep every skill and show "(private repository)". Local work shows no label.</p>{message(msg, error)}{table}
+    table = ("<table><thead><tr><th>Project</th><th>How it appears on your CV" + tip("visibility") + "</th></tr></thead><tbody>"
+             + "".join(rows) + "</tbody></table>") if rows else "<p class='muted'>No projects yet. Add one below.</p>"
+    return f"""<h1>Projects</h1>{about('projects')}{message(msg, error)}{table}
 <h2>Add a project</h2>
 <form class="card" method="post" action="/projects"><input type="hidden" name="csrf" value="{{csrf}}">
-<label for="ctx">Short name<span class="hint">e.g. flood-copilot</span></label><input type="text" id="ctx" name="ctx" required>
-<label for="display">Name shown on your CV</label><input type="text" id="display" name="display">
-<label for="visibility">Visibility</label><select id="visibility" name="visibility">
-<option value="private">Private repository</option><option value="public">Public: show links</option><option value="local">Local only</option></select>
-<label for="url">Link (public projects)</label><input type="url" id="url" name="url" placeholder="https://github.com/you/project">
+<label for="display">Project name{tip('project_name')}<span class="hint">As employers should see it, e.g. "Flood forecasting assistant".</span></label>
+<input type="text" id="display" name="display" required>
+<label for="visibility">How it appears on your CV{tip('visibility')}</label><select id="visibility" name="visibility">
+<option value="private">Private: skills only</option><option value="public">Public: show proof links</option><option value="local">Local only: no label</option></select>
+<label for="url">Link{tip('project_link')}<span class="hint">Only for public projects.</span></label><input type="url" id="url" name="url" placeholder="https://github.com/you/project">
 <button type="submit">Add project</button></form>"""
 
 
 def cards_page(rows: list[dict]) -> str:
     if not rows:
-        return "<h1>My evidence</h1><p class='lede'>Nothing yet. <a href='/add'>Add your first piece of evidence</a>.</p>"
+        return ("<h1>My achievements</h1>" + about("cards") +
+                "<p class='panel'>Nothing yet. <a href='/import'>Import an old CV</a> or "
+                "<a href='/add'>add your first achievement</a>.</p>")
     body = "".join(
         f"<tr><td>{h(r['txt'])}</td><td>{h(', '.join(r['s']))}</td>"
         f"<td class='lvl-{h(r['level'])}'>{h(LEVEL_TEXT.get(r['level'], r['level']))}</td>"
         f"<td class='muted'>{h(r['t'][:10])}</td></tr>" for r in rows)
-    return (f"<h1>My evidence</h1><p class='lede'>The {len(rows)} most recent cards. Each line on a CV points back to "
-            f"one of these.</p><table><thead><tr><th>What you did</th><th>Skills</th><th>Proof</th><th>Date</th></tr>"
+    return (f"<h1>My achievements</h1>{about('cards')}<p class='muted'>The {len(rows)} most recent. "
+            f"<a href='/help#proof'>What do the proof badges mean?</a></p>"
+            f"<table><thead><tr><th>What you did</th><th>Skills</th><th>Proof</th><th>Date</th></tr>"
             f"</thead><tbody>{body}</tbody></table>")
 
 
-def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error: bool = False) -> str:
+def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error: bool = False,
+               achievements: int | None = None) -> str:
+    if is_hub and achievements == 0:
+        return ("<h1>Build a CV</h1>" + about("build") +
+                "<div class='panel'><b>First, tell cvprism what you've done.</b><p>Your CV is made only from your "
+                "achievements, and there aren't any yet. The quickest start is an old CV.</p>"
+                "<p><a class='use' href='/import'>Import an old CV</a> &nbsp; or &nbsp; "
+                "<a href='/add'>add one achievement by hand</a></p></div>")
     if not is_hub:
-        return ("<h1>Build a CV</h1><p class='lede'>CVs are built on your main computer (the hub). Your evidence from "
-                "this computer is sent there automatically.</p>")
-    opts = "<option value=''>Choose a role…</option>" + "".join(
+        return ("<h1>Build a CV</h1>" + about("build") +
+                "<p class='panel'>CVs are made on your <b style='color:var(--main)'>main computer</b>. What you do here "
+                "is passed to it automatically. <a href='/computers'>How does this work?</a></p>")
+    opts = "<option value=''>Choose a kind of job…</option>" + "".join(
         f"<option value='{h(rid)}'>{h(title)}</option>" for rid, title in roles)
     fmts = "".join(f"<label class='check'><input type='checkbox' name='formats' value='{k}' checked> {t}</label>"
                    for k, t in (("pdf", "PDF"), ("docx", "Word"), ("md", "Markdown")))
-    return f"""<h1>Build a CV</h1><p class="lede">Pick a role, or paste a job posting to tailor the CV to it. Every line
-will point to its proof, and anything the evidence can't support is left out.</p>{message(msg, error)}
+    return f"""<h1>Build a CV</h1>{about('build')}{message(msg, error)}
 <form class="card" method="post" action="/build"><input type="hidden" name="csrf" value="{{csrf}}">
-<label for="role">Role</label><select id="role" name="role">{opts}</select>
-<label for="jd">…or paste a job posting<span class="hint">If you paste one, the CV is tailored to it and you get a gap report.</span></label>
+<label for="role">Kind of job{tip('role_pick')}</label><select id="role" name="role">{opts}</select>
+<label for="jd">…or paste a job advert{tip('job_posting')}<span class="hint">The CV is tailored to it, and you see what it asks for that your achievements don't show yet.</span></label>
 <textarea id="jd" name="jd"></textarea>
-<label>Formats</label>{fmts}
-<label class="check"><input type="checkbox" name="use_ai" checked> Let Claude write the lines (honesty checks still apply)</label>
+<label>Files to make{tip('formats')}</label>{fmts}
+<label class="check"><input type="checkbox" name="use_ai" checked> Let the AI write the lines (honesty checks still apply){tip('build_ai')}</label>
 <button type="submit">Build my CV</button></form>"""
 
 
 def build_result(rel_dir: str, files: list[str], log: list[str], reports: dict[str, str]) -> str:
     names = {"cv.pdf": "Download PDF", "cv.docx": "Download Word", "cv.md": "Download Markdown"}
     dl = "".join(f'<a href="/download/{quote(rel_dir + "/" + f)}">{names[f]}</a>' for f in files if f in names)
-    rep = "".join(f"<h2>{h(title)}</h2><pre>{h(text)}</pre>" for title, text in reports.items() if text)
+    rep = "".join(f"<details class='faq'><summary>{h(title)}</summary><pre>{h(text)}</pre></details>"
+                  for title, text in reports.items() if text)
     saved = next((x.split(": ", 1)[1] for x in log if x.startswith("latest copy: ")), None)
-    where = f"<p class='panel'>Saved with a clear name in <b>My CVs</b>: {h(saved)}</p>" if saved else ""
+    where = f"<p class='panel'>Also saved with a clear name in <b>My CVs</b>: {h(saved)}</p>" if saved else ""
     cloud = next((x for x in log if "file(s) changed" in x), None)
     if cloud:
         where += f"<p class='muted'>Google Drive folder updated: {h(cloud)}</p>"
     summary = [x for x in log if not x.startswith(("latest copy", "cloud folder"))][-3:]
-    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(' · '.join(summary))}</p>{where}"
-            f"<div class='downloads'>{dl}</div>{rep}")
+    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(' · '.join(summary))}</p><div class='downloads'>{dl}</div>"
+            f"{where}<h2>What was checked</h2><p class='muted'>Open each report to see how the CV was checked.</p>{rep}")
 
 
 def _folder_value(path: str) -> str:
@@ -229,16 +352,14 @@ def _folder_value(path: str) -> str:
 
 
 def drive_page(current: str | None, found: list[str], formats: list[str], is_hub: bool, status: str = "",
-               msg: str = "", error: bool = False) -> str:
-    intro = ("<h1>Google Drive</h1><p class='lede'>Keep a <b>CV Prism</b> folder in Google Drive with your latest CVs, "
-             "named in plain words, and your career context for any AI. Open it from any computer or phone. "
-             "It stays small, and only changed files are uploaded.</p>")
+               msg: str = "", error: bool = False, prefill: str = "") -> str:
+    intro = "<h1>Google Drive</h1>" + about("drive")
     if not is_hub:
-        return intro + ("<p class='panel'>The folder is written by your main computer (the hub), which has all your "
-                        "evidence. Set it up there.</p>")
-    suggest = current or (found[0] if found else "")
-    hint = ("Found on this computer: " + ", ".join(h(f) for f in found)) if found else (
-        "Google Drive for desktop wasn't found. Install it from google.com/drive/download, or type any synced "
+        return intro + ("<p class='panel'>This folder is filled by your <b style='color:var(--main)'>main computer</b>, "
+                        "which has all your achievements. Set it up there.</p>")
+    suggest = prefill or current or (found[0] if found else "")
+    hint = ("Found on this computer: " + ", ".join(found)) if found else (
+        "Google Drive for desktop wasn't found. Install it from google.com/drive/download, or pick any synced "
         "folder (OneDrive, Dropbox).")
     fm = "".join(f"<label class='check'><input type='checkbox' name='formats' value='{k}'"
                  f"{' checked' if k in formats else ''}> {t}</label>"
@@ -251,30 +372,99 @@ def drive_page(current: str | None, found: list[str], formats: list[str], is_hub
 <h2>{'Change the folder' if current else 'Choose the folder'}</h2>
 <form class="card" method="post" action="/drive"><input type="hidden" name="csrf" value="{{csrf}}">
 <input type="hidden" name="action" value="set">
-<label for="folder">Folder<span class="hint">{hint}</span></label>
-<input type="text" id="folder" name="folder" value="{h(_folder_value(suggest)) if suggest else ''}">
-<label>CV files to keep there</label>{fm}
+{folder_field('folder', 'Your cloud folder (Google Drive, OneDrive or Dropbox)', _folder_value(suggest) if suggest else '', '/drive', tip_key='drive_folder',
+              hint=hint, title='Choose your Google Drive folder')}
+<label>CV files to keep there{tip('drive_formats')}</label>{fm}
 <button type="submit">Use this folder</button></form>"""
 
 
 def activity_page(svg: str | None, summary: str, sources: list[str], github: list[str], emails: list[str],
                   is_hub: bool, msg: str = "", error: bool = False) -> str:
-    cal = (f"<div class='panel' style='max-width:none;overflow-x:auto'>{svg}</div>"
+    cal = (f"<div class='panel wide' style='overflow-x:auto'>{svg}</div>"
            f"<p class='muted'>{h(summary)}<br>Sources: {h(', '.join(sources))}</p>" if svg else
-           "<p class='panel'>No commits recorded yet. Add your accounts below, then sync.</p>")
+           "<p class='panel'>No commits recorded yet. Add your accounts below.</p>")
     gh_hint = "Separate several with commas, e.g. your office and personal accounts."
     if not is_hub:
         gh_hint += " GitHub accounts are read by your main computer: add them there too."
-    return f"""<h1>Commit activity</h1><p class="lede">One calendar for all your GitHub accounts and the commits made on
-your computers, each commit counted once. Recruiters can check GitHub's numbers on the public profiles.</p>
+    return f"""<h1>Commit activity</h1>{about('activity')}
 {message(msg, error)}{cal if is_hub else ''}
 <h2>Accounts</h2>
 <form class="card" method="post" action="/activity"><input type="hidden" name="csrf" value="{{csrf}}">
-<label for="github">GitHub usernames<span class="hint">{h(gh_hint)}</span></label>
+<label for="github">GitHub user names{tip('github')}<span class="hint">{h(gh_hint)}</span></label>
 <input type="text" id="github" name="github" value="{h(', '.join(github))}">
-<label for="emails">E-mails you commit with<span class="hint">Used to find your commits in repos on this computer,
-including work that never reaches GitHub. Your global git e-mail is always included.</span></label>
+<label for="emails">E-mails you use for git{tip('emails')}<span class="hint">Your main git e-mail is always included.</span></label>
 <input type="text" id="emails" name="emails" value="{h(', '.join(emails))}">
 <button type="submit">Save and update</button></form>
 <p class="muted">Private work on GitHub is counted only if you turn on "Include private contributions on my
 profile" in your GitHub settings.</p>"""
+
+
+def watch_page(paths: list[str], msg: str = "", error: bool = False, prefill: str = "") -> str:
+    rows = "".join(
+        f"<tr><td>{h(p)}</td><td><form method='post' action='/watch'><input type='hidden' name='csrf' value='{{csrf}}'>"
+        f"<input type='hidden' name='action' value='remove'><input type='hidden' name='folder' value='{h(p)}'>"
+        f"<button class='small ghost' type='submit'>Stop watching</button></form></td></tr>" for p in paths)
+    table = (f"<table><thead><tr><th>Folder</th><th></th></tr></thead><tbody>{rows}</tbody></table>" if paths else
+             "<p class='panel'>No folders yet. Add the folder where you keep your projects.</p>")
+    return f"""<h1>Folders to watch</h1>{about('watch')}{message(msg, error)}{table}
+<h2>Add a folder</h2>
+<form class="card" method="post" action="/watch"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="action" value="add">
+{folder_field('folder', 'Project folder', prefill, '/watch', tip_key='watch', title='Choose a project folder')}
+<button type="submit">Watch this folder</button></form>
+<p class="muted">The background helper picks up changes the next time it starts (for example after a restart).</p>"""
+
+
+def computers_page(*, role: str, name: str, connections: list[dict], devices: list[dict], msg: str = "",
+                   error: bool = False, prefill: str = "", log: list[str] | None = None) -> str:
+    is_hub = role == "hub"
+    me = (f"<div class='device {'main' if is_hub else ''}'><b>{h(name)} (this computer)</b>"
+          f"<span class='muted'>{'Main computer: keeps your full history and makes CVs' if is_hub else 'Extra computer: passes your work on'}</span></div>")
+    conns = "".join(
+        f"<div class='device shared'><b>{h(CONNECTIONS.get(c['kind'], c['kind']))}</b>"
+        f"<span class='muted'>{h(c['detail'])}<br>{'✓ reachable' if c['ok'] else '✗ not reachable right now'}</span></div>"
+        for c in connections) or ("<div class='device shared'><b>No shared meeting folder yet</b><span class='muted'>"
+                                  "Only needed if you use more than one computer.</span></div>")
+    others = "".join(
+        f"<div class='device'><b>{h(d['name'])}</b><span class='muted'>Extra computer · last seen {h(d['last'])}</span></div>"
+        for d in devices)
+    seen = (f"<h2>Computers your main computer has heard from</h2><div class='devices'>{others}</div>"
+            if is_hub and devices else "")
+    logs = f"<pre>{h(chr(10).join(log))}</pre>" if log else ""
+    sync = ("<form method='post' action='/computers'><input type='hidden' name='csrf' value='{csrf}'>"
+            "<input type='hidden' name='action' value='sync'><button type='submit' style='margin-top:0'>Sync now</button>"
+            f"{tip('sync_now')}</form>") if connections else ""
+    if is_hub:
+        how = """<ol class='plain'>
+<li>Below, add a shared meeting folder that both computers can reach, for example your Google Drive folder. cvprism prepares it straight away.</li>
+<li>On the other computer, install cvprism (double-click <code>start.bat</code> on Windows or <code>start.sh</code> on Mac/Linux).</li>
+<li>In its setup, choose <b style='color:var(--extra)'>An extra computer</b> and pick <b>the same shared folder</b>.</li>
+<li>That's it. Each computer syncs by itself every few minutes; you can also press <b>Sync now</b> on either one.</li></ol>"""
+    else:
+        how = """<p>This computer passes your achievements to your <b style='color:var(--main)'>main computer</b> through
+the shared meeting folder above. Press <b>Sync now</b> to send them straight away.</p>"""
+    opts = "".join(f"<option value='{k}'>{h(t)}</option>" for k, t in CONNECTIONS.items() if k != "local")
+    add = f"""<h2>Add a shared meeting folder{tip('connection')}</h2>
+<form class="card" method="post" action="/computers"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="action" value="add">
+<label for="kind">Kind</label><select id="kind" name="kind" class="conn-kind">{opts}</select>
+<div class="conn-folder">{folder_field('folder', 'The shared folder', prefill, '/computers', tip_key='meeting_folder',
+              hint='Pick the same folder on every computer.', title='Choose the shared meeting folder')}</div>
+<div class="conn-repo"><label for="repo">Repository address<span class="hint">A private repository, e.g. https://github.com/you/cvprism-sync</span></label>
+<input type="text" id="repo" name="repo" placeholder="https://github.com/you/cvprism-sync"></div>
+<button type="submit">Add and sync</button></form>"""
+    return f"""<h1>My computers</h1>{about('computers')}{message(msg, error)}
+<div class='devices'>{me}{conns}</div>
+{sync}{logs}{seen}
+<h2>How your computers work together</h2>{guide.network_html()}
+<h2>{'Connect another computer' if is_hub else 'How this computer is connected'}</h2>{how}{add}"""
+
+
+def folders_page(path: str, field: str, back: str) -> str:
+    from .folders import browser_html
+
+    return browser_html(path, field=field, back=back, href=lambda q: "/folders?" + q)
+
+
+def help_page() -> str:
+    return guide.help_page()

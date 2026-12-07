@@ -44,6 +44,7 @@ exclude = ["*__pycache__*"]
 [tool.setuptools.package-data]
 "cvprism.schemas" = ["*.json"]
 "cvprism.data" = ["**/*"]
+"cvprism.app" = ["static/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

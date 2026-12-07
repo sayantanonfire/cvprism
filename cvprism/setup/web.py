@@ -1,99 +1,147 @@
-"""Browser-based first-run wizard (M6). Serves one form on 127.0.0.1, guarded by a one-time token
-and a Host-header check (DNS-rebinding defence). Calls the same `configure()` as the TUI."""
+"""Browser-based first-run setup. Serves one form on 127.0.0.1, guarded by a one-time token and a Host-header
+check (DNS-rebinding defence). Calls the same `configure()` as the terminal setup.
+
+Plain words: "main computer" (hub, indigo) and "extra computer" (spoke, teal), linked by a "shared meeting folder"
+(amber). Every folder box has Browse…, and every question has a "?" pop-up.
+"""
 from __future__ import annotations
 
 import html
+import json
 import secrets
+import socket
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from ..app import folders, guide
+from ..app.guide import tip
+from ..app.pages import CSS as APP_CSS
+from ..app.pages import folder_field
+from ..app.server import APP_JS
 from . import wizard
 
-CSS = """
-:root{--paper:#EEF1F5;--ink:#1A2230;--muted:#5A6577;--line:#CDD3DC;--act:#3346C8;--err:#B3261E;--field:#FFFFFF}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.spectrum{height:6px;background:linear-gradient(90deg,#3346C8 0 20%,#2A9D8F 20% 40%,#E9C46A 40% 60%,#F4A261 60% 80%,#E5533D 80%)}
-main{max-width:620px;margin:0 auto;padding:40px 24px 64px}
-h1{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}
-.lede{color:var(--muted);margin:0 0 32px;max-width:60ch}
+CSP = ("default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; "
+       "form-action 'self'")
+CSS = APP_CSS + """
+main{max-width:720px}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:22px 0 8px}
-legend{font-size:17px;font-weight:600;padding:0 0 10px}
-label{display:block;font-weight:550;margin:14px 0 4px}
-.hint{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:2px}
-input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;color:inherit}
-input[type=text]:focus-visible,button:focus-visible,.tile:focus-within{outline:3px solid #9AA8F0;outline-offset:2px}
+legend{font-size:17px;font-weight:650;padding:0 0 6px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
-.tile{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--field);cursor:pointer;margin:0;font-weight:400}
+.tile{display:block;border:2px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;margin:0;font-weight:400}
 .tile input{margin-right:8px}
-.tile b{font-weight:600}
+.tile b{font-weight:650}
 .tile span{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
-.tile:has(input:checked){border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
-.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
-button{margin-top:28px;background:var(--act);color:#fff;border:0;border-radius:6px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+.tile.main:has(input:checked){border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main)}
+.tile.extra:has(input:checked){border-color:var(--extra);box-shadow:inset 0 0 0 1px var(--extra)}
+.tile.main b{color:var(--main)}.tile.extra b{color:var(--extra)}
+form:has(input[value=spoke]:checked) .only-main{display:none}
+form:has(input[value=hub]:checked) .only-extra{display:none}
 .error{border-left:4px solid var(--err);background:#FBEAE9;padding:10px 14px;margin:0 0 24px;border-radius:0 6px 6px 0}
-.done code,.done pre{background:var(--field);border:1px solid var(--line);border-radius:6px}
-.done pre{padding:12px 14px;overflow-x:auto}
+.done{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px}
 @media (max-width:560px){.tiles{grid-template-columns:1fr}}
 """
+FIELDS = ("vault", "conn_folder", "watch")
+KINDS = [("", "Not now: I use only this computer"), ("gdrive", "Google Drive (or OneDrive, Dropbox) folder"),
+         ("git", "Private GitHub repository"), ("usb", "USB stick"), ("syncthing", "Syncthing folder")]
 
 
-def _page(body: str, title: str = "Set up cvprism") -> bytes:
+def _page(body: str, title: str = "Set up cvprism", token: str = "") -> bytes:
     return (f"<!doctype html><html lang=en><head><meta charset=utf-8>"
-            f"<meta name='viewport' content='width=device-width,initial-scale=1'><title>{title}</title>"
-            f"<style>{CSS}</style></head><body><div class='spectrum' aria-hidden='true'></div>"
-            f"<main>{body}</main></body></html>").encode("utf-8")
+            f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<meta name='csrf' content='{html.escape(token)}'><title>{html.escape(title)}</title>"
+            f"<style>{CSS}</style><script src='/static/app.js' defer></script></head><body>"
+            f"<div class='spectrum' aria-hidden='true'></div><main>{body}</main></body></html>").encode("utf-8")
+
+
+def adapters_from(f: dict) -> list[str]:
+    """The shared meeting folder chosen in plain words, as setup's transport list."""
+    if (f.get("adapters") or "").strip():  # older form / scripted use
+        return [x.strip() for x in f["adapters"].split(",") if x.strip()]
+    kind = f.get("conn_kind") or ""
+    if kind in ("gdrive", "syncthing") and (f.get("conn_folder") or "").strip():
+        return [f"{kind}:{f['conn_folder'].strip()}"]
+    if kind == "git" and (f.get("conn_repo") or "").strip():
+        return [f"git:{f['conn_repo'].strip()}"]
+    if kind == "usb":
+        return ["usb"]
+    return []
 
 
 def form_html(token: str, values: dict | None = None, error: str | None = None) -> bytes:
-    v = {k: html.escape(str(x)) for k, x in (values or {}).items()}
-    role = (values or {}).get("role", "hub")
+    raw = values or {}
+    v = {k: html.escape(str(x)) for k, x in raw.items()}
+    role = raw.get("role", "hub")
     err = f"<p class='error' role='alert'>{html.escape(error)}</p>" if error else ""
-    checked = "" if values is not None and not (values or {}).get("claude") else "checked"
-    default_vault = html.escape(str(wizard.default_vault_path()))
+    checked = "" if values is not None and "role" in raw and not raw.get("claude") else "checked"
+    back = f"/?t={token}"
+    name = v.get("name") or html.escape(socket.gethostname().lower()[:30])
+    kind = raw.get("conn_kind", "")
+    kinds = "".join(f"<option value='{k}'{' selected' if k == kind else ''}>{html.escape(t)}</option>" for k, t in KINDS)
     return _page(f"""
 <h1>Set up cvprism on this computer</h1>
-<p class="lede">cvprism records the skills and results in your everyday work, and turns them into CVs where every line points to evidence. This takes about a minute. You can change any answer later.</p>
+<p class="lede">cvprism keeps a private record of your real achievements and turns it into CVs where every line
+can be checked. Setup takes about a minute, and you can change any answer later.</p>
 {err}
 <form method="post" action="/setup">
 <input type="hidden" name="token" value="{html.escape(token)}">
-<fieldset><legend>This computer</legend>
-<label for="name">Device name<span class="hint">Shown in sync logs, e.g. office-laptop.</span></label>
-<input type="text" id="name" name="name" required value="{v.get('name', '')}">
-</fieldset>
-<fieldset><legend>Its role</legend>
+<fieldset><legend>Is this your main computer?{tip('role')}</legend>
 <div class="tiles" role="radiogroup">
-<label class="tile"><input type="radio" name="role" value="hub" {'checked' if role == 'hub' else ''}><b>Hub</b>
-<span>Your main computer. It keeps the vault and builds your CVs. Choose this on your first computer.</span></label>
-<label class="tile"><input type="radio" name="role" value="spoke" {'checked' if role == 'spoke' else ''}><b>Spoke</b>
-<span>Any other computer. It records your work and sends it to the hub.</span></label>
+<label class="tile main"><input type="radio" name="role" value="hub" {'checked' if role == 'hub' else ''}><b>My main computer</b>
+<span>Keeps your full career history and makes your CVs. Choose this on your first computer.</span></label>
+<label class="tile extra"><input type="radio" name="role" value="spoke" {'checked' if role == 'spoke' else ''}><b>An extra computer</b>
+<span>Another computer you work on. It passes what you do to your main computer.</span></label>
 </div>
-<label for="vault">Vault folder (hub)<span class="hint">Private career data. Keep it outside the cvprism code folder.</span></label>
-<input type="text" id="vault" name="vault" value="{v.get('vault', default_vault)}">
+<label for="name">A nickname for this computer{tip('device_name')}</label>
+<input type="text" id="name" name="name" required value="{name}">
 </fieldset>
-<fieldset><legend>Where your cards sync</legend>
-<label for="adapters">Sync transports<span class="hint">Comma-separated: git:&lt;private repo URL&gt;, gdrive:&lt;synced folder&gt;, usb, syncthing:&lt;folder&gt;. A spoke needs at least one. Leave blank on a hub that is your only computer.</span></label>
-<input type="text" id="adapters" name="adapters" value="{v.get('adapters', '')}">
-<label for="watch">Project folders to watch<span class="hint">Comma-separated. cvprism notices new libraries and tools here, never file contents.</span></label>
-<input type="text" id="watch" name="watch" value="{v.get('watch', '')}">
-<label class="check"><input type="checkbox" name="claude" {checked}> Learn from my Claude Code sessions (skills and methods only, never code or data)</label>
+<fieldset class="only-main"><legend>Where to keep your career data</legend>
+{folder_field('vault', 'Data folder', raw.get('vault') or str(wizard.default_vault_path()), back, tip_key='data_folder',
+              hint='Private to you. The default is fine for most people.', title='Choose where to keep your career data')}
 </fieldset>
-<button type="submit">Set up this computer</button>
-</form>""")
+<fieldset><legend><span class="only-main">Using more than one computer? (optional)</span><span class="only-extra">How does this computer reach your main computer?</span>{tip('meeting_folder')}</legend>
+<p class="muted">Your computers share one <b style="color:var(--shared)">meeting folder</b> you already have. Pick the same one on every computer. <a href="/how?t={html.escape(token)}" target="_blank">See how it works</a></p>
+<label for="conn_kind">Kind of shared meeting folder</label><select id="conn_kind" name="conn_kind" class="conn-kind">{kinds}</select>
+<div class="conn-folder">{folder_field('conn_folder', 'The shared folder', raw.get('conn_folder', ''), back,
+              hint='Pick the same folder on every computer.', title='Choose the shared meeting folder')}</div>
+<div class="conn-repo"><label for="conn_repo">Repository address</label>
+<input type="text" id="conn_repo" name="conn_repo" placeholder="https://github.com/you/cvprism-sync" value="{v.get('conn_repo', '')}"></div>
+</fieldset>
+<fieldset><legend>What should cvprism notice? (optional)</legend>
+{folder_field('watch', 'Project folders', raw.get('watch', ''), back, tip_key='watch', append=True,
+              hint='Separate several with commas. Only tool and library names are noticed, never file contents.',
+              title='Choose a project folder')}
+<label class="check"><input type="checkbox" name="claude" {checked}> Learn skills from my Claude Code sessions (never code, prompts or data){tip('claude')}</label>
+</fieldset>
+<button type="submit">Finish setup</button>
+</form>""", token=token)
+
+
+def how_html() -> bytes:
+    return _page(f"<h1>How your computers work together</h1>{guide.network_html()}", "How it works")
 
 
 def done_html(cfg: dict) -> bytes:
     name = html.escape(cfg["name"])
-    role = html.escape(cfg["role"])
-    nxt = ("cvprism log \"Built X with Y\" --skill y --depth 3\ncvprism install      # hooks + background agent"
-           if cfg["role"] == "hub" else "cvprism sync\ncvprism install      # hooks + background agent")
+    hub = cfg["role"] == "hub"
+    what = ("your <b style='color:var(--main)'>main computer</b>" if hub else
+            "an <b style='color:var(--extra)'>extra computer</b>")
     return _page(f"""<div class="done">
 <h1>{name} is ready</h1>
-<p class="lede">This computer is set up as a <b>{role}</b> (device id <code>{html.escape(cfg['device_id'])}</code>). You can close this tab.</p>
-<p>Next, in a terminal:</p>
-<pre>{html.escape(nxt)}</pre></div>""", title="cvprism is ready")
+<p class="lede">This is {what}. The cvprism app opens in a new tab in a moment, with a short checklist of what to do
+first. You can close this tab.</p>
+<p class="muted">If the app doesn't open, double-click <b>start.bat</b> (Windows) or <b>start.sh</b> (Mac/Linux)
+again, or run <code>cvprism app</code>.</p></div>""", title="cvprism is ready")
+
+
+def _friendly(err: str) -> str:
+    if "No vault found" in err:
+        return ("Your main computer hasn't put anything in that meeting folder yet. On the main computer, open "
+                "cvprism → More → My computers, add this same folder and press Sync now. Then finish setup here.")
+    if "needs at least one" in err:
+        return "An extra computer needs a shared meeting folder: choose one in step 2 so it can reach your main computer."
+    return err
 
 
 class WizardServer:
@@ -112,25 +160,50 @@ class WizardServer:
                 host = (self.headers.get("Host") or "").split(":")[0]
                 return host in ("127.0.0.1", "localhost")
 
-            def _send(self, code: int, body: bytes) -> None:
+            def _send(self, code: int, body: bytes, ctype: str = "text/html; charset=utf-8") -> None:
                 self.send_response(code)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Type", ctype)
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("X-Frame-Options", "DENY")
-                self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Security-Policy", CSP)
                 self.end_headers()
                 self.wfile.write(body)
 
             def do_GET(self):  # noqa: N802
-                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-                if not self._host_ok() or q.get("t", [""])[0] != outer.token:
+                u = urllib.parse.urlparse(self.path)
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+                if not self._host_ok():
                     return self._send(403, _page("<h1>Open the link printed in your terminal</h1>"))
-                self._send(200, form_html(outer.token))
+                if u.path == "/static/app.js":
+                    return self._send(200, APP_JS.read_bytes(), "text/javascript; charset=utf-8")
+                back = f"/?t={outer.token}"
+                if u.path == "/folders":
+                    if not secrets.compare_digest(q.get("back", ""), back) or q.get("field") not in FIELDS:
+                        return self._send(403, _page("<h1>Open the link printed in your terminal</h1>"))
+                    body = folders.browser_html(q.get("path") or str(Path.home()), field=q["field"], back=back,
+                                                href=lambda qs: "/folders?" + qs)
+                    return self._send(200, _page(body, "Choose a folder", outer.token))
+                if not secrets.compare_digest(q.get("t", ""), outer.token):
+                    return self._send(403, _page("<h1>Open the link printed in your terminal</h1>"))
+                if u.path == "/how":
+                    return self._send(200, how_html())
+                prefill = {k: q[k] for k in FIELDS if q.get(k)}
+                self._send(200, form_html(outer.token, prefill or None))
 
             def do_POST(self):  # noqa: N802
                 n = min(int(self.headers.get("Content-Length") or 0), 64_000)
                 f = {k: v[0] for k, v in urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8")).items()}
-                if not self._host_ok() or f.get("token") != outer.token or urllib.parse.urlparse(self.path).path != "/setup":
+                path = urllib.parse.urlparse(self.path).path
+                if path == "/pick":
+                    if not self._host_ok() or not secrets.compare_digest(f.get("csrf", ""), outer.token):
+                        return self._send(403, b"{}", "application/json")
+                    try:
+                        out = {"path": folders.pick_native(f.get("title") or "Choose a folder", f.get("start", ""))}
+                    except folders.PickerUnavailable:
+                        out = {"fallback": True}
+                    return self._send(200, json.dumps(out).encode(), "application/json; charset=utf-8")
+                if not self._host_ok() or f.get("token") != outer.token or path != "/setup":
                     return self._send(403, _page("<h1>This form has expired</h1>"))
                 split = lambda s: [x.strip() for x in (s or "").split(",") if x.strip()]  # noqa: E731
                 role = f.get("role", "hub")
@@ -138,10 +211,10 @@ class WizardServer:
                     cfg = wizard.configure(
                         name=(f.get("name") or "").strip() or "device", role=role,
                         vault_path=Path(f["vault"]) if role == "hub" and f.get("vault") else None,
-                        adapters=split(f.get("adapters")), watch_paths=split(f.get("watch")),
+                        adapters=adapters_from(f), watch_paths=split(f.get("watch")),
                         claude_session=bool(f.get("claude")), force=outer.force)
                 except wizard.SetupError as e:
-                    return self._send(400, form_html(outer.token, f, str(e)))
+                    return self._send(400, form_html(outer.token, f, _friendly(str(e))))
                 outer.result = cfg
                 self._send(200, done_html(cfg))
                 outer.done.set()
