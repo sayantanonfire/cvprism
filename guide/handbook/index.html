@@ -1541,7 +1541,7 @@
 </ol>
 <div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="nb">import-linkedin</span> <span class="s2">"$HOME\Downloads\Basic_LinkedInDataExport.zip"</span>
 </code></pre></div>
-<p>In the app: <strong>Bring in what you have → LinkedIn data export</strong>.</p>
+<p>In the app: <strong>Import → LinkedIn download</strong>.</p>
 <h3 id="32-all-your-old-cvs-at-once">3.2 All your old CVs at once<a class="headerlink" href="#32-all-your-old-cvs-at-once" title="Permanent link">&para;</a></h3>
 <p>Collect every old CV you can find (<code>.docx</code>, <code>.pdf</code>, <code>.md</code>, <code>.txt</code>) into one folder, for example <code>Old CVs</code> in your home folder. Then run:</p>
 <div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="nb">import-cv</span> <span class="s2">"$HOME\Old CVs"</span>
@@ -1552,7 +1552,7 @@
 <li>Work listed under a heading like "Jul 2019 – Feb 2024" gets <strong>2019-07</strong> as its date, so it lands in the right place on your timeline.</li>
 <li>Add <code>--no-llm</code> to use simple keyword matching instead of an AI.</li>
 </ul>
-<p>In the app: <strong>Bring in what you have → An old CV</strong> (one file at a time; repeats are still skipped).</p>
+<p>In the app: <strong>Import → One file</strong>, or <strong>Import → A whole folder of old CVs</strong> (click Browse… to pick it; repeats are still skipped).</p>
 <h3 id="33-publications">3.3 Publications<a class="headerlink" href="#33-publications" title="Permanent link">&para;</a></h3>
 <p>From ORCID:</p>
 <div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="nb">import-orcid</span> <span class="n">0000</span><span class="p">-</span><span class="n">0002-XXXX-XXXX</span>
@@ -1569,14 +1569,14 @@
 <span class="n">cvprism</span> <span class="n">profile</span> <span class="n">link</span> <span class="n">website</span>  <span class="n">https</span><span class="p">://</span><span class="n">your-site</span><span class="p">.</span><span class="n">example</span>
 <span class="n">cvprism</span> <span class="n">profile</span> <span class="n">links</span>         <span class="c"># check them</span>
 </code></pre></div>
-<p>Remove a link with <code>cvprism profile link linkedin ""</code>. In the app, use the <strong>Your links</strong> form on the <strong>Bring in what you have</strong> page.</p>
+<p>Remove a link with <code>cvprism profile link linkedin ""</code>. In the app, use the <strong>Your profile links</strong> form on the <strong>Import</strong> page.</p>
 <h3 id="35-anything-else-you-remember">3.5 Anything else you remember<a class="headerlink" href="#35-anything-else-you-remember" title="Permanent link">&para;</a></h3>
 <p>Add one line per achievement, with when it happened (<code>YYYY</code>, <code>YYYY-MM</code> or <code>YYYY-MM-DD</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="n">log</span> <span class="s2">"Led a 10-day ADCP field survey of estuarine currents"</span> <span class="p">-</span><span class="n">-when</span> <span class="n">2020</span><span class="p">-</span><span class="n">01</span>
 <span class="n">cvprism</span> <span class="n">log</span> <span class="s2">"Presented flood modelling results at EGU 2023"</span> <span class="p">-</span><span class="n">-when</span> <span class="n">2023</span><span class="p">-</span><span class="n">04</span>
 <span class="n">cvprism</span> <span class="n">log</span> <span class="s2">"Supervised two MSc theses on remote sensing"</span> <span class="p">-</span><span class="n">-when</span> <span class="n">2024</span>
 </code></pre></div>
-<p>In the app: <strong>Add evidence</strong>.</p>
+<p>In the app: <strong>Add achievement</strong>.</p>
 <h3 id="36-review-what-came-in">3.6 Review what came in<a class="headerlink" href="#36-review-what-came-in" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="n">show</span>                 <span class="c"># your evidence cards</span>
 <span class="n">cvprism</span> <span class="n">timeline</span>             <span class="c"># year by year</span>
@@ -1665,7 +1665,7 @@
 <tbody>
 <tr>
 <td>You did something outside code (a talk, an award, field work, teaching)</td>
-<td><code>cvprism log "…" --when YYYY-MM</code>, <code>/cv-log</code> in Claude Code, or <strong>Add evidence</strong> in the app</td>
+<td><code>cvprism log "…" --when YYYY-MM</code>, <code>/cv-log</code> in Claude Code, or <strong>Add achievement</strong> in the app</td>
 </tr>
 <tr>
 <td>You want to sync now</td>
