@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 (2026-12-08)
 
 ### An app that explains itself ([ADR-022](docs/adr/ADR-022-friendly-app.md))
 - **Your career memory comes first.** A new **Career memory** page, second in the menu, shows how big and how fresh your memory is (achievements, skills, growth in the last 30 days, last added) and whether it is kept in sync (last sync, automatic updates on or off). Each warning comes with a fix: "Turn on automatic updates" starts the background helper now and at every login. **Use it with any AI** shows your up-to-date career context in three sizes, with **Copy for any AI** and **Download as a file**, ready for Claude, ChatGPT, Gemini or a local model. Home opens with the memory's health, and the Getting-started checklist starts with "Start your career memory" and "Turn on automatic updates". Help opens with the idea in one minute, and the FAQ starts with "What is my career memory?".
