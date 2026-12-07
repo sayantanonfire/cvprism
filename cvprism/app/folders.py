@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 MAX_ENTRIES = 400
+_HIDDEN, _SYSTEM = 0x2, 0x4
 TIMEOUT_S = 600
 
 _TK = r"""
@@ -66,7 +67,8 @@ def shortcuts() -> list[tuple[str, str]]:
         from .. import cloud
 
         for p in cloud.detect():
-            out.append((f"Google Drive ({p.name})" if p.name not in ("My Drive",) else "Google Drive", str(p)))
+            google = "google" in str(p).lower() or p.name == "My Drive"
+            out.append(("Google Drive" if google else p.name, str(p)))
     except Exception:  # noqa: BLE001 - detection is a convenience
         pass
     if os.name == "nt":
@@ -98,6 +100,9 @@ def listing(path: str) -> tuple[str, str | None, list[tuple[str, str]]]:
         if e.name.startswith((".", "$")):
             continue
         try:
+            attrs = getattr(e.stat(follow_symlinks=False), "st_file_attributes", 0)
+            if attrs & (_HIDDEN | _SYSTEM):  # Windows system shortcuts such as "Application Data"
+                continue
             if e.is_dir():
                 subs.append((e.name, str(here / e.name)))
         except OSError:
@@ -127,5 +132,6 @@ def browser_html(path: str, *, field: str, back: str, href, note: str = "") -> s
     return (f"<h1>Choose a folder</h1><p class='lede'>Click a folder to open it, then press <b>Use this folder</b>. "
             f"Only folder names are shown here, never your files.{(' ' + h(note)) if note else ''}</p>{err}"
             f"<div class='browser'><ul class='places' aria-label='Places'>{side}</ul>"
-            f"<div><p class='here'><b>Now in:</b> {h(here) or '—'}</p>{use}"
+            f"<div><p class='here'><b>Now in:</b> {h(here) or '—'}</p>{use} "
+            f"<a href='{h(back)}'>Cancel</a>"
             f"<ul class='dirs' aria-label='Folders'>{up}{rows}</ul></div></div>")

@@ -23,9 +23,10 @@ TIPS: dict[str, str] = {
     # setup
     "device_name": "A nickname for this computer, like 'home-laptop' or 'office-pc'. It only helps you tell your "
                    "computers apart.",
-    "role": "Pick 'My main computer' on the computer where you want your CVs made. Every other computer you use "
-            "is an 'extra computer': it quietly notes what you work on and passes it to the main one.",
-    "data_folder": "A private folder on this computer where cvprism keeps your career history. Pick somewhere "
+    "role": "Pick 'My main computer' on the computer that should hold your whole career memory and make your CVs. "
+            "Every other computer you use is an 'extra computer': it quietly notes what you work on and passes it to "
+            "the main one.",
+    "data_folder": "A private folder on this computer where cvprism keeps your career memory. Pick somewhere "
                    "you'll keep, such as Documents. Nothing in it is shared unless you choose to.",
     "meeting_folder": "Your computers never connect to each other directly. They share one folder you already "
                       "have, such as a Google Drive folder or a USB stick. Extra computers drop notes there and "
@@ -79,6 +80,15 @@ TIPS: dict[str, str] = {
     # computers
     "sync_now": "Sends this computer's new achievements to the meeting folder and, on the main computer, collects "
                 "everyone's. It also happens by itself every few minutes when the background helper runs.",
+    "memory_size": "How much of your working life the memory holds: achievements, and the different skills in them.",
+    "autostart": "A small helper that runs quietly when your computer starts. It notes new skills from your work "
+                 "and syncs your computers every few minutes, so your memory never falls behind.",
+    "ai_context": "A compact summary of your whole career, written for an AI to read: your jobs, skills, how they "
+                  "grew, and each achievement with its proof. Paste it into any AI chat and ask for a CV, a cover "
+                  "letter or advice.",
+    "proof_levels": "Public proof: a public link shows the work. Third-party confirmed: someone else, such as a "
+                    "publisher, confirmed it. Captured: cvprism saw it happen on your computer. Self-reported: you "
+                    "wrote it down, which is fine but the weakest kind of proof.",
     "connection": "How this computer reaches the meeting folder. Each choice is just a different kind of shared "
                   "folder.",
 }
@@ -98,6 +108,9 @@ def tip(key: str) -> str:
 
 ABOUT: dict[str, str] = {
     "home": "Your starting point. The checklist below shows the next thing to do, one step at a time.",
+    "memory": "cvprism's main job: a private, always-growing record of your real work, kept up to date on all your "
+              "computers. Claude, ChatGPT, Gemini or any other AI can read it to write a CV or a cover letter, or to "
+              "answer 'what have I done with X?'. A CV is just one thing made from it.",
     "add": "Write down one thing you did: a project, a result, a paper, a talk, a skill you used at work. These "
            "achievements are what your CVs are made from.",
     "import": "Start quickly from what you already have: an old CV, a whole folder of them, or your LinkedIn "
@@ -141,13 +154,17 @@ def checklist(s: dict) -> list[Step]:
         return [
             Step("Connected to your main computer", "This computer passes what you do to your main computer.",
                  "/computers", bool(s.get("connected"))),
+            Step("Turn on automatic updates", "This computer adds to your memory and syncs by itself.", "/memory",
+                 bool(s.get("helper"))),
             Step("Add your first achievement", "Anything you did on this computer counts.", "/add",
                  s.get("achievements", 0) > 0),
         ]
     has = s.get("achievements", 0) > 0
     return [
-        Step("Bring in your experience", "Upload an old CV or your LinkedIn download, or add one achievement by hand.",
+        Step("Start your career memory", "Upload an old CV or your LinkedIn download, or add one achievement by hand.",
              "/import", has),
+        Step("Turn on automatic updates", "Your memory keeps growing and every computer stays in sync by itself.",
+             "/memory", bool(s.get("helper"))),
         Step("Add your profile links", "LinkedIn, GitHub, Google Scholar: shown at the top of every CV.",
              "/import#links", s.get("links", 0) > 0),
         Step("Say which projects are public", "Public work gets proof links; private work keeps its skills.",
@@ -196,7 +213,7 @@ def network_figure() -> str:
                 f"marker-end='url(#ah)'/>")
 
     return (
-        "<svg class='netfig' viewBox='0 0 760 250' role='img' font-family='system-ui,Segoe UI,sans-serif' "
+        "<svg class='netfig' viewBox='0 0 760 280' role='img' font-family='system-ui,Segoe UI,sans-serif' "
         "font-size='14' aria-labelledby='nf-t nf-d'><title id='nf-t'>How your computers work together</title>"
         "<desc id='nf-d'>Extra computers put their new achievements into a shared meeting folder. The main computer "
         "collects them from there, combines them and builds your CVs.</desc>"
@@ -205,14 +222,14 @@ def network_figure() -> str:
         + box(10, 20, 220, EXTRA, "Extra computer", "e.g. office laptop")
         + box(10, 168, 220, EXTRA, "Extra computer", "e.g. lab workstation")
         + box(270, 94, 220, SHARED, "Shared meeting folder", "Google Drive, USB, GitHub…")
-        + box(530, 94, 220, MAIN, "Main computer", "combines everything, makes CVs")
+        + box(530, 94, 220, MAIN, "Main computer", "holds your career memory")
         + arrow(230, 51, 268, 112, EXTRA) + arrow(230, 199, 268, 140, EXTRA) + arrow(490, 125, 528, 125, MAIN)
-        + "<text x='380' y='240' text-anchor='middle' font-size='12.5' fill='#5A6577'>Only short achievement notes "
+        + "<text x='380' y='268' text-anchor='middle' font-size='12.5' fill='#5A6577'>Only short achievement notes "
           "travel. Never your files, code or data.</text></svg>")
 
 
 NETWORK_STEPS = [
-    "<b>Your main computer</b> (indigo) keeps your full career history and makes your CVs. You have one.",
+    "<b>Your main computer</b> (indigo) holds your whole career memory and makes your CVs. You have one.",
     "<b>Extra computers</b> (teal) are any other computers you work on. They note what you do there.",
     "<b>A shared meeting folder</b> (amber) connects them: a folder you already have, such as Google Drive, a "
     "private GitHub repository, a USB stick or Syncthing. There is no cvprism server and no account to create.",
@@ -230,8 +247,20 @@ def network_html() -> str:
 # ---- FAQ ------------------------------------------------------------------------------------------------------
 
 FAQ: list[tuple[str, str]] = [
+    ("What is my career memory?",
+     "A private, always-growing record of your real work: what you did, the skills you used, how deep you went and "
+     "the proof. cvprism keeps it up to date on all your computers. It is the heart of cvprism: CVs, cover letters "
+     "and AI answers are all made from it."),
+    ("How do I use my career memory with Claude, ChatGPT or another AI?",
+     "Open Career memory and press 'Copy for any AI'. Paste it into any AI chat and ask, for example, 'Write a CV for "
+     "this job advert' or 'Which of my projects show leadership?'. People who use Claude Code or other AI tools can "
+     "also connect cvprism directly, so the AI reads the newest memory itself."),
+    ("Why keep it up to date all the time?",
+     "Because you forget. A memory that grows a little every week remembers the small wins, the tools you picked "
+     "up and when, so any CV you make later is complete and dated correctly, without a weekend of digging."),
     ("What is cvprism, in one sentence?",
-     "A private notebook of your real achievements that turns into CVs where every line can be checked."),
+     "A private, continuous memory of your real achievements that any AI can turn into CVs where every line can be "
+     "checked."),
     ("Why does every line need proof?",
      "Employers now see many CVs polished by AI and trust them less. A line that links to the actual paper, code "
      "or certificate can be checked in seconds, so an honest candidate stands out instead of blending in."),
@@ -272,7 +301,13 @@ def faq_html() -> str:
 
 
 def help_page() -> str:
-    return (f"<h1>Help</h1>{about('help')}"
+    idea = ("<ol class='plain'><li><b>Your career memory grows every day.</b> cvprism notes the skills in your real work "
+            "on every computer, plus what you add or import. Each entry keeps its date and its proof.</li>"
+            "<li><b>It stays in sync.</b> All your computers feed one memory on your main computer, by themselves, every "
+            "few minutes.</li><li><b>Any AI can use it.</b> Claude, ChatGPT, Gemini or a local model reads your memory to "
+            "write a CV or a cover letter, or to answer questions about your work. Every line it writes can point back "
+            "to the proof.</li></ol><p><a class='use' href='/memory'>Open your career memory</a></p>")
+    return (f"<h1>Help</h1>{about('help')}<h2>The idea in one minute</h2>{idea}"
             f"<h2>How your computers work together</h2>{network_html()}"
             f"<h2>Questions and answers</h2>{faq_html()}"
             "<h2>Still stuck?</h2><p class='muted'>Every field has a small <b>?</b> next to it: click it for a "

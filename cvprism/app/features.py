@@ -22,12 +22,13 @@ class Feature:
 
 FEATURES: tuple[Feature, ...] = (
     Feature("home", "Home", "/"),
+    Feature("memory", "Career memory", "/memory"),
     Feature("add", "Add achievement", "/add"),
     Feature("import", "Import", "/import"),
-    Feature("projects", "Projects", "/projects", hub_only=True),
-    Feature("cards", "My achievements", "/cards"),
-    Feature("build", "Build a CV", "/build", hub_only=True),
+    Feature("cards", "Achievements", "/cards"),
+    Feature("build", "Build a CV", "/build"),  # on extra computers it explains where CVs are made
     Feature("computers", "My computers", "/computers", group="more"),
+    Feature("projects", "Projects", "/projects", group="more", hub_only=True),
     Feature("drive", "Google Drive", "/drive", group="more", hub_only=True),
     Feature("activity", "Commit activity", "/activity", group="more"),
     Feature("watch", "Folders to watch", "/watch", group="more"),
@@ -49,4 +50,5 @@ def allowed(key: str, cfg: dict | None) -> bool:
 
 
 def menu(cfg: dict | None, group: str) -> list[Feature]:
-    return [f for f in FEATURES if f.group == group and allowed(f.key, cfg)]
+    extra = (cfg or {}).get("role") == "spoke"
+    return [f for f in FEATURES if f.group == group and allowed(f.key, cfg) and not (extra and f.hub_only)]

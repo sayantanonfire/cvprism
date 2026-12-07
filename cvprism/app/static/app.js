@@ -5,6 +5,16 @@
   var meta = document.querySelector('meta[name="csrf"]');
   var csrf = meta ? meta.getAttribute("content") : "";
   document.addEventListener("click", function (e) {
+    var c = e.target.closest ? e.target.closest("a[data-copy]") : null;
+    if (c) {
+      e.preventDefault();
+      var box = document.getElementById(c.getAttribute("data-copy"));
+      if (!box) return;
+      var done = function () { var t = c.textContent; c.textContent = "Copied ✓"; setTimeout(function () { c.textContent = t; }, 2000); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(box.value).then(done, function () { box.select(); document.execCommand("copy"); done(); }); }
+      else { box.select(); document.execCommand("copy"); done(); }
+      return;
+    }
     var a = e.target.closest ? e.target.closest("a[data-browse]") : null;
     if (!a || !window.fetch) return;
     e.preventDefault();

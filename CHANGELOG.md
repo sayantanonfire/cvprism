@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### An app that explains itself ([ADR-022](docs/adr/ADR-022-friendly-app.md))
+- **Your career memory comes first.** A new **Career memory** page, second in the menu, shows how big and how fresh your memory is (achievements, skills, growth in the last 30 days, last added) and whether it is kept in sync (last sync, automatic updates on or off). Each warning comes with a fix: "Turn on automatic updates" starts the background helper now and at every login. **Use it with any AI** shows your up-to-date career context in three sizes, with **Copy for any AI** and **Download as a file**, ready for Claude, ChatGPT, Gemini or a local model. Home opens with the memory's health, and the Getting-started checklist starts with "Start your career memory" and "Turn on automatic updates". Help opens with the idea in one minute, and the FAQ starts with "What is my career memory?".
+- Every sync now records when it ran, so the app can say "last synced 2 days ago" and warn when a connected computer has gone quiet.
 - **Plain words:** "main computer" and "extra computer" instead of hub and spoke, "achievements" instead of evidence cards, and no file formats or internal names on screen. Colours tell them apart everywhere: main computer indigo, extra computers teal, shared meeting folder amber.
 - **A "?" on every step and field** opens a short explanation in everyday words. Every page starts with "What is this page for?".
 - **Getting started checklist** on Home ticks itself as you go: bring in your experience, add your links, say which projects are public, build your first CV, optionally keep a copy in Google Drive.

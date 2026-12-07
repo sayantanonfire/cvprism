@@ -43,7 +43,7 @@ form:has(input[value=hub]:checked) .only-extra{display:none}
 @media (max-width:560px){.tiles{grid-template-columns:1fr}}
 """
 FIELDS = ("vault", "conn_folder", "watch")
-KINDS = [("", "Not now: I use only this computer"), ("gdrive", "Google Drive (or OneDrive, Dropbox) folder"),
+KINDS = [("", "Choose one (skip if this is your only computer)"), ("gdrive", "Google Drive (or OneDrive, Dropbox) folder"),
          ("git", "Private GitHub repository"), ("usb", "USB stick"), ("syncthing", "Syncthing folder")]
 
 
@@ -81,8 +81,9 @@ def form_html(token: str, values: dict | None = None, error: str | None = None) 
     kinds = "".join(f"<option value='{k}'{' selected' if k == kind else ''}>{html.escape(t)}</option>" for k, t in KINDS)
     return _page(f"""
 <h1>Set up cvprism on this computer</h1>
-<p class="lede">cvprism keeps a private record of your real achievements and turns it into CVs where every line
-can be checked. Setup takes about a minute, and you can change any answer later.</p>
+<p class="lede">cvprism builds your <b>career memory</b>: a private record of your real work that keeps growing
+and stays in sync on all your computers. Claude or any other AI can read it to write CVs where every line can be
+checked. Setup takes about a minute, and you can change any answer later.</p>
 {err}
 <form method="post" action="/setup">
 <input type="hidden" name="token" value="{html.escape(token)}">
@@ -96,8 +97,8 @@ can be checked. Setup takes about a minute, and you can change any answer later.
 <label for="name">A nickname for this computer{tip('device_name')}</label>
 <input type="text" id="name" name="name" required value="{name}">
 </fieldset>
-<fieldset class="only-main"><legend>Where to keep your career data</legend>
-{folder_field('vault', 'Data folder', raw.get('vault') or str(wizard.default_vault_path()), back, tip_key='data_folder',
+<fieldset class="only-main"><legend>Where to keep your career memory</legend>
+{folder_field('vault', 'Memory folder', raw.get('vault') or str(wizard.default_vault_path()), back, tip_key='data_folder',
               hint='Private to you. The default is fine for most people.', title='Choose where to keep your career data')}
 </fieldset>
 <fieldset><legend><span class="only-main">Using more than one computer? (optional)</span><span class="only-extra">How does this computer reach your main computer?</span>{tip('meeting_folder')}</legend>
@@ -129,8 +130,9 @@ def done_html(cfg: dict) -> bytes:
             "an <b style='color:var(--extra)'>extra computer</b>")
     return _page(f"""<div class="done">
 <h1>{name} is ready</h1>
-<p class="lede">This is {what}. The cvprism app opens in a new tab in a moment, with a short checklist of what to do
-first. You can close this tab.</p>
+<p class="lede">This is {what}. Your career memory starts here. The cvprism app opens in a new tab in a moment,
+with a short checklist: first fill your memory, then turn on automatic updates so it keeps growing and stays in
+sync. You can close this tab.</p>
 <p class="muted">If the app doesn't open, double-click <b>start.bat</b> (Windows) or <b>start.sh</b> (Mac/Linux)
 again, or run <code>cvprism app</code>.</p></div>""", title="cvprism is ready")
 

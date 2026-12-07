@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .. import config, paths, yamlio
-from . import features, folders, guide, pages
+from . import features, folders, guide, memory, pages
 
 MAX_BODY = 25 * 1024 * 1024
 COOKIE = "cvprism_app"
@@ -66,13 +66,31 @@ def _with_levels(cards: list[dict], cfg: dict) -> list[dict]:
     return [dict(c, level=card_proof(c, prof, idx).level) for c in cards]
 
 
+def _skill_names(cfg: dict) -> dict:
+    v = _vault(cfg)
+    f = v / "registry.json" if v else None
+    try:
+        reg = json.loads(f.read_text(encoding="utf-8")) if f and f.is_file() else {}
+    except (OSError, ValueError):
+        reg = {}
+    return {k: s.get("name") or k for k, s in (reg.get("skills") or {}).items()}
+
+
+def _readable(cards: list[dict], cfg: dict) -> list[dict]:
+    """Skill ids such as 'hec-ras' shown as people write them."""
+    from ..hub.registry import display_name
+
+    names = _skill_names(cfg)
+    return [dict(c, s=[names.get(s) or display_name(s) for s in c.get("s") or []]) for c in cards]
+
+
 def _import_msg(rep) -> str:
     skipped = getattr(rep, "skipped_files", 0)
     return (f"Imported {rep.cards} new achievement(s). {rep.known} were already known"
             f"{f', {skipped} file(s) had been read before' if skipped else ''}, and {rep.skipped_lines} repeated "
             f"line(s) were skipped. Your profile gained {rep.positions} job(s), {rep.education} education entr(ies) "
             f"and {rep.certifications} certificate(s). Imported lines are marked 'to review' until you check them "
-            f"on My achievements.")
+            f"on Achievements.")
 
 
 def _last_build(cfg: dict) -> str | None:
@@ -185,7 +203,16 @@ def _connections(cfg: dict) -> list[dict]:
             ok = bool(spec.get("enabled")) and a.available()
         except Exception:  # noqa: BLE001 - a broken transport is shown as not reachable
             ok = False
-        out.append({"kind": spec["type"], "detail": detail, "ok": ok, "adapter": a})
+        main = ""
+        try:
+            root = a.root() if ok else None
+            hubf = Path(root) / "hub.json" if root else None
+            if hubf and hubf.is_file():
+                hid = json.loads(hubf.read_text(encoding="utf-8")).get("hub_device_id") or ""
+                main = hid.rsplit("-", 1)[0] if "-" in hid else hid
+        except Exception:  # noqa: BLE001 - the name is a nicety
+            main = ""
+        out.append({"kind": spec["type"], "detail": detail, "ok": ok, "adapter": a, "main": main})
     return out
 
 
@@ -245,6 +272,7 @@ def _checklist(cfg: dict, cards: list[dict]) -> list:
         "projects_unset": sum(1 for p in projs if not p.get("visibility")),
         "built": _last_build(cfg) is not None,
         "drive": bool((cfg.get("cloud") or {}).get("folder")),
+        "helper": memory.helper_running(),
     }
     if not state["is_hub"]:
         state["connected"] = any(c["ok"] for c in _connections(cfg))
@@ -352,7 +380,16 @@ class AppServer:
                         counts[c["level"]] = counts.get(c["level"], 0) + 1
                     return self._page(200, "Home", "/", pages.home((prof.get("person") or {}).get("name", ""),
                                                                    cfg["role"], counts, len(prof.get("projects") or []),
-                                                                   _last_build(cfg), _checklist(cfg, cards)))
+                                                                   _last_build(cfg), _checklist(cfg, cards),
+                                                                   memory.health(cfg)))
+                if path == "/memory":
+                    return self._memory(cfg, size=q.get("size", "standard"))
+                if path == "/memory/download":
+                    size = q.get("size", "standard")
+                    res = memory.context(cfg, size)
+                    name = f"career-context-{datetime.now():%Y-%m-%d}.md"
+                    return self._send(200, res.text.encode("utf-8"), "text/markdown; charset=utf-8",
+                                      {"Content-Disposition": f'attachment; filename="{name}"'})
                 if path == "/add":
                     return self._page(200, "Add achievement", "/add", pages.add_form(prof.get("projects") or []))
                 if path == "/import":
@@ -373,7 +410,7 @@ class AppServer:
                     return self._page(200, "Projects", "/projects",
                                       pages.projects_page(prof.get("projects") or [], _vault(cfg) is not None))
                 if path == "/cards":
-                    rows = sorted(_with_levels(_cards(cfg), cfg), key=lambda c: c["t"], reverse=True)[:50]
+                    rows = _readable(sorted(_with_levels(_cards(cfg), cfg), key=lambda c: c["t"], reverse=True)[:50], cfg)
                     return self._page(200, "My achievements", "/cards", pages.cards_page(rows))
                 if path == "/build":
                     return self._page(200, "Build a CV", "/build",
@@ -447,6 +484,16 @@ class AppServer:
                                                        one("folder") if err else ""))
                 if path == "/computers":
                     return self._post_computers(cfg, one)
+                if path == "/memory":
+                    if one("action") != "autostart":
+                        return self._memory(cfg, "Unknown action.", True)
+                    try:
+                        memory.enable_autostart()
+                    except Exception as e:  # noqa: BLE001 - show the problem, keep the app running
+                        return self._memory(cfg, f"Couldn't turn on automatic updates: {e}. You can also run "
+                                                 f"'cvprism install' in a terminal.", True)
+                    return self._memory(cfg, "Automatic updates are on. cvprism now keeps your memory growing and "
+                                             "in sync, and starts by itself when you log in.")
                 return self._page(404, "Not found", "", "<h1>Page not found</h1>")
 
             def _post_add(self, cfg, fields, one):
@@ -516,6 +563,13 @@ class AppServer:
                 except folders.PickerUnavailable:
                     return self._json({"fallback": True})
                 return self._json({"path": chosen})
+
+            def _memory(self, cfg, msg="", error=False, size="standard"):
+                size = size if size in memory.SIZES else "standard"
+                hl = memory.health(cfg)
+                res = memory.context(cfg, size) if hl["achievements"] else None
+                return self._page(200, "Career memory", "/memory", pages.memory_page(
+                    hl, res.text if res else "", res.tokens if res else 0, size, _vault(cfg) is not None, msg, error))
 
             def _computers(self, cfg, msg="", error=False, prefill="", log=None, code=200):
                 conns = _connections(cfg)

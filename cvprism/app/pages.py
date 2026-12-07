@@ -19,12 +19,14 @@ CSS = """
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .spectrum{height:6px;background:linear-gradient(90deg,#3346C8 0 20%,#2A9D8F 20% 40%,#E9C46A 40% 60%,#F4A261 60% 80%,#E5533D 80%)}
 header{background:#fff;border-bottom:1px solid var(--line)}
-.bar{max-width:1040px;margin:0 auto;padding:10px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bar{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
-nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center;flex:1}
+nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;flex:1}
 nav a,nav summary{color:var(--muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent;cursor:pointer}
 nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--act)}
 nav details{position:relative}
+nav summary{list-style:none}
+nav summary::-webkit-details-marker{display:none}
 nav details[open] .menu{display:flex}
 nav .menu{display:none;position:absolute;z-index:5;top:34px;left:0;flex-direction:column;background:#fff;
 border:1px solid var(--line);border-radius:8px;padding:6px 0;min-width:190px;box-shadow:0 6px 20px #1a22301f}
@@ -110,12 +112,21 @@ ol.plain li{margin:6px 0}
 .here{word-break:break-all}
 .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0 18px}
 .conn-folder,.conn-repo{display:none}
+.li-hint{display:none}
+form:has(#kind option[value=linkedin]:checked) .li-hint{display:block}
 form:has(select.conn-kind option[value=gdrive]:checked) .conn-folder,
 form:has(select.conn-kind option[value=syncthing]:checked) .conn-folder,
 form:has(select.conn-kind option[value=git]:checked) .conn-repo{display:block}
 .device{background:#fff;border:1px solid var(--line);border-left:8px solid var(--extra);border-radius:10px;padding:12px 14px}
 .device.main{border-left-color:var(--main)}.device.shared{border-left-color:var(--shared)}
 .device b{display:block}
+.mem{display:block;background:#fff;border:1px solid var(--line);border-left:8px solid var(--main);border-radius:12px;
+padding:14px 18px;margin:0 0 10px;max-width:760px;color:var(--ink);text-decoration:none}
+.mem:hover{border-color:var(--main)}
+.mem-title{display:block;font-weight:700;font-size:17px;color:var(--main)}
+.mem-facts{color:var(--muted)}
+.warn{background:#FFF6E0;border-left:4px solid var(--shared);padding:8px 12px;border-radius:0 6px 6px 0;max-width:760px;margin:0 0 14px}
+.ok{color:var(--ok);margin:0 0 18px}
 .device .muted{font-size:13.5px}
 @media (max-width:640px){.row{grid-template-columns:1fr}.browser{grid-template-columns:1fr}.places{border:0}}
 """
@@ -180,17 +191,31 @@ def folder_field(fid: str, label: str, value: str, back: str, *, tip_key: str = 
 
 # ---- pages ---------------------------------------------------------------------------------------------------
 
-def home(name: str, role: str, counts: dict, projects: int, last_build: str | None, steps: list) -> str:
+def memory_panel(hl: dict) -> str:
+    from .memory import ago
+
+    warn = (f"<p class='warn'>⚠ {h(hl['warnings'][0])} <a href='/memory'>Fix it</a></p>" if hl["warnings"] else
+            "<p class='ok'>✓ Up to date and growing.</p>")
+    return (f"<a class='mem' href='/memory'><span class='mem-title'>Your career memory</span>"
+            f"<span class='mem-facts'><b>{hl['achievements']}</b> achievements · <b>{hl['skills']}</b> skills · "
+            f"<b>+{hl['added_30d']}</b> in the last 30 days · last synced {h(ago(hl['last_sync_days']))}</span>"
+            f"</a>{warn}")
+
+
+def home(name: str, role: str, counts: dict, projects: int, last_build: str | None, steps: list,
+         hl: dict | None = None) -> str:
     total = sum(counts.values())
     facts = (f"<div class='facts'><div><strong>{total}</strong>achievements</div>"
              f"<div><strong>{counts.get('public', 0)}</strong>with public proof</div>"
              f"<div><strong>{projects}</strong>projects</div>"
              f"<div><strong>{h(last_build or 'none yet')}</strong>last CV</div></div>")
     who = f"Welcome, {h(name)}" if name and name != "Your Name" else "Welcome"
-    where = ("This is your <b style='color:var(--main)'>main computer</b>: your CVs are made here." if role == "hub" else
-             "This is an <b style='color:var(--extra)'>extra computer</b>: it passes your work to your main computer, "
-             "where CVs are made.")
-    tiles = [("/add", "Add achievement", "A paper, a talk, field work, a result, a skill you used."),
+    where = ("This is your <b style='color:var(--main)'>main computer</b>: your whole career memory lives here, and "
+             "your CVs are made from it." if role == "hub" else
+             "This is an <b style='color:var(--extra)'>extra computer</b>: it adds what you do here to your career "
+             "memory on your main computer.")
+    tiles = [("/memory", "Career memory", "See it grow, keep it in sync, and use it with any AI."),
+             ("/add", "Add achievement", "A paper, a talk, field work, a result, a skill you used."),
              ("/import", "Import", "An old CV, a folder of them, or your LinkedIn download.")]
     if role == "hub":
         tiles += [("/projects", "Projects", "Choose which work gets public proof links."),
@@ -205,7 +230,10 @@ def home(name: str, role: str, counts: dict, projects: int, last_build: str | No
     else:  # while getting started, one clear path: the checklist
         rest = (f"{guide.checklist_html(steps)}<p class='muted'>New here? <a href='/help'>Read how cvprism works</a> "
                 f"(two minutes).</p>")
-    return f"<h1>{who}</h1><p class='lede'>{where} Everything stays on your own computers.</p>{facts}{rest}"
+    mem = memory_panel(hl) if hl and hl["achievements"] else ""
+    if mem:
+        facts = ""
+    return f"<h1>{who}</h1><p class='lede'>{where} Everything stays on your own computers.</p>{mem}{facts}{rest}"
 
 
 def add_form(projects: list[dict], values: dict | None = None, msg: str = "", error: bool = False) -> str:
@@ -246,7 +274,7 @@ def import_form(msg: str = "", error: bool = False, links: dict | None = None, f
 <label for="kind">What are you uploading?{tip('import_kind')}</label>
 <select id="kind" name="kind"><option value="cv">An old CV (.docx, .pdf, .md or .txt)</option>
 <option value="linkedin">LinkedIn download (.zip)</option></select>
-<label for="file">File<span class="hint">LinkedIn: Settings → Data privacy → Get a copy of your data.</span></label>
+<label for="file">File<span class="hint li-hint">Get it from LinkedIn: Me → Settings → Data privacy → Get a copy of your data.</span></label>
 <input type="file" id="file" name="file" required>
 <label class="check"><input type="checkbox" name="use_ai"> Let the AI read it more carefully (slower){tip('import_ai')}</label>
 <button type="submit">Import this file</button></form>
@@ -290,6 +318,15 @@ def projects_page(projects: list[dict], is_hub: bool, msg: str = "", error: bool
 <button type="submit">Add project</button></form>"""
 
 
+def _month(t: str) -> str:
+    from datetime import datetime
+
+    try:
+        return datetime.strptime(t[:7], "%Y-%m").strftime("%b %Y")
+    except ValueError:
+        return t[:10]
+
+
 def cards_page(rows: list[dict]) -> str:
     if not rows:
         return ("<h1>My achievements</h1>" + about("cards") +
@@ -298,10 +335,9 @@ def cards_page(rows: list[dict]) -> str:
     body = "".join(
         f"<tr><td>{h(r['txt'])}</td><td>{h(', '.join(r['s']))}</td>"
         f"<td class='lvl-{h(r['level'])}'>{h(LEVEL_TEXT.get(r['level'], r['level']))}</td>"
-        f"<td class='muted'>{h(r['t'][:10])}</td></tr>" for r in rows)
-    return (f"<h1>My achievements</h1>{about('cards')}<p class='muted'>The {len(rows)} most recent. "
-            f"<a href='/help#proof'>What do the proof badges mean?</a></p>"
-            f"<table><thead><tr><th>What you did</th><th>Skills</th><th>Proof</th><th>Date</th></tr>"
+        f"<td class='muted' style='white-space:nowrap'>{h(_month(r['t']))}</td></tr>" for r in rows)
+    return (f"<h1>My achievements</h1>{about('cards')}<p class='muted'>The {len(rows)} most recent.</p>"
+            f"<table><thead><tr><th>What you did</th><th>Skills</th><th>Proof{tip('proof_levels')}</th><th>When</th></tr>"
             f"</thead><tbody>{body}</tbody></table>")
 
 
@@ -331,19 +367,41 @@ def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error:
 <button type="submit">Build my CV</button></form>"""
 
 
+REPORT_TITLES = {"ATS read-back": "Can job-application software read it? (ATS check)",
+                 "Gap report": "What the job asks for that your achievements don't show yet",
+                 "Writing quality": "Writing quality",
+                 "Removed claims": "Lines left out because their proof was too weak"}
+
+
 def build_result(rel_dir: str, files: list[str], log: list[str], reports: dict[str, str]) -> str:
     names = {"cv.pdf": "Download PDF", "cv.docx": "Download Word", "cv.md": "Download Markdown"}
     dl = "".join(f'<a href="/download/{quote(rel_dir + "/" + f)}">{names[f]}</a>' for f in files if f in names)
-    rep = "".join(f"<details class='faq'><summary>{h(title)}</summary><pre>{h(text)}</pre></details>"
+    rep = "".join(f"<details class='faq'><summary>{h(REPORT_TITLES.get(title, title))}</summary><pre>{h(text)}</pre></details>"
                   for title, text in reports.items() if text)
     saved = next((x.split(": ", 1)[1] for x in log if x.startswith("latest copy: ")), None)
     where = f"<p class='panel'>Also saved with a clear name in <b>My CVs</b>: {h(saved)}</p>" if saved else ""
     cloud = next((x for x in log if "file(s) changed" in x), None)
     if cloud:
         where += f"<p class='muted'>Google Drive folder updated: {h(cloud)}</p>"
-    summary = [x for x in log if not x.startswith(("latest copy", "cloud folder"))][-3:]
-    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(' · '.join(summary))}</p><div class='downloads'>{dl}</div>"
+    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(plain_summary(log))}</p><div class='downloads'>{dl}</div>"
             f"{where}<h2>What was checked</h2><p class='muted'>Open each report to see how the CV was checked.</p>{rep}")
+
+
+def plain_summary(log: list[str]) -> str:
+    """The build log in everyday words: pages and whether job-application software can read it."""
+    import re
+
+    out = []
+    for line in log:
+        m = re.match(r"pdf: (\d+) page", line)
+        if m:
+            out.append(f"{m.group(1)} page{'s' if m.group(1) != '1' else ''}")
+        m = re.match(r"ATS check: (\d+)/(\d+) passed", line)
+        if m:
+            ok = m.group(1) == m.group(2)
+            out.append("job-application software can read it" if ok else
+                       f"job-application software may struggle with it ({m.group(1)} of {m.group(2)} checks passed)")
+    return (" · ".join(out) or "Done") + "."
 
 
 def _folder_value(path: str) -> str:
@@ -422,7 +480,8 @@ def computers_page(*, role: str, name: str, connections: list[dict], devices: li
           f"<span class='muted'>{'Main computer: keeps your full history and makes CVs' if is_hub else 'Extra computer: passes your work on'}</span></div>")
     conns = "".join(
         f"<div class='device shared'><b>{h(CONNECTIONS.get(c['kind'], c['kind']))}</b>"
-        f"<span class='muted'>{h(c['detail'])}<br>{'✓ reachable' if c['ok'] else '✗ not reachable right now'}</span></div>"
+        f"<span class='muted'>{h(c['detail'])}<br>{'✓ reachable' if c['ok'] else '✗ not reachable right now'}"
+        f"{'<br>Main computer: <b>' + h(c['main']) + '</b>' if c.get('main') and not is_hub else ''}</span></div>"
         for c in connections) or ("<div class='device shared'><b>No shared meeting folder yet</b><span class='muted'>"
                                   "Only needed if you use more than one computer.</span></div>")
     others = "".join(
@@ -438,13 +497,13 @@ def computers_page(*, role: str, name: str, connections: list[dict], devices: li
         how = """<ol class='plain'>
 <li>Below, add a shared meeting folder that both computers can reach, for example your Google Drive folder. cvprism prepares it straight away.</li>
 <li>On the other computer, install cvprism (double-click <code>start.bat</code> on Windows or <code>start.sh</code> on Mac/Linux).</li>
-<li>In its setup, choose <b style='color:var(--extra)'>An extra computer</b> and pick <b>the same shared folder</b>.</li>
+<li>In its setup, choose <b style='color:var(--extra)'>An extra computer</b> and pick <b>the same shared folder</b> (for Google Drive: the same folder inside your Drive, even if Drive has a different drive letter on that computer).</li>
 <li>That's it. Each computer syncs by itself every few minutes; you can also press <b>Sync now</b> on either one.</li></ol>"""
     else:
         how = """<p>This computer passes your achievements to your <b style='color:var(--main)'>main computer</b> through
 the shared meeting folder above. Press <b>Sync now</b> to send them straight away.</p>"""
     opts = "".join(f"<option value='{k}'>{h(t)}</option>" for k, t in CONNECTIONS.items() if k != "local")
-    add = f"""<h2>Add a shared meeting folder{tip('connection')}</h2>
+    add = f"""<h2>{'Add another shared meeting folder' if connections else 'Add a shared meeting folder'}{tip('connection')}</h2>
 <form class="card" method="post" action="/computers"><input type="hidden" name="csrf" value="{{csrf}}">
 <input type="hidden" name="action" value="add">
 <label for="kind">Kind</label><select id="kind" name="kind" class="conn-kind">{opts}</select>
@@ -457,13 +516,63 @@ the shared meeting folder above. Press <b>Sync now</b> to send them straight awa
 <div class='devices'>{me}{conns}</div>
 {sync}{logs}{seen}
 <h2>How your computers work together</h2>{guide.network_html()}
-<h2>{'Connect another computer' if is_hub else 'How this computer is connected'}</h2>{how}{add}"""
+<h2>{'Connect another computer' if is_hub else 'How this computer is connected'}</h2>{how}
+{f"<details class='faq'><summary>Add another shared meeting folder</summary>{add}</details>" if connections else add}"""
 
 
 def folders_page(path: str, field: str, back: str) -> str:
     from .folders import browser_html
 
     return browser_html(path, field=field, back=back, href=lambda q: "/folders?" + q)
+
+
+def memory_page(hl: dict, ctx_text: str, ctx_tokens: int, size: str, is_hub: bool, msg: str = "",
+                error: bool = False) -> str:
+    from .memory import SIZE_TEXT, STALE_DAYS, ago
+
+    def fact(big, small, tipk=""):
+        return f"<div class='device main'><b style='font-size:22px'>{h(big)}</b><span class='muted'>{h(small)}{tip(tipk) if tipk else ''}</span></div>"
+
+    facts = (fact(hl["achievements"], "achievements", "memory_size") + fact(hl["skills"], "different skills")
+             + fact(f"+{hl['added_30d']}", "added in the last 30 days")
+             + fact(ago(hl["last_added_days"], "nothing yet"), "last added"))
+    sync_ok = hl["last_sync_days"] is not None and hl["last_sync_days"] < STALE_DAYS
+    helper = ("<div class='device'><b>✓ Automatic updates are on</b><span class='muted'>The helper notes new skills "
+              "from your work and syncs every few minutes.</span></div>" if hl["helper_running"] else
+              "<div class='device shared'><b>Automatic updates are off</b>"
+              "<span class='muted'>Turn them on so your memory grows by itself and your computers stay in sync."
+              f"{tip('autostart')}</span><form method='post' action='/memory'><input type='hidden' name='csrf' "
+              "value='{csrf}'><input type='hidden' name='action' value='autostart'>"
+              "<button class='small' type='submit' style='margin-top:8px'>Turn on automatic updates</button></form></div>")
+    syncbox = (f"<div class='device {'' if sync_ok else 'shared'}'><b>{'✓ ' if sync_ok else ''}Last synced "
+               f"{h(ago(hl['last_sync_days']))}</b><span class='muted'>"
+               + ("Your computers share achievements through the meeting folder." if hl["connected"] else
+                  "Only this computer so far. <a href='/computers'>Add another computer</a>")
+               + "</span>" + ("<form method='post' action='/computers'><input type='hidden' name='csrf' value='{csrf}'>"
+                              "<input type='hidden' name='action' value='sync'><button class='small' type='submit' "
+                              "style='margin-top:8px'>Sync now</button></form>" if hl["connected"] else "")
+               + "</div>")
+    warns = "".join(f"<p class='warn'>⚠ {h(w)}</p>" for w in hl["warnings"])
+    opts = "".join(f"<option value='{k}'{' selected' if k == size else ''}>{h(t)}</option>" for k, t in SIZE_TEXT.items())
+    use = (f"""<h2>Use it with any AI{tip('ai_context')}</h2>
+<p class="muted">Copy this into Claude, ChatGPT, Gemini or any other AI, then ask for what you need, for example
+<i>"Write a one-page CV for the job advert below"</i> or <i>"Which of my projects show leadership?"</i>. It is
+rebuilt from your newest memory every time you open this page.</p>
+<form class="card wide" method="get" action="/memory" style="max-width:none">
+<label for="size">How much to include</label><div class="pick"><select id="size" name="size">{opts}</select>
+<button class="small" type="submit">Show</button></div>
+<label for="ctx">Your career context <span class="hint">about {ctx_tokens:,} tokens</span></label>
+<textarea id="ctx" readonly style="min-height:260px;font:13px/1.5 ui-monospace,Consolas,monospace">{h(ctx_text)}</textarea>
+<div class="downloads" style="margin-top:12px"><a href="#" data-copy="ctx">Copy for any AI</a>
+<a href="/memory/download?size={h(size)}">Download as a file</a></div></form>""" if hl["achievements"] else
+           "<p class='panel'>Your memory is empty. <a href='/import'>Import an old CV</a> or "
+           "<a href='/add'>add an achievement</a> to start it.</p>")
+    keep = """<h2>How your memory stays up to date</h2><ol class='plain'>
+<li><b>By itself</b>, once automatic updates are on: skills from your Claude Code sessions, your git commits and the project folders you watch.</li>
+<li><b>From you</b>: achievements you add, and old CVs or LinkedIn data you import.</li>
+<li><b>From all your computers</b>: each one syncs through the shared meeting folder every few minutes, so the main computer always holds the whole story. <a href='/computers'>My computers</a></li></ol>"""
+    return (f"<h1>Your career memory</h1>{about('memory')}{message(msg, error)}{warns}"
+            f"<div class='devices'>{facts}</div><div class='devices'>{helper}{syncbox}</div>{use}{keep}")
 
 
 def help_page() -> str:

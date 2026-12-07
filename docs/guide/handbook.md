@@ -126,7 +126,7 @@ Do as many of these as apply. Each one adds **dated** evidence to your memory.
 cvprism import-linkedin "$HOME\Downloads\Basic_LinkedInDataExport.zip"
 ```
 
-In the app: **Bring in what you have → LinkedIn data export**.
+In the app: **Import → LinkedIn download**.
 
 ### 3.2 All your old CVs at once
 
@@ -141,7 +141,7 @@ cvprism import-cv "$HOME\Old CVs"
 - Work listed under a heading like "Jul 2019 – Feb 2024" gets **2019-07** as its date, so it lands in the right place on your timeline.
 - Add `--no-llm` to use simple keyword matching instead of an AI.
 
-In the app: **Bring in what you have → An old CV** (one file at a time; repeats are still skipped).
+In the app: **Import → One file**, or **Import → A whole folder of old CVs** (click Browse… to pick it; repeats are still skipped).
 
 ### 3.3 Publications
 
@@ -170,7 +170,7 @@ cvprism profile link website  https://your-site.example
 cvprism profile links         # check them
 ```
 
-Remove a link with `cvprism profile link linkedin ""`. In the app, use the **Your links** form on the **Bring in what you have** page.
+Remove a link with `cvprism profile link linkedin ""`. In the app, use the **Your profile links** form on the **Import** page.
 
 ### 3.5 Anything else you remember
 
@@ -182,7 +182,7 @@ cvprism log "Presented flood modelling results at EGU 2023" --when 2023-04
 cvprism log "Supervised two MSc theses on remote sensing" --when 2024
 ```
 
-In the app: **Add evidence**.
+In the app: **Add achievement**.
 
 ### 3.6 Review what came in
 
@@ -265,7 +265,7 @@ Mostly: **do nothing**. Work as usual; cvprism records new skills and syncs in t
 
 | When | Do this |
 | --- | --- |
-| You did something outside code (a talk, an award, field work, teaching) | `cvprism log "…" --when YYYY-MM`, `/cv-log` in Claude Code, or **Add evidence** in the app |
+| You did something outside code (a talk, an award, field work, teaching) | `cvprism log "…" --when YYYY-MM`, `/cv-log` in Claude Code, or **Add achievement** in the app |
 | You want to sync now | `cvprism sync` |
 | You want to check it's working | `cvprism status`, `cvprism doctor` |
 | You want to see your growth | `cvprism timeline`, `cvprism timeline --skill <name>` |

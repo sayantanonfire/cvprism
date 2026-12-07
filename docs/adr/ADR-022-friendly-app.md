@@ -30,7 +30,13 @@ paid extras later, without making the open-source core more complex.
 4. **My computers page:** this computer's role, its shared meeting folders, which extra computers the main computer
    has heard from, Sync now, and adding a meeting folder in plain choices (Google Drive folder, private GitHub
    repository, USB stick, Syncthing folder).
-5. **One feature list** (`cvprism/app/features.py`). Every page is declared once with its menu title, route, menu
+5. **The career memory comes first.** The product is the continuous career memory. CVs, cover letters and
+   AI answers are made from it. The Career memory page (second in the menu) shows its size, growth and freshness,
+   whether automatic updates run and when it last synced. Every warning comes with a fix. It also offers the
+   career context for any AI (copy or download, three sizes). Home leads with the memory's health, and the
+   checklist starts with filling the memory and turning on automatic updates. `sync()` records each run in
+   `state/last_sync.json`. The background helper counts as running when it holds `agent.lock`.
+6. **One feature list** (`cvprism/app/features.py`). Every page is declared once with its menu title, route, menu
    group and `plan`. The menu reads it, and `allowed(feature, cfg)` is the single access check. Today every feature
    is in the `free` plan. A future paid extra gets another plan name, and `active_plans()` is the only place a licence
    check would go.

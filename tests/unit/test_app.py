@@ -407,3 +407,10 @@ def test_new_user_home_is_one_clear_path(home, tmp_path):
         assert "Sync now</button>" not in comp
     finally:
         s.stop()
+
+
+def test_achievements_show_readable_skill_names(hub):
+    s, _, _ = hub
+    body = Client(s).login().get("/cards")[1]
+    assert "MCP server development" in body or "MCP" in body
+    assert "mcp-server-development" not in body
