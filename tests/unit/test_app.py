@@ -109,7 +109,7 @@ def test_post_without_csrf_rejected(hub):
 
 # ---- pages -----------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("path, text", [("/", "Add evidence"), ("/add", "What did you do?"),
+@pytest.mark.parametrize("path, text", [("/", "Add achievement"), ("/add", "What did you do?"),
                                         ("/import", "LinkedIn"), ("/projects", "flood-copilot"),
                                         ("/build", "Applied AI Scientist"), ("/cards", "Proof")])
 def test_pages_render(hub, path, text):
@@ -179,7 +179,7 @@ def test_import_linkedin_upload(hub, tmp_path):
             zf.write(f, f.name)
     code, body, _ = Client(s).login().upload("/import", "file", "Basic_LinkedInDataExport.zip", z.read_bytes(),
                                              {"kind": "linkedin", "use_ai": ""})
-    assert code == 200 and "new card" in body
+    assert code == 200 and "new achievement" in body
     assert any(c["src"] == "import" for c in Outbox(paths.outbox_dir(), cfg["device_id"]).iter_cards())
 
 
@@ -187,7 +187,7 @@ def test_import_cv_upload(hub):
     s, cfg, _ = hub
     code, body, _ = Client(s).login().upload("/import", "file", "old_cv.md",
                                              (FIXTURES / "old_cv.md").read_bytes(), {"kind": "cv", "use_ai": ""})
-    assert code == 200 and "new card" in body
+    assert code == 200 and "new achievement" in body
 
 
 def test_spoke_sees_add_but_not_build(home, device, tmp_path):
@@ -201,7 +201,7 @@ def test_spoke_sees_add_but_not_build(home, device, tmp_path):
         c = Client(s).login()
         assert c.get("/add")[0] == 200
         code, body, _ = c.get("/build")
-        assert code == 200 and "built on your main computer" in body
+        assert code == 200 and "made on your" in body
     finally:
         s.stop()
 
@@ -273,3 +273,144 @@ def test_links_form_saves_profile_links(hub):
     assert {"label": "LinkedIn", "url": "https://www.linkedin.com/in/asha"} in links
     code, body, _ = c.post("/links", {"linkedin": "javascript:alert(1)"})
     assert code == 400
+
+
+# ---- friendly app: guide, folders, computers (2026-12-08) ------------------------------------------------------
+
+def test_every_page_has_help_popups_and_an_about_box(hub):
+    s, _, _ = hub
+    c = Client(s).login()
+    for path in ("/add", "/import", "/projects", "/build", "/drive", "/activity", "/watch", "/computers"):
+        code, body, _ = c.get(path)
+        assert code == 200, path
+        assert "What is this page for?" in body, path
+        assert "popovertarget=" in body, path
+        assert "/help" in body, path
+
+
+def test_home_shows_getting_started_and_role_badge(hub):
+    s, _, _ = hub
+    code, body, _ = Client(s).login().get("/")
+    assert "Getting started" in body or "all set" in body
+    assert "badge main" in body and "Main computer" in body
+
+
+def test_help_page_has_faq_and_network_picture(hub):
+    s, _, _ = hub
+    code, body, _ = Client(s).login().get("/help")
+    assert code == 200 and "How your computers work together" in body and "<svg" in body
+    assert "Will cvprism invent" in body
+
+
+def test_script_is_served_and_allowed_by_csp(hub):
+    s, _, _ = hub
+    c = Client(s).login()
+    code, body, h = c.get("/static/app.js")
+    assert code == 200 and "data-browse" in body
+    assert "script-src 'self'" in c.get("/")[2]["Content-Security-Policy"]
+    assert "unsafe-inline" not in c.get("/")[2]["Content-Security-Policy"].split("script-src")[1].split(";")[0]
+
+
+def test_pick_needs_csrf_and_falls_back(hub, monkeypatch):
+    from cvprism.app import folders
+
+    s, _, _ = hub
+    c = Client(s).login()
+    data = urllib.parse.urlencode({"title": "x"}).encode()
+    assert c.req("/pick", data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})[0] == 403
+
+    def unavailable(*a, **k):
+        raise folders.PickerUnavailable("no tk")
+
+    monkeypatch.setattr(folders, "pick_native", unavailable)
+    code, body, h = c.post("/pick", {"title": "Choose"})
+    assert code == 200 and json.loads(body) == {"fallback": True}
+    monkeypatch.setattr(folders, "pick_native", lambda *a, **k: "C:/Users/me/My Drive")
+    assert json.loads(c.post("/pick", {"title": "Choose"})[1]) == {"path": "C:/Users/me/My Drive"}
+
+
+def test_folder_browser_lists_folders_and_only_returns_to_app_pages(hub, tmp_path):
+    s, _, _ = hub
+    (tmp_path / "Old CVs").mkdir()
+    (tmp_path / "notes.txt").write_text("private")
+    c = Client(s).login()
+    q = urllib.parse.urlencode({"field": "folder", "back": "/import", "path": str(tmp_path)})
+    code, body, _ = c.get("/folders?" + q)
+    assert code == 200 and "Old CVs" in body and "notes.txt" not in body and "/import?folder=" in body
+    bad = urllib.parse.urlencode({"field": "folder", "back": "https://evil.example", "path": str(tmp_path)})
+    assert c.get("/folders?" + bad)[0] == 400
+
+
+def test_import_whole_folder_of_cvs(hub, tmp_path):
+    s, _, _ = hub
+    d = tmp_path / "old-cvs"
+    d.mkdir()
+    (d / "cv2019.md").write_text("# Experience\n- Built a flood early-warning dashboard in Python and PostGIS\n",
+                                 encoding="utf-8")
+    c = Client(s).login()
+    code, body, _ = c.post("/import-folder", {"folder": str(d)})
+    assert code == 200 and "new achievement" in body
+    code, body, _ = c.post("/import-folder", {"folder": str(tmp_path / "missing")})
+    assert code == 400 and "Browse" in body
+
+
+def test_watch_folders_add_and_remove(hub, tmp_path):
+    s, _, _ = hub
+    proj = tmp_path / "projects"
+    proj.mkdir()
+    c = Client(s).login()
+    code, body, _ = c.post("/watch", {"action": "add", "folder": str(proj)})
+    assert code == 200 and "Now watching" in body
+    assert str(proj) in config.load_device()["capture"]["watcher"]["paths"]
+    assert config.load_device()["capture"]["watcher"]["enabled"]
+    code, body, _ = c.post("/watch", {"action": "remove", "folder": str(proj)})
+    assert str(proj) not in config.load_device()["capture"]["watcher"]["paths"]
+    assert c.post("/watch", {"action": "add", "folder": str(tmp_path / "nope")})[0] == 400
+
+
+def test_computers_page_adds_meeting_folder_and_syncs(hub, tmp_path):
+    s, _, _ = hub
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    c = Client(s).login()
+    code, body, _ = c.get("/computers")
+    assert code == 200 and "Main computer" in body and "No shared meeting folder yet" in body
+    code, body, _ = c.post("/computers", {"action": "add", "kind": "gdrive", "folder": str(shared)})
+    assert code == 200 and "added and synced" in body, body[-800:]
+    assert (shared / "vault.json").is_file()
+    assert any(a["type"] == "gdrive" for a in config.load_device()["adapters"])
+    code, body, _ = c.post("/computers", {"action": "add", "kind": "gdrive", "folder": str(shared)})
+    assert code == 400 and "already" in body
+    assert c.post("/computers", {"action": "add", "kind": "gdrive", "folder": ""})[0] == 400
+
+
+def test_project_can_be_added_by_name_only(hub):
+    s, cfg, _ = hub
+    code, body, _ = Client(s).login().post("/projects", {"display": "River Sediment Study", "visibility": "private"})
+    assert code == 200 and "River Sediment Study" in body
+
+
+def test_new_user_home_is_one_clear_path(home, tmp_path):
+    from cvprism.setup.wizard import configure
+
+    configure(name="fresh", role="hub", vault_path=tmp_path / "v")
+    s = AppServer()
+    s.start()
+    try:
+        c = Client(s).login()
+        body = c.get("/")[1]
+        assert "Getting started: 0 of" in body and "Do this now" in body
+        assert "0 achievements" not in body and "What would you like to do?" not in body
+        build = c.get("/build")[1]
+        assert "aren't any yet" in build and "<textarea" not in build
+        comp = c.get("/computers")[1]
+        assert "Sync now</button>" not in comp
+    finally:
+        s.stop()
+
+
+def test_achievements_show_readable_skill_names(hub):
+    s, _, _ = hub
+    body = Client(s).login().get("/cards")[1]
+    assert "MCP server development" in body or "MCP" in body
+    assert "mcp-server-development" not in body

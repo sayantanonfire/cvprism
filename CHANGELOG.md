@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.0 (2026-12-08)
+
+### An app that explains itself ([ADR-022](docs/adr/ADR-022-friendly-app.md))
+- **Your career memory comes first.** A new **Career memory** page, second in the menu, shows how big and how fresh your memory is (achievements, skills, growth in the last 30 days, last added) and whether it is kept in sync (last sync, automatic updates on or off). Each warning comes with a fix: "Turn on automatic updates" starts the background helper now and at every login. **Use it with any AI** shows your up-to-date career context in three sizes, with **Copy for any AI** and **Download as a file**, ready for Claude, ChatGPT, Gemini or a local model. Home opens with the memory's health, and the Getting-started checklist starts with "Start your career memory" and "Turn on automatic updates". Help opens with the idea in one minute, and the FAQ starts with "What is my career memory?".
+- Every sync now records when it ran, so the app can say "last synced 2 days ago" and warn when a connected computer has gone quiet.
+- **Plain words:** "main computer" and "extra computer" instead of hub and spoke, "achievements" instead of evidence cards, and no file formats or internal names on screen. Colours tell them apart everywhere: main computer indigo, extra computers teal, shared meeting folder amber.
+- **A "?" on every step and field** opens a short explanation in everyday words. Every page starts with "What is this page for?".
+- **Getting started checklist** on Home ticks itself as you go: bring in your experience, add your links, say which projects are public, build your first CV, optionally keep a copy in Google Drive.
+- **Help page** with a picture of how your computers work together, and an FAQ on the ideas behind cvprism: proof for every line, no invented numbers, private work keeps its skills, what the AI sees, where your data lives.
+- **Browse… for every folder:** the system "Choose folder" window opens and fills the box. When it can't open (some Linux setups), an in-page folder browser is used instead.
+- **New pages:** My computers (how this computer is connected, which computers the main one has heard from, Sync now, add a shared meeting folder in plain choices) and Folders to watch (add or remove project folders after setup).
+- **Import a whole folder of old CVs** from the app.
+- **Setup in plain words:** choose "My main computer" or "An extra computer", Browse for folders, pick a shared meeting folder from a list. The last page no longer sends you to a terminal.
+- **Clearer guidance:** a new user's Home shows only the checklist. Build a CV explains that it needs achievements first. Error messages say what to do next.
+- For maintainers: every page is declared once in `cvprism/app/features.py`, with one `allowed()` check, so paid extras can be added later without touching pages.
+
 ## 1.7.0 (2026-11-29)
 
 ### Your old CVs and links, without paying twice

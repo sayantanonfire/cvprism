@@ -75,7 +75,8 @@ def init(
         cfg = webwiz.run(force=force)
         if not cfg:
             _fail("Setup was not completed.")
-        typer.echo(f"Ready. Device {cfg['device_id']} is a {cfg['role']}.")
+        typer.echo(f"Ready. This is your {'main' if cfg['role'] == 'hub' else 'extra'} computer.")
+        typer.echo("Open the app any time with:  cvprism app   (or double-click start.bat / start.sh)")
         return
     try:
         if yes:

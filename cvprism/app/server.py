@@ -1,13 +1,15 @@
 """`cvprism app`: a local browser app for people who don't use a terminal (ADR-018).
 
 Security: binds 127.0.0.1 only; a one-time key in the URL becomes an HttpOnly, SameSite=Strict cookie;
-every POST carries a CSRF token; the Host header must be localhost (DNS-rebinding defence); strict CSP; all
-output escaped; downloads limited to the vault's build folder.
+every POST carries a CSRF token; the Host header must be localhost (DNS-rebinding defence); strict CSP (the only
+script is our own /static/app.js); all output escaped; downloads limited to the vault's build folder; the folder
+browser lists folder names only and returns only to the app's own pages.
 """
 from __future__ import annotations
 
 import email.parser
 import email.policy
+import json
 import secrets
 import tempfile
 import threading
@@ -17,10 +19,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .. import config, paths, yamlio
-from . import pages
+from . import features, folders, guide, memory, pages
 
 MAX_BODY = 25 * 1024 * 1024
 COOKIE = "cvprism_app"
+CSP = ("default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; "
+       "form-action 'self'")
+APP_JS = Path(__file__).with_name("static") / "app.js"
+# Pages a folder can be picked for, and the field each one fills (the in-page browser returns only here).
+FOLDER_PAGES = {"/drive": "folder", "/import": "folder", "/watch": "folder", "/computers": "folder"}
 
 
 def _cfg() -> dict:
@@ -57,6 +64,33 @@ def _with_levels(cards: list[dict], cfg: dict) -> list[dict]:
     v = _vault(cfg)
     idx = LinkIndex.load(v) if v else LinkIndex()
     return [dict(c, level=card_proof(c, prof, idx).level) for c in cards]
+
+
+def _skill_names(cfg: dict) -> dict:
+    v = _vault(cfg)
+    f = v / "registry.json" if v else None
+    try:
+        reg = json.loads(f.read_text(encoding="utf-8")) if f and f.is_file() else {}
+    except (OSError, ValueError):
+        reg = {}
+    return {k: s.get("name") or k for k, s in (reg.get("skills") or {}).items()}
+
+
+def _readable(cards: list[dict], cfg: dict) -> list[dict]:
+    """Skill ids such as 'hec-ras' shown as people write them."""
+    from ..hub.registry import display_name
+
+    names = _skill_names(cfg)
+    return [dict(c, s=[names.get(s) or display_name(s) for s in c.get("s") or []]) for c in cards]
+
+
+def _import_msg(rep) -> str:
+    skipped = getattr(rep, "skipped_files", 0)
+    return (f"Imported {rep.cards} new achievement(s). {rep.known} were already known"
+            f"{f', {skipped} file(s) had been read before' if skipped else ''}, and {rep.skipped_lines} repeated "
+            f"line(s) were skipped. Your profile gained {rep.positions} job(s), {rep.education} education entr(ies) "
+            f"and {rep.certifications} certificate(s). Imported lines are marked 'to review' until you check them "
+            f"on Achievements.")
 
 
 def _last_build(cfg: dict) -> str | None:
@@ -98,16 +132,17 @@ def _set_project(cfg: dict, ctx: str, visibility: str, url: str, display: str) -
     v = _vault(cfg)
     if v is None:
         raise ValueError("Project settings live on your main computer.")
-    slug = slugify(ctx)
+    slug = slugify(ctx or display)
     if not slug:
-        raise ValueError("Give the project a short name.")
+        raise ValueError("Give the project a name.")
     if visibility not in ("public", "private", "local"):
-        raise ValueError("Choose public, private or local.")
+        raise ValueError("Choose how the project appears: public, private or local only.")
     url = normalise_repo_url(url) if url else ""
     if url and not is_https(url):
         raise ValueError("The link must start with https://")
     if visibility == "public" and not url:
-        raise ValueError("A public project needs a link to its repository or page.")
+        raise ValueError("A public project needs a link to its page or code, so employers can check it. "
+                         "No link? Choose 'Private: skills only'.")
     pf = v / "profile.yaml"
     prof = yamlio.load(pf) or {"v": 1, "person": {"name": "Your Name"}}
     projs = prof.setdefault("projects", [])
@@ -125,6 +160,123 @@ def _set_project(cfg: dict, ctx: str, visibility: str, url: str, display: str) -
         raise ValueError("; ".join(errs[:2]))
     yamlio.dump(prof, pf)
     return f"Saved: {p.get('display') or slug} is now {visibility}."
+
+
+def _watch_paths(cfg: dict) -> list[str]:
+    return list(((cfg.get("capture") or {}).get("watcher") or {}).get("paths") or [])
+
+
+def _set_watch(cfg: dict, action: str, folder: str) -> str:
+    w = cfg.setdefault("capture", {}).setdefault("watcher", {})
+    cur = list(w.get("paths") or [])
+    if action == "remove":
+        cur = [p for p in cur if p != folder]
+        msg = f"Stopped watching {folder}."
+    else:
+        if not folder:
+            raise ValueError("Choose a folder first: click Browse…")
+        f = Path(folder).expanduser()
+        if not f.is_dir():
+            raise ValueError(f"{f} doesn't exist. Click Browse… to pick a folder.")
+        if str(f) in cur:
+            return f"Already watching {f}."
+        cur.append(str(f))
+        msg = f"Now watching {f}."
+    w["paths"] = cur
+    w["enabled"] = bool(cur)
+    w.setdefault("ignore", ["**/node_modules/**", "**/.venv/**", "**/.git/**", "**/data/**"])
+    config.save_device(cfg)
+    return msg
+
+
+def _connections(cfg: dict) -> list[dict]:
+    """The shared meeting folders this computer uses (not the main computer's own data folder)."""
+    from ..sync.engine import adapters_for
+
+    vault = str(Path(cfg["vault_path"]).resolve()) if cfg.get("vault_path") else None
+    out = []
+    for a, spec in zip(adapters_for(cfg, include_disabled=True), cfg.get("adapters") or []):
+        if spec.get("type") == "local" and vault and spec.get("path") and str(Path(spec["path"]).resolve()) == vault:
+            continue
+        detail = spec.get("path") or spec.get("remote") or ("when the USB stick is plugged in" if spec["type"] == "usb" else "")
+        try:
+            ok = bool(spec.get("enabled")) and a.available()
+        except Exception:  # noqa: BLE001 - a broken transport is shown as not reachable
+            ok = False
+        main = ""
+        try:
+            root = a.root() if ok else None
+            hubf = Path(root) / "hub.json" if root else None
+            if hubf and hubf.is_file():
+                hid = json.loads(hubf.read_text(encoding="utf-8")).get("hub_device_id") or ""
+                main = hid.rsplit("-", 1)[0] if "-" in hid else hid
+        except Exception:  # noqa: BLE001 - the name is a nicety
+            main = ""
+        out.append({"kind": spec["type"], "detail": detail, "ok": ok, "adapter": a, "main": main})
+    return out
+
+
+def _devices(cfg: dict, conns: list[dict]) -> list[dict]:
+    """Extra computers whose notes the main computer can see in a shared meeting folder."""
+    seen: dict[str, float] = {}
+    for c in conns:
+        try:
+            root = c["adapter"].root()
+        except Exception:  # noqa: BLE001
+            root = None
+        if not root or not (Path(root) / "inbox").is_dir():
+            continue
+        for d in (Path(root) / "inbox").iterdir():
+            if d.is_dir() and d.name != cfg["device_id"]:
+                files = [f.stat().st_mtime for f in d.glob("*") if f.is_file()]
+                seen[d.name] = max([seen.get(d.name, 0.0), *files]) if files else seen.get(d.name, 0.0)
+    out = []
+    for dev, t in sorted(seen.items(), key=lambda kv: -kv[1]):
+        name = dev.rsplit("-", 1)[0] if "-" in dev else dev
+        out.append({"name": name, "last": datetime.fromtimestamp(t).strftime("%d %b %Y %H:%M") if t else "never"})
+    return out
+
+
+def _add_connection(cfg: dict, kind: str, folder: str, repo: str) -> dict:
+    from ..setup.wizard import _name_adapters
+    from ..sync.adapters import parse_spec
+
+    if kind in ("gdrive", "syncthing"):
+        if not folder or not Path(folder).expanduser().is_dir():
+            raise ValueError("Choose the shared folder first: click Browse… and pick a folder both computers can reach.")
+        spec = parse_spec(f"{kind}:{folder}")
+    elif kind == "git":
+        if not repo.strip():
+            raise ValueError("Type the address of a private GitHub repository, e.g. https://github.com/you/cvprism-sync")
+        spec = parse_spec(f"git:{repo.strip()}")
+    elif kind == "usb":
+        spec = parse_spec("usb")
+    else:
+        raise ValueError("Choose what kind of shared meeting folder to add.")
+    key = lambda s: (s.get("type"), s.get("path") or s.get("remote") or "")  # noqa: E731
+    if any(key(s) == key(spec) for s in cfg.get("adapters") or []):
+        raise ValueError("This computer already uses that shared meeting folder.")
+    cfg["adapters"] = _name_adapters([*(cfg.get("adapters") or []), spec])
+    config.save_device(cfg)
+    return cfg
+
+
+def _checklist(cfg: dict, cards: list[dict]) -> list:
+    prof = _profile(cfg)
+    projs = prof.get("projects") or []
+    state = {
+        "is_hub": _vault(cfg) is not None,
+        "achievements": len(cards),
+        "links": len((prof.get("person") or {}).get("links") or []),
+        "projects": len(projs),
+        "projects_unset": sum(1 for p in projs if not p.get("visibility")),
+        "built": _last_build(cfg) is not None,
+        "drive": bool((cfg.get("cloud") or {}).get("folder")),
+        "helper": memory.helper_running(),
+    }
+    if not state["is_hub"]:
+        state["connected"] = any(c["ok"] for c in _connections(cfg))
+    return guide.checklist(state)
 
 
 class AppServer:
@@ -152,8 +304,7 @@ class AppServer:
                 self.send_header("X-Frame-Options", "DENY")
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Referrer-Policy", "no-referrer")
-                self.send_header("Content-Security-Policy",
-                                 "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'")
+                self.send_header("Content-Security-Policy", CSP)
                 for k, v in (extra or {}).items():
                     self.send_header(k, v)
                 self.end_headers()
@@ -161,11 +312,20 @@ class AppServer:
 
             def _page(self, code: int, title: str, active: str, body: str):
                 body = body.replace("{csrf}", outer.token)
-                self._send(code, pages.layout(title, active, body))
+                try:
+                    cfg = _cfg()
+                except config.NotInitialised:
+                    cfg = None
+                self._send(code, pages.layout(title, active, body, (cfg or {}).get("role"), cfg, outer.token))
+
+            def _json(self, obj: dict, code: int = 200):
+                self._send(code, json.dumps(obj).encode("utf-8"), "application/json; charset=utf-8")
 
             def _deny(self):
-                self._send(403, pages.layout("Locked", "", "<h1>Open cvprism from the link in your terminal</h1>"
-                                             "<p class='lede'>Run <code>cvprism app</code> again if you closed it.</p>"))
+                self._send(403, pages.layout("Locked", "", "<h1>Please open cvprism again</h1>"
+                                             "<p class='lede'>For your safety this page only opens from the link cvprism "
+                                             "gives you. Double-click <b>start.bat</b> (or run <code>cvprism app</code>) "
+                                             "to open it again.</p>"))
 
             def _form(self) -> tuple[dict, dict]:
                 n = int(self.headers.get("Content-Length") or 0)
@@ -190,7 +350,9 @@ class AppServer:
             def do_GET(self):  # noqa: N802
                 if not self._host_ok():
                     return self._deny()
-                path = urllib.parse.urlparse(self.path).path
+                parsed = urllib.parse.urlparse(self.path)
+                path = parsed.path
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(parsed.query).items()}
                 if path.startswith("/k/"):
                     if secrets.compare_digest(path[3:], outer.token):
                         return self._send(303, b"", extra={
@@ -198,11 +360,16 @@ class AppServer:
                     return self._deny()
                 if not self._authed():
                     return self._deny()
+                if path == "/static/app.js":
+                    return self._send(200, APP_JS.read_bytes(), "text/javascript; charset=utf-8")
+                if path == "/help":
+                    return self._page(200, "Help", "/help", pages.help_page())
                 try:
                     cfg = _cfg()
                 except config.NotInitialised:
                     return self._page(200, "Set up", "/", "<h1>Set up cvprism first</h1>"
-                                      "<p class='lede'>Run <code>cvprism init --web</code>, then open the app again.</p>")
+                                      "<p class='lede'>Double-click <b>start.bat</b> (Windows) or <b>start.sh</b> "
+                                      "(Mac/Linux): it walks you through a one-minute setup, then opens this app.</p>")
                 if path.startswith("/download/"):
                     return self._download(cfg, path[len("/download/"):])
                 prof = _profile(cfg)
@@ -213,22 +380,44 @@ class AppServer:
                         counts[c["level"]] = counts.get(c["level"], 0) + 1
                     return self._page(200, "Home", "/", pages.home((prof.get("person") or {}).get("name", ""),
                                                                    cfg["role"], counts, len(prof.get("projects") or []),
-                                                                   _last_build(cfg)))
+                                                                   _last_build(cfg), _checklist(cfg, cards),
+                                                                   memory.health(cfg)))
+                if path == "/memory":
+                    return self._memory(cfg, size=q.get("size", "standard"))
+                if path == "/memory/download":
+                    size = q.get("size", "standard")
+                    res = memory.context(cfg, size)
+                    name = f"career-context-{datetime.now():%Y-%m-%d}.md"
+                    return self._send(200, res.text.encode("utf-8"), "text/markdown; charset=utf-8",
+                                      {"Content-Disposition": f'attachment; filename="{name}"'})
                 if path == "/add":
-                    return self._page(200, "Add evidence", "/add", pages.add_form(prof.get("projects") or []))
+                    return self._page(200, "Add achievement", "/add", pages.add_form(prof.get("projects") or []))
                 if path == "/import":
-                    return self._page(200, "Import", "/import", pages.import_form(links=_links(cfg)))
+                    return self._page(200, "Import", "/import",
+                                      pages.import_form(links=_links(cfg), folder=q.get("folder", "")))
+                if path == "/folders":
+                    back = q.get("back", "")
+                    if back not in FOLDER_PAGES or q.get("field") != FOLDER_PAGES[back]:
+                        return self._send(400, b"bad request", "text/plain")
+                    return self._page(200, "Choose a folder", back,
+                                      pages.folders_page(q.get("path") or str(Path.home()), q["field"], back))
+                if path == "/watch":
+                    return self._page(200, "Folders to watch", "/watch",
+                                      pages.watch_page(_watch_paths(cfg), prefill=q.get("folder", "")))
+                if path == "/computers":
+                    return self._computers(cfg, prefill=q.get("folder", ""))
                 if path == "/projects":
                     return self._page(200, "Projects", "/projects",
                                       pages.projects_page(prof.get("projects") or [], _vault(cfg) is not None))
                 if path == "/cards":
-                    rows = sorted(_with_levels(_cards(cfg), cfg), key=lambda c: c["t"], reverse=True)[:50]
-                    return self._page(200, "My evidence", "/cards", pages.cards_page(rows))
+                    rows = _readable(sorted(_with_levels(_cards(cfg), cfg), key=lambda c: c["t"], reverse=True)[:50], cfg)
+                    return self._page(200, "My achievements", "/cards", pages.cards_page(rows))
                 if path == "/build":
                     return self._page(200, "Build a CV", "/build",
-                                      pages.build_form(_roles(cfg) if _vault(cfg) else [], _vault(cfg) is not None))
+                                      pages.build_form(_roles(cfg) if _vault(cfg) else [], _vault(cfg) is not None,
+                                                       achievements=len(_cards(cfg))))
                 if path == "/drive":
-                    return self._drive(cfg)
+                    return self._drive(cfg, prefill=q.get("folder", ""))
                 if path == "/activity":
                     return self._activity(cfg)
                 return self._page(404, "Not found", "", "<h1>Page not found</h1>")
@@ -281,6 +470,30 @@ class AppServer:
                     return self._post_links(cfg, one)
                 if path == "/activity":
                     return self._post_activity(cfg, one)
+                if path == "/pick":
+                    return self._post_pick(one)
+                if path == "/import-folder":
+                    return self._post_import_folder(cfg, one)
+                if path == "/watch":
+                    try:
+                        msg, err = _set_watch(cfg, one("action"), one("folder")), False
+                    except ValueError as e:
+                        msg, err = str(e), True
+                    return self._page(400 if err else 200, "Folders to watch", "/watch",
+                                      pages.watch_page(_watch_paths(_cfg()), msg, err,
+                                                       one("folder") if err else ""))
+                if path == "/computers":
+                    return self._post_computers(cfg, one)
+                if path == "/memory":
+                    if one("action") != "autostart":
+                        return self._memory(cfg, "Unknown action.", True)
+                    try:
+                        memory.enable_autostart()
+                    except Exception as e:  # noqa: BLE001 - show the problem, keep the app running
+                        return self._memory(cfg, f"Couldn't turn on automatic updates: {e}. You can also run "
+                                                 f"'cvprism install' in a terminal.", True)
+                    return self._memory(cfg, "Automatic updates are on. cvprism now keeps your memory growing and "
+                                             "in sync, and starts by itself when you log in.")
                 return self._page(404, "Not found", "", "<h1>Page not found</h1>")
 
             def _post_add(self, cfg, fields, one):
@@ -296,12 +509,13 @@ class AppServer:
                     result = f"{values['result_metric'] or 'result'}:{values['result_value']}:{values['result_unit']}"
                 try:
                     if not use_ai and not skills:
-                        raise LogError("Name at least one skill, or tick 'Let Claude polish the wording'.")
+                        raise LogError("Name at least one skill you used, or tick 'Let the AI tidy the wording' "
+                                       "so it can suggest them.")
                     res = log_entry(values["what"], cfg=cfg, skills=skills, depth=int(values["depth"] or 2),
                                     result=result, work=bool(values["work"]), ctx=values["project"] or None,
                                     raw=not use_ai, links=[values["link"]] if values["link"] else None)
                 except (LogError, ValueError) as e:
-                    return self._page(400, "Add evidence", "/add",
+                    return self._page(400, "Add achievement", "/add",
                                       pages.add_form(prof.get("projects") or [], values, str(e), True))
                 msg = "Saved. " + " ".join(m for m in res.messages if not m.startswith("cvprism:"))
                 return self._page(200, "Add evidence", "/add", pages.add_form(prof.get("projects") or [], None, msg))
@@ -312,12 +526,12 @@ class AppServer:
                 kind = one("kind")
                 name, data = files.get("file", ("", b""))
                 if not data:
-                    return self._page(400, "Import", "/import", pages.import_form("Choose a file to upload.", True))
+                    return self._page(400, "Import", "/import", pages.import_form("Choose a file to upload first.", True, _links(cfg)))
                 suffix = Path(name).suffix.lower()
                 allowed = {".zip"} if kind == "linkedin" else {".docx", ".md", ".txt", ".pdf"}
                 if suffix not in allowed:
                     return self._page(400, "Import", "/import",
-                                      pages.import_form(f"Expected a {' or '.join(sorted(allowed))} file.", True))
+                                      pages.import_form(f"Expected a {' or '.join(sorted(allowed))} file.", True, _links(cfg)))
                 with tempfile.TemporaryDirectory() as td:
                     f = Path(td) / f"upload{suffix}"
                     f.write_bytes(data)
@@ -325,12 +539,62 @@ class AppServer:
                         fn = import_linkedin if kind == "linkedin" else import_cv
                         rep = fn(f, cfg, use_llm=bool(one("use_ai")))
                     except Exception as e:  # noqa: BLE001
-                        return self._page(400, "Import", "/import", pages.import_form(f"Couldn't import: {e}", True))
-                msg = (f"Imported: {rep.cards} new card(s), {rep.known} already known, "
-                       f"{rep.skipped_lines} repeated line(s) skipped. "
-                       f"Profile: +{rep.positions} position(s), +{rep.education} education, +{rep.certifications} "
-                       f"certification(s). Imported lines are marked for review.")
-                return self._page(200, "Import", "/import", pages.import_form(msg))
+                        return self._page(400, "Import", "/import", pages.import_form(f"Couldn't import: {e}", True, _links(cfg)))
+                return self._page(200, "Import", "/import", pages.import_form(_import_msg(rep), links=_links(cfg)))
+
+            def _post_import_folder(self, cfg, one):
+                from ..capture.importers import import_cv
+
+                folder = one("folder")
+                f = Path(folder).expanduser() if folder else None
+                if f is None or not f.is_dir():
+                    return self._page(400, "Import", "/import", pages.import_form(
+                        "Choose the folder with your old CVs first: click Browse…", True, _links(cfg), folder))
+                try:
+                    rep = import_cv(f, cfg, use_llm=bool(one("use_ai")))
+                except Exception as e:  # noqa: BLE001
+                    return self._page(400, "Import", "/import",
+                                      pages.import_form(f"Couldn't import that folder: {e}", True, _links(cfg), folder))
+                return self._page(200, "Import", "/import", pages.import_form(_import_msg(rep), links=_links(cfg)))
+
+            def _post_pick(self, one):
+                try:
+                    chosen = folders.pick_native(one("title") or "Choose a folder", one("start"))
+                except folders.PickerUnavailable:
+                    return self._json({"fallback": True})
+                return self._json({"path": chosen})
+
+            def _memory(self, cfg, msg="", error=False, size="standard"):
+                size = size if size in memory.SIZES else "standard"
+                hl = memory.health(cfg)
+                res = memory.context(cfg, size) if hl["achievements"] else None
+                return self._page(200, "Career memory", "/memory", pages.memory_page(
+                    hl, res.text if res else "", res.tokens if res else 0, size, _vault(cfg) is not None, msg, error))
+
+            def _computers(self, cfg, msg="", error=False, prefill="", log=None, code=200):
+                conns = _connections(cfg)
+                devs = _devices(cfg, conns) if cfg.get("role") == "hub" else []
+                return self._page(code, "My computers", "/computers", pages.computers_page(
+                    role=cfg["role"], name=cfg.get("name", ""), connections=conns, devices=devs, msg=msg,
+                    error=error, prefill=prefill, log=log))
+
+            def _post_computers(self, cfg, one):
+                from ..sync.engine import sync
+
+                action = one("action")
+                try:
+                    if action == "add":
+                        cfg = _add_connection(cfg, one("kind"), one("folder"), one("repo"))
+                    elif action != "sync":
+                        raise ValueError("Unknown action.")
+                except ValueError as e:
+                    return self._computers(cfg, str(e), True, one("folder"), code=400)
+                try:
+                    lines = sync(cfg).lines
+                except Exception as e:  # noqa: BLE001 - show the problem, keep the app running
+                    return self._computers(cfg, f"Couldn't sync right now: {e}", True, code=200)
+                head = "Shared meeting folder added and synced." if action == "add" else "Synced."
+                return self._computers(_cfg(), head, False, log=lines)
 
             def _post_links(self, cfg, one):
                 from ..compile.evidence import is_https
@@ -351,7 +615,7 @@ class AppServer:
                 yamlio.dump(prof, pf)
                 return self._page(200, "Import", "/import", pages.import_form("Links saved.", links=_links(cfg)))
 
-            def _drive(self, cfg, msg="", error=False, code=200):
+            def _drive(self, cfg, msg="", error=False, code=200, prefill=""):
                 from .. import cloud
 
                 c = cfg.get("cloud") or {}
@@ -363,7 +627,7 @@ class AppServer:
                 return self._page(code, "Google Drive", "/drive",
                                   pages.drive_page(str(t) if t else None, [str(f) for f in cloud.detect()],
                                                    c.get("formats") or ["pdf", "docx", "md"], _vault(cfg) is not None,
-                                                   status, msg, error))
+                                                   status, msg, error, prefill))
 
             def _post_drive(self, cfg, fields, one):
                 from .. import cloud
@@ -372,8 +636,8 @@ class AppServer:
                     if one("action") == "set":
                         folder = Path(one("folder")).expanduser()
                         if not one("folder") or not folder.is_dir():
-                            raise RuntimeError(f"{folder} doesn't exist. Choose an existing folder, such as your "
-                                               f"Google Drive's My Drive.")
+                            raise RuntimeError(f"{folder or 'That folder'} doesn't exist. Click Browse… and pick your "
+                                               f"Google Drive folder (often called My Drive).")
                         fm = [f for f in fields.get("formats", []) if f in ("pdf", "docx", "md")] or ["pdf", "docx"]
                         dest = folder if folder.name == cloud.DEFAULT_NAME else folder / cloud.DEFAULT_NAME
                         cfg["cloud"] = {**(cfg.get("cloud") or {}), "folder": str(dest), "auto": True, "formats": fm}
@@ -450,7 +714,7 @@ class AppServer:
                     elif role:
                         res = build_cv(cfg, role, use_llm=bool(one("use_ai")), formats=formats)
                     else:
-                        raise BuildError("Choose a role or paste a job posting.")
+                        raise BuildError("Choose a kind of job, or paste a job advert.")
                 except (BuildError, RoleError) as e:
                     return self._page(400, "Build a CV", "/build", pages.build_form(_roles(cfg), True, str(e), True))
                 rel = res.out_dir.resolve().relative_to((v / "build").resolve()).as_posix()

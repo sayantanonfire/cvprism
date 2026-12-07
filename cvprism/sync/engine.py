@@ -167,6 +167,9 @@ def sync(cfg: dict) -> SyncReport:
                 best = reg
         if best and accept_registry(best):
             rep.add(f"registry updated to epoch {best['epoch']} rev {best['rev']} ({len(best['skills'])} skills)")
+    from ..app.memory import record_sync
+
+    record_sync()
     return rep
 
 
