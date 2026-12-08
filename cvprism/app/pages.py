@@ -342,7 +342,7 @@ def cards_page(rows: list[dict]) -> str:
 
 
 def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error: bool = False,
-               achievements: int | None = None) -> str:
+               achievements: int | None = None, verify_url: str | None = None) -> str:
     if is_hub and achievements == 0:
         return ("<h1>Build a CV</h1>" + about("build") +
                 "<div class='panel'><b>First, tell cvprism what you've done.</b><p>Your CV is made only from your "
@@ -357,6 +357,10 @@ def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error:
         f"<option value='{h(rid)}'>{h(title)}</option>" for rid, title in roles)
     fmts = "".join(f"<label class='check'><input type='checkbox' name='formats' value='{k}' checked> {t}</label>"
                    for k, t in (("pdf", "PDF"), ("docx", "Word"), ("md", "Markdown")))
+    verify_box = (f"<label class='check'><input type='checkbox' name='publish' checked> Publish a verify page and add "
+                  f"the scan-to-verify QR code ({h(verify_url)}){tip('publish')}</label>" if verify_url else
+                  "<p class='muted'>Want a scan-to-verify QR code on your PDF? <a href='/verify'>Set it up once</a> "
+                  "(about five minutes, free).</p>")
     return f"""<h1>Build a CV</h1>{about('build')}{message(msg, error)}
 <form class="card" method="post" action="/build"><input type="hidden" name="csrf" value="{{csrf}}">
 <label for="role">Kind of job{tip('role_pick')}</label><select id="role" name="role">{opts}</select>
@@ -364,6 +368,7 @@ def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error:
 <textarea id="jd" name="jd"></textarea>
 <label>Files to make{tip('formats')}</label>{fmts}
 <label class="check"><input type="checkbox" name="use_ai" checked> Let the AI write the lines (honesty checks still apply){tip('build_ai')}</label>
+{verify_box}
 <button type="submit">Build my CV</button></form>"""
 
 
@@ -383,8 +388,23 @@ def build_result(rel_dir: str, files: list[str], log: list[str], reports: dict[s
     cloud = next((x for x in log if "file(s) changed" in x), None)
     if cloud:
         where += f"<p class='muted'>Google Drive folder updated: {h(cloud)}</p>"
-    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(plain_summary(log))}</p><div class='downloads'>{dl}</div>"
+    return (f"<h1>Your CV is ready</h1><p class='lede'>{h(plain_summary(log))}</p>{verify_note(log)}<div class='downloads'>{dl}</div>"
             f"{where}<h2>What was checked</h2><p class='muted'>Open each report to see how the CV was checked.</p>{rep}")
+
+
+def verify_note(log: list[str]) -> str:
+    bad = next((x for x in log if x.startswith("verify page not published:")), None)
+    good = next((x for x in log if x.startswith("published verify page:")), None)
+    if bad:
+        from .verifypage import plain_error
+
+        return ("<p class='warn'>⚠ Your CV is ready, but its verify page wasn't published: "
+                f"{h(plain_error(bad.split(':', 1)[1]))}. <a href='/verify'>Verify page & QR code</a></p>")
+    if good:
+        url = good.split(":", 1)[1].strip()
+        return (f"<p class='ok'>✓ Verify page published: <a href='{h(url)}'>{h(url)}</a>. The QR code on your PDF "
+                f"opens it (new pages can take a minute or two to appear).</p>")
+    return ""
 
 
 def plain_summary(log: list[str]) -> str:
@@ -573,6 +593,42 @@ rebuilt from your newest memory every time you open this page.</p>
 <li><b>From all your computers</b>: each one syncs through the shared meeting folder every few minutes, so the main computer always holds the whole story. <a href='/computers'>My computers</a></li></ol>"""
     return (f"<h1>Your career memory</h1>{about('memory')}{message(msg, error)}{warns}"
             f"<div class='devices'>{facts}</div><div class='devices'>{helper}{syncbox}</div>{use}{keep}")
+
+
+def verify_page(cur: dict | None, qr_svg: str, username: str, msg: str = "", error: bool = False) -> str:
+    from urllib.parse import quote as q
+
+    u = (cur or {}).get("github_user") or username
+    site = f"{u}.github.io" if u else "YOUR-NAME.github.io"
+    new_repo = f"https://github.com/new?name={q(site)}&visibility=public" if u else "https://github.com/new"
+    status = (f"<div class='devices'><div class='device main'><b>Your QR code points to</b>"
+              f"<span class='muted'><a href='{h(cur['url'])}'>{h(cur['url'])}</a><br>It's added to every PDF you build. "
+              f"Tick 'Publish a verify page' on Build a CV to update the page.</span>"
+              f"<form method='post' action='/verify'><input type='hidden' name='csrf' value='{{csrf}}'>"
+              f"<input type='hidden' name='action' value='check'><button class='small' type='submit' style='margin-top:8px'>"
+              f"Check the site</button></form></div><div class='panel' style='text-align:center'>{qr_svg}<br><span class='muted'>Scan me to test</span>"
+              f"</div></div>" if cur else "")
+    off = ("<form method='post' action='/verify'><input type='hidden' name='csrf' value='{csrf}'>"
+           "<input type='hidden' name='action' value='off'><button class='small ghost' type='submit'>Turn off the QR "
+           "code</button></form>" if cur else "")
+    return f"""<h1>Verify page & QR code</h1>{about('verify')}{message(msg, error)}{status}
+<h2>{'Change the set-up' if cur else 'Set it up in three steps'}</h2>
+<ol class='plain'>
+<li><b>Have a GitHub account.</b> No account? <a href="https://github.com/signup">Create one free</a>.</li>
+<li><b>Create your free site:</b> a <b>public</b> repository named exactly <code>{h(site)}</code>.
+<a href="{h(new_repo)}">Open GitHub with the name filled in</a>, tick <i>Add a README file</i>, then press
+<i>Create repository</i>. GitHub turns the site on by itself.</li>
+<li><b>Type your user name below</b> and press <i>Save and check</i>.</li></ol>
+<form class="card" method="post" action="/verify"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="action" value="save">
+<label for="username">GitHub user name{tip('github_user')}</label>
+<input type="text" id="username" name="username" value="{h(u)}" placeholder="e.g. asha-verma" required>
+<label for="folder">Page name{tip('verify_folder')}</label>
+<input type="text" id="folder" name="folder" value="{h((cur or {}).get('path') or 'cv')}">
+<button type="submit">Save and check</button></form>
+{off}
+<p class="muted">What an employer sees: your name, each CV line with its proof link, and a fingerprint that shows the
+file is exactly the one you built. It proves the file wasn't changed; the proof links back up the claims.</p>"""
 
 
 def help_page() -> str:
