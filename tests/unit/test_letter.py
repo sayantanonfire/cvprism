@@ -130,3 +130,13 @@ def test_letter_is_copied_to_my_cvs_with_a_plain_name(home, tmp_path):
     assert "latest copy:" in out
     cli("letter", "--role", "applied-ai", "--no-llm")                       # no company: named after the job
     assert any("Applied AI Scientist" in p.name for p in d.iterdir())
+
+
+def test_unproven_skill_check_ignores_everyday_words():
+    from cvprism.compile.letter import unproven_skills
+
+    reg = {"skills": {"python": {}}}
+    assert unproven_skills("I had to react quickly when the river rose.", reg) == []
+    assert unproven_skills("I worked with Shell and a team led by Julia.", reg) == []
+    assert unproven_skills("I used Python.", reg) == []
+    assert unproven_skills("I deployed it with Kubernetes and React.", reg) == ["Kubernetes"]

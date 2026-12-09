@@ -84,6 +84,9 @@ def claims_missing_skill(text: str, missing: dict[str, str]) -> str | None:
 
 
 _INDEX = None
+# skill names that are also everyday words or people's names: prose uses them innocently
+EVERYDAY = frozenset({"react", "rust", "torch", "node", "shell", "stan", "julia", "swat", "go", "r",
+                      "transformers", "containers", "ts", "tf", "eo", "dl", "ml", "py", "js"})
 
 
 def unproven_skills(text: str, registry: dict, allow: list[str] | None = None) -> list[str]:
@@ -93,7 +96,7 @@ def unproven_skills(text: str, registry: dict, allow: list[str] | None = None) -
     from .jd import _vocab_index
 
     if _INDEX is None:
-        _INDEX = _vocab_index(None)  # the seed taxonomy: names cvprism can recognise
+        _INDEX = _vocab_index(None, EVERYDAY)  # the seed taxonomy: names cvprism can recognise
     have = set((registry.get("skills") or {}).keys())
     hay = _blank(text, allow)
     out = []
