@@ -284,3 +284,35 @@ def test_site_url_from_settings():
     assert site_url({"github_user": "Asha-V", "url": "https://x"}) == "https://asha-v.github.io/"
     assert site_url({"url": "https://asha.github.io/cv"}) == "https://asha.github.io/"
     assert site_url({}) == ""
+
+
+def test_cli_portfolio_builds_and_publishes(home, tmp_path, monkeypatch):
+    from cvprism.cli import app
+    from cvprism.compile import portfolio as P
+
+    cfg = make_fixture_vault(tmp_path)
+    res = runner.invoke(app, ["portfolio"])
+    assert res.exit_code == 0, res.output
+    assert (Path(cfg["vault_path"]) / "build" / "portfolio" / "index.html").is_file()
+
+    res = runner.invoke(app, ["portfolio", "--publish"])
+    assert res.exit_code == 1 and "Verify page" in res.output  # not set up yet; folder still built
+
+    _profile_edit(cfg, verify={"repo": "https://github.com/asha/asha.github.io.git", "path": "cv",
+                               "url": "https://asha.github.io/cv", "github_user": "asha"})
+    seen = {}
+    monkeypatch.setattr(P, "publish", lambda out, vcfg, work: seen.update(out=out) or "https://asha.github.io/")
+    res = runner.invoke(app, ["portfolio", "--publish", "--email"])
+    assert res.exit_code == 0, res.output
+    assert "https://asha.github.io/" in res.output
+    assert "asha@example.org" in (seen["out"] / "index.html").read_text(encoding="utf-8")
+
+
+def test_cli_portfolio_refuses_non_empty_folder(home, tmp_path):
+    from cvprism.cli import app
+
+    make_fixture_vault(tmp_path)
+    (tmp_path / "busy").mkdir()
+    (tmp_path / "busy" / "x.txt").write_text("x", encoding="utf-8")
+    res = runner.invoke(app, ["portfolio", "--out", str(tmp_path / "busy")])
+    assert res.exit_code == 1 and "not empty" in res.output
