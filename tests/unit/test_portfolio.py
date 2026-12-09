@@ -146,3 +146,47 @@ def test_collect_default_intro_and_empty_memory(home, tmp_path):
     (Path(cfg["vault_path"]) / "cards.jsonl").write_text("", encoding="utf-8")
     empty = collect(cfg)
     assert empty["has_cards"] is False and empty["projects"] == [] and empty["skills"] == []
+
+
+def test_render_escapes_and_shows_proof(home, tmp_path):
+    from cvprism.compile.portfolio import collect, render
+
+    d = collect(make_fixture_vault(tmp_path))
+    d["intro"] = "<script>alert(1)</script>"
+    page = render(d)
+    assert "<script>alert(1)" not in page and "&lt;script&gt;" in page
+    assert page.startswith("<!doctype html>") and '<script src="site.js" defer></script>' in page
+    assert "LLM copilot for flood forecasting" in page and "(private repository)" in page
+    assert 'href="https://github.com/ashaverma/flood-copilot' in page
+    assert 'data-area="applied-ai"' in page and 'data-areas="applied-ai hydrodynamics"' in page
+    assert "asha@example.org" not in page and "mailto:" not in page
+    assert "Coupled 1D-2D" in page and "https://doi.org/10.1016/j.jhydrol.2023.000001" in page
+
+
+def test_render_without_cvs_verify_or_cards(home, tmp_path):
+    from cvprism.compile.portfolio import collect, render
+
+    cfg = make_fixture_vault(tmp_path)
+    page = render(collect(cfg))
+    assert "Verify my CV" not in page and "Download" not in page
+    (Path(cfg["vault_path"]) / "cards.jsonl").write_text("", encoding="utf-8")
+    empty = render(collect(cfg))
+    assert "empty for now" in empty and "Asha Verma" in empty
+
+
+def test_render_with_cvs_verify_and_activity(home, tmp_path):
+    from cvprism.compile.portfolio import collect, render
+
+    d = collect(make_fixture_vault(tmp_path), email=True)
+    d.update(cvs=[{"label": "Applied AI Scientist", "file": "downloads/applied-ai.pdf"}],
+             activity="activity.svg", verify_url="https://asha.github.io/cv")
+    page = render(d)
+    assert 'href="downloads/applied-ai.pdf"' in page and "Applied AI Scientist" in page
+    assert 'href="https://asha.github.io/cv"' in page and 'src="activity.svg"' in page
+    assert 'href="mailto:asha@example.org"' in page
+
+
+def test_site_js_filters_by_area():
+    from cvprism.compile.portfolio import SITE_JS
+
+    assert "dataset.areas" in SITE_JS and "aria-pressed" in SITE_JS and "hidden" in SITE_JS

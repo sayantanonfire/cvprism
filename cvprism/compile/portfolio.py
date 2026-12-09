@@ -6,6 +6,7 @@ when asked for, and never a phone number or a street address.
 """
 from __future__ import annotations
 
+import html
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,8 +14,9 @@ from .. import yamlio
 from ..hub.registry import build_registry, display_name, seed, work_time
 from .context import _load
 from .draft import assign_position, card_bullet_text, project_label
-from .evidence import bullet_proof, is_https
+from .evidence import bullet_proof, is_https, short_url
 from .export import LEVELS
+from .site_style import BASE_CSS
 
 AREA_NAMES = {"applied-ai": "Applied AI", "ml": "Machine learning", "llm": "LLMs", "data-science": "Data science",
               "devops": "DevOps", "hydrodynamics": "Hydrodynamics", "geospatial": "Geospatial",
@@ -169,3 +171,127 @@ def collect(cfg: dict, email: bool | None = None) -> dict:
             "intro": intro, "areas": areas, "experience": experience, "projects": projects,
             "skills": skills, "publications": pubs, "has_cards": bool(cards),
             "verify_url": (profile.get("verify") or {}).get("url"), "built": _now()}
+
+
+PORTFOLIO_CSS = BASE_CSS + """header{margin:0 0 18px}
+.where{color:#5A6577;margin:0}
+.links a{margin-right:14px}
+h2{font-size:19px;margin:30px 0 10px}
+.chips{display:none;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.js .chips{display:flex}
+.chips button{font:inherit;border:1px solid #CDD3DC;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#3346C8;border-color:#3346C8;color:#fff}
+.card{background:#fff;border:1px solid #CDD3DC;border-radius:8px;padding:14px 16px;margin:0 0 12px}
+.card h3{font-size:16px;margin:0}
+.card ul{margin:8px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+.tags{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.card .tags li{font-size:12.5px;background:#EEF1F5;border-radius:4px;padding:1px 7px;margin:0}
+.proof{font-size:13px;margin-left:6px}
+.skills{columns:2;padding-left:20px}
+.act img{max-width:100%;height:auto}
+footer{margin-top:34px;border-top:1px solid #CDD3DC;padding-top:14px}
+@media (max-width:600px){.skills{columns:1}}
+"""
+
+SITE_JS = """document.documentElement.classList.add('js');
+document.querySelectorAll('.chips button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var a = b.dataset.area;
+    document.querySelectorAll('.chips button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('.card[data-areas]').forEach(function (c) {
+      c.hidden = a !== 'all' && c.dataset.areas.split(' ').indexOf(a) < 0;
+    });
+  });
+});
+"""
+
+
+def _span(start: str | None, end: str | None, open_ended: bool = False) -> str:
+    if not start:
+        return ""
+    if open_ended:
+        return f"{start} – now"
+    return start if not end or end == start else f"{start} – {end}"
+
+
+def _proof(it: dict) -> str:
+    e = html.escape
+    if it["links"]:
+        return "".join(f' <a class="proof" href="{e(u)}" rel="noopener">{e(short_url(u, 48))}</a>' for u in it["links"])
+    if it["label"]:
+        return f' <span class="proof muted">({e(it["label"])})</span>'
+    return ""
+
+
+def _card(title: str, sub: str, dates: str, areas: list[str], skills: list[str], items: list[dict]) -> str:
+    e = html.escape
+    lis = "".join(f"<li>{e(it['text'])}{_proof(it)}</li>" for it in items)
+    tags = "".join(f"<li>{e(s)}</li>" for s in skills)
+    return (f'<article class="card" data-areas="{e(" ".join(areas))}"><h3>{e(title)}</h3>'
+            f'<p class="where">{e(" · ".join(x for x in (sub, dates) if x))}</p>'
+            + (f'<ul class="tags">{tags}</ul>' if tags else "") + (f"<ul>{lis}</ul>" if lis else "") + "</article>")
+
+
+def _months(n: int) -> str:
+    return f", used {n} month{'s' if n != 1 else ''}" if n else ""
+
+
+def render(data: dict) -> str:
+    e = html.escape
+    who = " · ".join(x for x in (data.get("title"), data.get("city")) if x)
+    links = "".join(f'<a href="{e(x["url"])}" rel="noopener">{e(x["label"] or x["url"])}</a>' for x in data["links"])
+    if data.get("email"):
+        links += f'<a href="mailto:{e(data["email"])}">{e(data["email"])}</a>'
+    parts = [f'<header><h1>{e(data["name"] or "Portfolio")}</h1><p class="lede">{e(who)}</p>'
+             f'<p class="links">{links}</p></header>']
+    if not data["has_cards"]:
+        parts.append('<p class="card">This portfolio is empty for now. Add your first achievement in cvprism (the '
+                     "app's <b>Add achievement</b> page, or <code>cvprism log</code>), then build the portfolio "
+                     "again.</p>")
+    else:
+        if data.get("intro"):
+            parts.append(f'<p class="lede">{e(data["intro"])}</p>')
+        if data["areas"]:
+            chips = '<button type="button" data-area="all" aria-pressed="true">All</button>' + "".join(
+                f'<button type="button" data-area="{e(a["key"])}" aria-pressed="false">{e(a["name"])}</button>'
+                for a in data["areas"])
+            parts.append(f'<nav class="chips" aria-label="Show work by area">{chips}</nav>')
+        if data["experience"]:
+            parts.append("<h2>Experience</h2>" + "".join(
+                _card(x["title"], x["org"], _span(x["start"], x["end"], open_ended=not x["end"]), x["areas"],
+                      [], x["items"]) for x in data["experience"]))
+        if data["projects"]:
+            parts.append("<h2>Projects</h2>" + "".join(
+                _card(p["name"], p["where"], _span(p["start"], p["end"]), p["areas"], p["skills"], p["items"])
+                for p in data["projects"]))
+        if data["skills"]:
+            parts.append('<h2>Skills</h2><ul class="skills">' + "".join(
+                f"<li>{e(s['name'])} <span class='muted'>({e(s['level'])}{e(_months(s['months']))})</span></li>"
+                for s in data["skills"]) + "</ul>")
+        if data["publications"]:
+            rows = []
+            for p in data["publications"]:
+                t = f'<a href="{e(p["url"])}" rel="noopener">{e(p["title"])}</a>' if p.get("url") else e(p["title"])
+                meta = ", ".join(x for x in (p.get("venue") or "", str(p.get("year") or "")) if x)
+                rows.append(f"<li>{t} <span class='muted'>{e(meta)}</span></li>")
+            parts.append("<h2>Publications</h2><ul>" + "".join(rows) + "</ul>")
+        if data.get("activity"):
+            parts.append(f'<h2>Commit activity</h2><div class="act"><img src="{e(data["activity"])}" '
+                         'alt="Calendar of commits over the last year"></div>')
+    foot = [f'<a href="{e(cv["file"])}">Download CV: {e(cv["label"])} (PDF)</a>' for cv in data.get("cvs") or []]
+    if data.get("verify_url"):
+        foot.append(f'<a href="{e(data["verify_url"])}" rel="noopener">Verify my CV</a>')
+    footer = (f'<footer><p class="links">{"".join(foot)}</p><p class="muted">Every line on this page comes from '
+              "evidence recorded while the work happened. Links go to public proof; private work is listed without "
+              f'its code. Built {e(data["built"][:10])} with <a href="https://github.com/sayantanonfire/cvprism">'
+              "cvprism</a>.</p></footer>")
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(data["name"] or "Portfolio")}</title><meta name="description" content="{e(data.get("intro") or who)}">
+<style>{PORTFOLIO_CSS}</style></head>
+<body><div class="spectrum" aria-hidden="true"></div><main>
+{"".join(parts)}
+{footer}
+</main><script src="site.js" defer></script></body></html>
+"""
