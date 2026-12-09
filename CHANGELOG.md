@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 (2026-12-09)
+
+### A web portfolio of all your work ([ADR-024](docs/adr/ADR-024-web-portfolio.md))
+- **`cvprism portfolio`** and a new **More → Web portfolio** page in the app make one web page of all your work, grouped by project, with the proof behind every line, filter chips by area, your skills, publications, commit calendar and your latest CVs to download. No AI, so it always matches your CV.
+- **One tick puts it online** at `https://YOUR-NAME.github.io/`, the same free site as your verify page, which stays at `/cv`. cvprism only ever replaces files it put there itself.
+- **Private stays private:** confidential projects under their public name, no links to private code, no phone number or street address, and your email only if you ask for it.
+
 ## 1.9.0 (2026-12-09)
 
 ### Cover letters you can trust ([ADR-023](docs/adr/ADR-023-cover-letters.md))

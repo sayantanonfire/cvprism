@@ -113,6 +113,6 @@ gantt
 
 ## 🔮 Post-v1
 
-Done: cover-letter generation from the same evidence (`cvprism letter`, [ADR-023](adr/ADR-023-cover-letters.md)).
+Done: cover-letter generation from the same evidence (`cvprism letter`, [ADR-023](adr/ADR-023-cover-letters.md)), a web portfolio (`cvprism portfolio`, [ADR-024](adr/ADR-024-web-portfolio.md)).
 
-Next: `cvprism hub serve` (native LAN mode), a web portfolio export, a team/lab mode (shared registry taxonomies), non-English cards.
+Next: `cvprism hub serve` (native LAN mode), a team/lab mode (shared registry taxonomies), non-English cards.

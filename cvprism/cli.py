@@ -1008,6 +1008,38 @@ def export_cmd(
     typer.echo(f"wrote {p} ({p.stat().st_size / 1024:.0f} KB)")
 
 
+@app.command("portfolio")
+def portfolio_cmd(
+    out: Optional[Path] = typer.Option(None, "--out", help="Folder to write (default: vault/build/portfolio)."),
+    publish: bool = typer.Option(False, "--publish",
+                                 help="Also put it online at the root of your verify page's GitHub Pages site."),
+    email: Optional[bool] = typer.Option(None, "--email/--no-email",
+                                         help="Show your email address (default: profile portfolio.email, else no)."),
+) -> None:
+    """Build a web portfolio of all your work, grouped by project, with the proof behind every line."""
+    from .compile import portfolio as P
+
+    cfg = _cfg()
+    if cfg.get("role") != "hub" or not cfg.get("vault_path"):
+        _fail("Build the portfolio on your main computer: it has all your achievements.")
+    try:
+        folder = P.write(cfg, out, email=email)
+    except P.PortfolioError as e:
+        _fail(str(e))
+    typer.echo(f"wrote {folder / 'index.html'}")
+    if not publish:
+        return
+    vcfg = P.verify_cfg(cfg)
+    if not vcfg:
+        _fail("The portfolio folder is ready, but it wasn't put online: set up your verify page first "
+              "(cvprism app > More > Verify page & QR code). The portfolio uses the same free site.")
+    try:
+        url = P.publish(folder, vcfg, paths.home() / "state" / "verify-site")
+    except RuntimeError as e:
+        _fail(f"The portfolio is in {folder}, but it wasn't put online: {e}")
+    typer.echo(f"published: {url} (a new page can take a minute or two to appear)")
+
+
 @app.command("context")
 def context_cmd(
     max_tokens: int = typer.Option(4000, "--max-tokens", min=200, help="Token budget for the output."),

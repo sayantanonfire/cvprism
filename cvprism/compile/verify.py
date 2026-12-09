@@ -13,22 +13,16 @@ import subprocess
 from pathlib import Path
 
 from .evidence import LEVEL_LABEL, no_link_text, short_url
+from .site_style import BASE_CSS
 
-PAGE_CSS = """.act{overflow-x:auto}.act svg{max-width:100%;height:auto}
-body{margin:0;background:#EEF1F5;color:#1A2230;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.spectrum{height:6px;background:linear-gradient(90deg,#3346C8 0 20%,#2A9D8F 20% 40%,#E9C46A 40% 60%,#F4A261 60% 80%,#E5533D 80%)}
-main{max-width:860px;margin:0 auto;padding:36px 22px 60px}
-h1{font-size:28px;margin:0 0 4px}
-.lede{color:#5A6577;margin:0 0 24px}
+PAGE_CSS = BASE_CSS + """.act{overflow-x:auto}.act svg{max-width:100%;height:auto}
 .fp{background:#fff;border:1px solid #CDD3DC;border-radius:8px;padding:14px 16px;margin:0 0 26px;display:flex;gap:18px;align-items:center}
 .fp img{width:110px;height:110px}
 code{font-size:12.5px;word-break:break-all}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #CDD3DC;border-radius:8px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #E3E7ED;vertical-align:top}
 th{font-weight:600;background:#F6F8FB}
-a{color:#0052CC}
 .lvl{white-space:nowrap}
-.muted{color:#5A6577}
 """
 
 
@@ -145,9 +139,9 @@ def write_site(manifest: dict, dest: Path, page_url: str | None, src_dir: Path |
 _ID = ["-c", "user.name=cvprism", "-c", "user.email=cvprism@localhost", "-c", "commit.gpgsign=false"]
 
 
-def publish(manifest: dict, verify_cfg: dict, work_dir: Path, src_dir: Path | None = None) -> str:
-    """Write the site into a clone of the user's Pages repo and push. Returns the page URL."""
-    repo, sub = verify_cfg["repo"], (verify_cfg.get("path") or "cv").strip("/")
+def open_site(repo: str, work_dir: Path):
+    """Clone (or update) the user's Pages repo in work_dir. Returns (git, branch); git runs in work_dir."""
+    work_dir = Path(work_dir)
 
     def git(*a, check=True):
         r = subprocess.run(["git", *_ID, "-C", str(work_dir), *a], capture_output=True, text=True, timeout=120)
@@ -163,9 +157,21 @@ def publish(manifest: dict, verify_cfg: dict, work_dir: Path, src_dir: Path | No
     else:
         git("pull", "-q", "--rebase", check=False)
     branch = git("symbolic-ref", "--short", "HEAD", check=False).stdout.strip() or "main"
-    write_site(manifest, work_dir / sub, verify_cfg.get("url"), src_dir)
+    return git, branch
+
+
+def push_site(git, branch: str, message: str) -> None:
+    """Commit everything in the site clone and push it; does nothing when nothing changed."""
     git("add", "-A")
     if git("diff", "--cached", "--quiet", check=False).returncode != 0:
-        git("commit", "-q", "-m", f"cvprism: verify page for {manifest['role']} ({manifest['built'][:10]})")
+        git("commit", "-q", "-m", message)
         git("push", "-q", "origin", f"HEAD:{branch}")
+
+
+def publish(manifest: dict, verify_cfg: dict, work_dir: Path, src_dir: Path | None = None) -> str:
+    """Write the site into a clone of the user's Pages repo and push. Returns the page URL."""
+    sub = (verify_cfg.get("path") or "cv").strip("/")
+    git, branch = open_site(verify_cfg["repo"], work_dir)
+    write_site(manifest, Path(work_dir) / sub, verify_cfg.get("url"), src_dir)
+    push_site(git, branch, f"cvprism: verify page for {manifest['role']} ({manifest['built'][:10]})")
     return verify_cfg.get("url") or ""

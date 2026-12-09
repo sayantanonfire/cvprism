@@ -675,3 +675,25 @@ file is exactly the one you built. It proves the file wasn't changed; the proof 
 
 def help_page() -> str:
     return guide.help_page()
+
+
+def portfolio_page(is_hub: bool, built: bool, folder: str, site: str, can_publish: bool, email_on: bool,
+                   msg: str = "", error: bool = False) -> str:
+    intro = "<h1>Web portfolio</h1>" + about("portfolio")
+    if not is_hub:
+        return intro + ("<p class='panel'>Your portfolio is made on your <b style='color:var(--main)'>main "
+                        "computer</b>, which has all your achievements. Make it there.</p>")
+    view = (f"<div class='panel'><b>Your portfolio is built.</b> <a href='/portfolio/view/index.html' "
+            f"target='_blank' rel='noopener'>Open it</a><br><span class='muted'>Folder: {h(folder)}</span></div>"
+            if built else "")
+    if can_publish:
+        pub = (f"<label class='check'><input type='checkbox' name='publish'> Put it online at "
+               f"{h(site)}{tip('portfolio_publish')}</label>")
+    else:
+        pub = ("<p class='muted'>To put it online, first set up your <a href='/verify'>Verify page &amp; QR "
+               "code</a>: the portfolio uses the same free site.</p>")
+    return f"""{intro}{message(msg, error)}{view}
+<form class="card" method="post" action="/portfolio"><input type="hidden" name="csrf" value="{{csrf}}">
+<label class='check'><input type='checkbox' name='email'{' checked' if email_on else ''}> Show my email address{tip('portfolio_email')}</label>
+{pub}
+<button type="submit">{'Build again' if built else 'Build my portfolio'}</button></form>"""

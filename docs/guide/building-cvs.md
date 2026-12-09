@@ -85,3 +85,16 @@ Phrases that recur in at least 30% of your saved postings are added to the role'
 ## The honesty rule
 
 Every bullet must cite at least one card. Every number in a bullet must appear in a cited card's result, a value derived from it (87.5% from 120 → 15 minutes), the card text, or a fact you wrote in `profile.yaml`. Vague quantities like "dozens" are rejected too. This is enforced by code ([ADR-009](../adr/ADR-009-honesty-gate.md)).
+
+## A web portfolio of all your work
+
+`cvprism portfolio` (or **More → Web portfolio** in the app) makes one web page with all your work, grouped by
+project. Every line shows its proof, like your CV: a link for public work, *(private repository)* for private
+work. Visitors can filter by area (for example *Applied AI* or *Hydrodynamics*) and download your latest CVs.
+
+- The folder is `vault/build/portfolio/`. Open `index.html` to look at it, or host the folder anywhere.
+- `--publish` puts it at `https://YOUR-NAME.github.io/`, the same free site as your verify page (set that up
+  first). Your verify page stays at `/cv`.
+- Your email is shown only with `--email` (or `portfolio: {email: true}` in your profile). Your phone number and
+  street address are never shown.
+- Add your own introduction with `portfolio: {intro: "…"}` in your profile.

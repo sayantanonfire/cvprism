@@ -27,5 +27,6 @@ Each ADR records one non-obvious choice: its context, the decision, the alternat
 | [021](ADR-021-cloud-folder-and-activity.md) | A readable cloud folder, plain-named outputs and a combined commit calendar | Accepted |
 | [022](ADR-022-friendly-app.md) | A self-explaining app: plain words, folder browsing and one feature list | Accepted |
 | [023](ADR-023-cover-letters.md) | Cover letters from the same evidence, through the same gate | Accepted |
+| [024](ADR-024-web-portfolio.md) | A web portfolio from the same evidence | Accepted |
 
 Template: Context → Decision → Alternatives considered → Consequences.

@@ -270,6 +270,21 @@
           "description": "GitHub username whose published SSH keys verify the signature"
         }
       }
+    },
+    "portfolio": {
+      "type": "object",
+      "description": "Web portfolio settings (cvprism portfolio)",
+      "properties": {
+        "intro": {
+          "type": "string",
+          "description": "Your own short introduction at the top of the page"
+        },
+        "email": {
+          "type": "boolean",
+          "description": "Show your email address on the public page"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
