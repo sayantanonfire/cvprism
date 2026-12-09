@@ -34,6 +34,7 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `link`: Attach a public proof link to an existing...
 * `verify`: Check a CV file against its published...
 * `export`: Export everything you own: a full JSON...
+* `portfolio`: Build a web portfolio of all your work,...
 * `context`: Your career evidence as compact,...
 * `timeline`: Your growth over time: year by year, or...
 * `mcp`: Run the MCP server on stdio so any...
@@ -394,6 +395,23 @@ $ cvprism export [OPTIONS]
 
 * `--format <str>`: json (full cvprism backup) or jsonresume (open standard).  [default: json]
 * `--out <path>`: File to write.  [required]
+* `--help`: Show this message and exit.
+
+## `cvprism portfolio`
+
+Build a web portfolio of all your work, grouped by project, with the proof behind every line.
+
+**Usage**:
+
+```console
+$ cvprism portfolio [OPTIONS]
+```
+
+**Options**:
+
+* `--out <path>`: Folder to write (default: vault/build/portfolio).
+* `--publish`: Also put it online at the root of your verify page&#x27;s GitHub Pages site.
+* `--email / --no-email`: Show your email address (default: profile portfolio.email, else no).
 * `--help`: Show this message and exit.
 
 ## `cvprism context`

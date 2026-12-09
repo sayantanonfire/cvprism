@@ -43,7 +43,8 @@ Default output folder: `vault/build/portfolio/`, replaced on every run:
 | File | Contents |
 |---|---|
 | `index.html` | the page |
-| `cv/<role>.pdf` | the newest built CV PDF of each role that has one, for download |
+| `downloads/<role>.pdf` | the newest built CV PDF of each role that has one, for download |
+| `site.js` | the filter chips (a file, so the app's preview can run it under its security policy) |
 | `activity.svg` | the commit calendar, if one exists |
 
 Profile additions (optional, schema updated): `portfolio: {intro: <text>, email: <bool>}`. `--email` overrides
@@ -54,6 +55,10 @@ Profile additions (optional, schema updated): `portfolio: {intro: <text>, email:
 previous `.cvprism-portfolio` list, then writes the new files and the new list. If publishing is not set up, it
 says so in plain words and still builds the folder. If the push fails the folder is kept and the reason is shown
 (the same `publish_errors="log"` behaviour as CV builds).
+
+Added while planning: publishing refuses to replace an `index.html` at the site root that cvprism didn't make;
+`--out` refuses a non-empty folder that cvprism didn't make; one-off job-advert builds (`jd`, `jd-*`) are not offered
+for download (`downloads/`, not `cv/`, because `cv/` is the verify page's default folder).
 
 ## Page content (top to bottom)
 
