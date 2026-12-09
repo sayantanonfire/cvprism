@@ -26,5 +26,6 @@ Each ADR records one non-obvious choice: its context, the decision, the alternat
 | [020](ADR-020-context-ledger.md) | The evidence ledger is the product: portable, chronological and AI-neutral | Accepted |
 | [021](ADR-021-cloud-folder-and-activity.md) | A readable cloud folder, plain-named outputs and a combined commit calendar | Accepted |
 | [022](ADR-022-friendly-app.md) | A self-explaining app: plain words, folder browsing and one feature list | Accepted |
+| [023](ADR-023-cover-letters.md) | Cover letters from the same evidence, through the same gate | Accepted |
 
 Template: Context → Decision → Alternatives considered → Consequences.

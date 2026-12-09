@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 (2026-12-09)
 
+### Cover letters you can trust ([ADR-023](docs/adr/ADR-023-cover-letters.md))
+- **Cover letters from your achievements** ([ADR-023](docs/adr/ADR-023-cover-letters.md)). `cvprism letter --role <id>` or `--jd <posting>`, with `--company` and `--to`, and a new **Cover letter** page in the app. Every sentence about your work cites the achievements behind it and passes the same honesty checks as CV lines; a sentence that names a skill you have no evidence for is dropped, and the job's gaps go to `gaps.md` instead. Word, text and Markdown files, plus `evidence.md` and `rejected.md`. Works without an AI too (`--no-llm`), from your achievements' own words, and points to your verify page when you have one.
+
+### Scan-to-verify QR code, set up in the app
 - **Scan-to-verify QR code, set up in the app.** A new page, **More → Verify page & QR code**, sets up your verify page in three plain steps: have a GitHub account, create your free `YOUR-NAME.github.io` site (one link opens GitHub with the name filled in), type your user name. It checks the site exists, shows the QR code to test with your phone, and can turn it off again. No YAML, no command line.
 - **Build a CV** gets a *Publish a verify page* box once it's set up. A failed upload no longer costs you the CV: it's built anyway, and the app says in plain words what to fix (sign in, create the site, check the internet).
 

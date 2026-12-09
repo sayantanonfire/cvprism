@@ -27,6 +27,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature("import", "Import", "/import"),
     Feature("cards", "Achievements", "/cards"),
     Feature("build", "Build a CV", "/build"),  # on extra computers it explains where CVs are made
+    Feature("letter", "Cover letter", "/letter"),
     Feature("computers", "My computers", "/computers", group="more"),
     Feature("projects", "Projects", "/projects", group="more", hub_only=True),
     Feature("drive", "Google Drive", "/drive", group="more", hub_only=True),

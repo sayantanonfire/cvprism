@@ -431,6 +431,10 @@ class AppServer:
                     return self._page(200, "Build a CV", "/build",
                                       pages.build_form(_roles(cfg) if _vault(cfg) else [], _vault(cfg) is not None,
                                                        achievements=len(_cards(cfg)), verify_url=_verify_url(cfg)))
+                if path == "/letter":
+                    return self._page(200, "Cover letter", "/letter",
+                                      pages.letter_form(_roles(cfg) if _vault(cfg) else [], _vault(cfg) is not None,
+                                                        achievements=len(_cards(cfg))))
                 if path == "/verify":
                     return self._verify(cfg)
                 if path == "/drive":
@@ -449,6 +453,7 @@ class AppServer:
                 if not target.is_relative_to(root) or not target.is_file():
                     return self._send(404, b"not found", "text/plain")
                 ctypes = {".pdf": "application/pdf", ".md": "text/markdown; charset=utf-8",
+                          ".txt": "text/plain; charset=utf-8",
                           ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
                 self._send(200, target.read_bytes(), ctypes.get(target.suffix, "application/octet-stream"),
                            {"Content-Disposition": f'attachment; filename="{target.name}"'})
@@ -481,6 +486,8 @@ class AppServer:
                     return self._post_import(cfg, files, one)
                 if path == "/build":
                     return self._post_build(cfg, fields, one)
+                if path == "/letter":
+                    return self._post_letter(cfg, fields, one)
                 if path == "/drive":
                     return self._post_drive(cfg, fields, one)
                 if path == "/links":
@@ -749,6 +756,42 @@ class AppServer:
                 verifypage.save(v, target)
                 ok, msg = verifypage.check(target["repo"])
                 return self._verify(cfg, ("Saved. " if ok else "Saved, but there's one more step. ") + msg, not ok)
+
+            def _post_letter(self, cfg, fields, one):
+                from ..compile.build import BuildError
+                from ..compile.letter import build_letter
+                from ..compile.roles import RoleError
+
+                v = _vault(cfg)
+                if v is None:
+                    return self._page(200, "Cover letter", "/letter", pages.letter_form([], False))
+                role, jd = one("role"), (fields.get("jd") or [""])[0]
+                try:
+                    jd_file = None
+                    if jd.strip():
+                        jd_dir = v / "build" / "_postings"
+                        jd_dir.mkdir(parents=True, exist_ok=True)
+                        jd_file = jd_dir / f"{datetime.now():%Y%m%d-%H%M%S-%f}.txt"
+                        jd_file.write_text(jd, encoding="utf-8")
+                    elif not role:
+                        raise BuildError("Choose a kind of job, or paste the job advert.")
+                    res = build_letter(cfg, role or None, jd=str(jd_file) if jd_file else None,
+                                       company=one("company") or None, recipient=one("to") or None,
+                                       use_llm=bool(one("use_ai")))
+                except (BuildError, RoleError) as e:
+                    return self._page(400, "Cover letter", "/letter",
+                                      pages.letter_form(_roles(cfg), True, str(e), True))
+                rel = res.out_dir.resolve().relative_to((v / "build").resolve()).as_posix()
+                files = [f for f in ("letter.docx", "letter.txt", "letter.md") if (res.out_dir / f).exists()]
+                reports = {}
+                for title, f in (("Gap report", "gaps.md"), ("Removed claims", "rejected.md"),
+                                 ("Evidence", "evidence.md")):
+                    p = res.out_dir / f
+                    if p.exists():
+                        reports[title] = p.read_text(encoding="utf-8")
+                text = (res.out_dir / "letter.txt").read_text(encoding="utf-8")
+                return self._page(200, "Your cover letter", "/letter",
+                                  pages.letter_result(rel, files, text, res.log, reports))
 
             def _post_build(self, cfg, fields, one):
                 from ..compile.build import BuildError, build_cv

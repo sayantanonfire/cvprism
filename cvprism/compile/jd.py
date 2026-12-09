@@ -32,7 +32,7 @@ def read_jd(src: str) -> str:
     return html_to_text(text) if "<html" in text.lower() else text
 
 
-def _vocab_index(registry: dict | None) -> list[tuple[re.Pattern, str]]:
+def _vocab_index(registry: dict | None, skip: frozenset[str] = frozenset()) -> list[tuple[re.Pattern, str]]:
     names: dict[str, str] = {}
     for slug, meta in seed().items():
         for n in [meta.get("name", ""), *meta.get("aliases", []), slug.replace("-", " ") if len(slug) > 2 else ""]:
@@ -44,6 +44,8 @@ def _vocab_index(registry: dict | None) -> list[tuple[re.Pattern, str]]:
                 names[n] = slug
     out = []
     for n, slug in sorted(names.items(), key=lambda kv: -len(kv[0])):
+        if n.lower() in skip:
+            continue
         if len(n) <= 2:  # 'R', 'Go': case-sensitive only
             out.append((re.compile(r"(?<![\w&-])" + re.escape(n) + r"(?![\w&-])"), slug))  # not "R&D"
         else:
@@ -140,11 +142,11 @@ def gaps_md(jd: dict, covered: list[str], gaps: list[str], registry: dict) -> st
     return "\n".join(out)
 
 
-def build_for_jd(cfg: dict, src: str, *, use_llm: bool = True, formats=None, out_root=None, base_role=None,
-                 check_links: bool = False, publish: bool = False, sign: bool = False, publish_errors: str = "raise"):
+def jd_role(cfg: dict, src: str, *, use_llm: bool = True, base_role: str | None = None) -> dict:
+    """Read a job advert and turn it into an ad-hoc role. Shared by CVs and cover letters."""
     import json
 
-    from .build import BuildError, build_cv
+    from .build import BuildError
     from .roles import load_role
 
     if cfg.get("role") != "hub":
@@ -169,12 +171,27 @@ def build_for_jd(cfg: dict, src: str, *, use_llm: bool = True, formats=None, out
     reg_skills = registry.get("skills") or {}
     role["x_jd_skills"] = {s: (reg_skills.get(s) or seed().get(s) or {}).get("name") or display_name(s)
                            for s in covered + gaps}
+    return {"role": role, "jd": jd, "covered": covered, "gaps": gaps, "registry": registry, "warn": warn}
+
+
+def write_jd_reports(out_dir: Path, src: str, t: dict) -> None:
+    import json
+
+    (out_dir / "gaps.md").write_text(gaps_md(t["jd"], t["covered"], t["gaps"], t["registry"]), encoding="utf-8")
+    (out_dir / "jd.json").write_text(json.dumps({"source": src, **t["jd"], "covered": t["covered"],
+                                                 "gaps": t["gaps"]}, indent=1), encoding="utf-8")
+
+
+def build_for_jd(cfg: dict, src: str, *, use_llm: bool = True, formats=None, out_root=None, base_role=None,
+                 check_links: bool = False, publish: bool = False, sign: bool = False, publish_errors: str = "raise"):
+    from .build import build_cv
+
+    t = jd_role(cfg, src, use_llm=use_llm, base_role=base_role)
+    role = t["role"]
     res = build_cv(cfg, role["id"], use_llm=use_llm, formats=formats, out_root=out_root, role_override=role,
                    check_links=check_links, publish=publish, sign=sign, publish_errors=publish_errors)
-    (res.out_dir / "gaps.md").write_text(gaps_md(jd, covered, gaps, registry), encoding="utf-8")
-    (res.out_dir / "jd.json").write_text(json.dumps({"source": src, **jd, "covered": covered, "gaps": gaps},
-                                                    indent=1), encoding="utf-8")
-    if warn:
-        res.log.insert(0, warn)
-    res.log.append(f"JD: {len(covered)} skill(s) with evidence, {len(gaps)} gap(s): see gaps.md")
+    write_jd_reports(res.out_dir, src, t)
+    if t["warn"]:
+        res.log.insert(0, t["warn"])
+    res.log.append(f"JD: {len(t['covered'])} skill(s) with evidence, {len(t['gaps'])} gap(s): see gaps.md")
     return res

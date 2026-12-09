@@ -414,3 +414,31 @@ def test_achievements_show_readable_skill_names(hub):
     body = Client(s).login().get("/cards")[1]
     assert "MCP server development" in body or "MCP" in body
     assert "mcp-server-development" not in body
+
+
+def test_cover_letter_page_writes_a_letter_and_offers_downloads(hub):
+    s, _, _ = hub
+    c = Client(s).login()
+    code, body, _ = c.get("/letter")
+    assert code == 200 and "What is this page for?" in body and "popovertarget=" in body
+    code, body, _ = c.post("/letter", {"role": "applied-ai", "jd": "", "company": "Riverline", "to": "",
+                                       "use_ai": ""})
+    assert code == 200 and "Your cover letter is ready" in body
+    assert "Riverline" in body and "Dear Hiring Manager" in body
+    assert "Cover letters" in body                                    # where the named copy is
+    href = re.search(r'href="(/download/[^"]+/letter\.txt)"', body).group(1)
+    code, data, _ = c.req(href)
+    assert code == 200 and b"Asha Verma" in data
+
+
+def test_cover_letter_for_pasted_advert_shows_gaps(hub):
+    s, _, _ = hub
+    jd = (FIXTURES / "jd" / "ml_engineer.txt").read_text(encoding="utf-8")
+    code, body, _ = Client(s).login().post("/letter", {"role": "", "jd": jd, "company": "", "use_ai": ""})
+    assert code == 200 and "No evidence" in body and "Kubernetes" not in body.split("<pre", 1)[0]
+
+
+def test_cover_letter_needs_role_or_advert(hub):
+    s, _, _ = hub
+    code, body, _ = Client(s).login().post("/letter", {"role": "", "jd": "", "use_ai": ""})
+    assert code == 400 and "Choose a kind of job" in body

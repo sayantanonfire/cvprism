@@ -35,6 +35,7 @@ cvprism keeps a **continuous career memory**: a private record of your real work
 | **More → Projects** | Choose how each project appears: *Public* (blue proof links), *Private* (skills listed, no links) or *Local only* |
 | **Achievements** | Your most recent achievements and how strong their proof is |
 | **Build a CV** | Pick a kind of job, or paste a job advert. Download PDF, Word and Markdown, and open the reports that show what was checked |
+| **Cover letter** | Pick a kind of job or paste the job advert, add the company. Every sentence is checked like a CV line; skills you can't prove yet are left out. Download Word, text or Markdown |
 | **More → My computers** | Which computer this is, how it's connected, Sync now, and how to connect another computer |
 | **More → Verify page & QR code** | Put a scan-to-verify QR code on every PDF, set up in three plain steps on your own free GitHub Pages site. Then tick *Publish a verify page* on Build a CV |
 | **More → Google Drive** | Keep your newest CVs in a cloud folder |

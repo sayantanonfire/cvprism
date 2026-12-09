@@ -306,8 +306,10 @@ My CVs/
 │   └── ATS check.md                     ← how application systems read it
 ├── Complete CV (everything)/
 ├── Industry CV - Data Scientist/
-└── Job application - <job title>/
-    └── Skills the job asks for.md       ← what you can and can't yet prove
+├── Job application - <job title>/
+│   └── Skills the job asks for.md       ← what you can and can't yet prove
+└── Cover letters/
+    └── Your Name - Cover letter - <company>.docx
 ```
 
 Rebuilding replaces the copy in `My CVs`; older versions stay in the vault's `build` folder.
@@ -321,6 +323,16 @@ cvprism project set client-work --private      # skills listed, marked "(private
 ```
 
 **Make your own CV type.** Copy a starter role from `cvprism roles` into your vault's `roles` folder and edit it. It's one small text file. See [Building CVs](building-cvs.md).
+
+**Write a cover letter from the same achievements.** Every sentence is checked like a CV line, and skills the job
+asks for that you can't prove yet are left out (they're listed in `gaps.md`):
+
+```powershell
+cvprism letter --jd "$HOME\Downloads\job.txt" --company "Riverline" --to "Dr Priya Rao"
+cvprism letter --role academic --company "University of Example"
+```
+
+The newest letter for each company is copied to `My CVs\Cover letters` (and to Google Drive, if set up); every version stays in the vault's `build\<role>\letters` folder. In the app: **Cover letter**.
 
 ---
 
@@ -361,7 +373,7 @@ It's usually under 1 MB, and only changed files upload. No Google sign-in or API
 
 2. Copy everything into ChatGPT, Gemini, Claude, Copilot or any chat.
 3. Ask, for example:
-    - *Write a cover letter for this job, using only the facts above: [paste posting]*
+    - *Write a cover letter for this job, using only the facts above: [paste posting]* (or let cvprism write a checked one: `cvprism letter --jd job.txt`)
     - *Write my LinkedIn "About" section from the facts above.*
     - *Prepare me for an interview for this job; list the evidence I should mention.*
 

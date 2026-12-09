@@ -61,6 +61,20 @@ def refresh_my_cvs(vault: Path, out: Path, role: dict, person: str) -> Path:
     return dest
 
 
+LETTERS = "Cover letters"
+
+
+def save_letter(vault: Path, out: Path, person: str, label: str) -> Path:
+    """Copy a cover letter to My CVs/Cover letters/<person> - Cover letter - <company or job>.* (latest wins)."""
+    dest = Path(vault) / MY_CVS / LETTERS
+    dest.mkdir(parents=True, exist_ok=True)
+    base = clean(" - ".join(x for x in (person, "Cover letter", label) if x))
+    for ext in ("docx", "txt"):
+        if (out / f"letter.{ext}").is_file():
+            shutil.copyfile(out / f"letter.{ext}", dest / f"{base}.{ext}")
+    return dest
+
+
 # ---- the cloud folder -----------------------------------------------------------------------------------
 
 def detect() -> list[Path]:
