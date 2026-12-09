@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 (2026-12-09)
 
 ### A web portfolio of all your work ([ADR-024](docs/adr/ADR-024-web-portfolio.md))
 - **`cvprism portfolio`** and a new **More → Web portfolio** page in the app make one web page of all your work, grouped by project, with the proof behind every line, filter chips by area, your skills, publications, commit calendar and your latest CVs to download. No AI, so it always matches your CV.
