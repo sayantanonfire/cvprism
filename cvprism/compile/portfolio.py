@@ -7,6 +7,7 @@ when asked for, and never a phone number or a street address.
 from __future__ import annotations
 
 import html
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -295,3 +296,71 @@ def render(data: dict) -> str:
 {footer}
 </main><script src="site.js" defer></script></body></html>
 """
+
+
+SKIP_BUILD_DIRS = {"portfolio", "_postings"}
+
+
+def default_out(cfg: dict) -> Path:
+    return Path(cfg["vault_path"]) / "build" / "portfolio"
+
+
+def _role_label(role_id: str, vault: Path) -> str:
+    from .roles import RoleError, load_role
+
+    try:
+        return load_role(role_id, vault).get("title") or display_name(role_id)
+    except (RoleError, OSError, ValueError):
+        return display_name(role_id)
+
+
+def _latest_cvs(build: Path) -> list[tuple[str, Path]]:
+    """(role id, newest cv.pdf) for every role, leaving out one-off job-advert builds (jd, jd-*)."""
+    found: list[tuple[str, Path]] = []
+    if not build.is_dir():
+        return found
+    for role_dir in sorted(p for p in build.iterdir() if p.is_dir()):
+        if role_dir.name in SKIP_BUILD_DIRS or role_dir.name == "jd" or role_dir.name.startswith(("_", "jd-")):
+            continue
+        stamps = sorted((d for d in role_dir.iterdir() if d.is_dir() and (d / "cv.pdf").is_file()),
+                        key=lambda d: d.name)
+        if stamps:
+            found.append((role_dir.name, stamps[-1] / "cv.pdf"))
+    return found
+
+
+def _latest_activity(build: Path) -> Path | None:
+    if not build.is_dir():
+        return None
+    svgs = [p for p in build.glob("*/*/commit-activity.svg") if p.parent.parent.name not in SKIP_BUILD_DIRS]
+    return max(svgs, key=lambda p: p.parent.name) if svgs else None
+
+
+def write(cfg: dict, out: Path | None = None, email: bool | None = None) -> Path:
+    """Build the portfolio folder (index.html, site.js, downloads/, activity.svg). Replaces its own last build."""
+    out = Path(out) if out else default_out(cfg)
+    if out.exists():
+        if not out.is_dir():
+            raise PortfolioError(f"{out} is a file. Choose a folder for the portfolio.")
+        if any(out.iterdir()) and not (out / LIST_FILE).is_file():
+            raise PortfolioError(f"{out} is not empty and wasn't made by cvprism. Choose an empty or new folder, "
+                                 "so nothing of yours is overwritten.")
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    vault = Path(cfg["vault_path"])
+    build = vault / "build"
+    data = collect(cfg, email=email)
+    data["cvs"] = []
+    for role_id, pdf in _latest_cvs(build):
+        (out / DOWNLOADS).mkdir(exist_ok=True)
+        shutil.copyfile(pdf, out / DOWNLOADS / f"{role_id}.pdf")
+        data["cvs"].append({"label": _role_label(role_id, vault), "file": f"{DOWNLOADS}/{role_id}.pdf"})
+    act = _latest_activity(build)
+    if act:
+        shutil.copyfile(act, out / "activity.svg")
+        data["activity"] = "activity.svg"
+    (out / "index.html").write_text(render(data), encoding="utf-8")
+    (out / "site.js").write_text(SITE_JS, encoding="utf-8")
+    files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+    (out / LIST_FILE).write_text("\n".join(files) + "\n", encoding="utf-8")
+    return out

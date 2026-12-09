@@ -190,3 +190,49 @@ def test_site_js_filters_by_area():
     from cvprism.compile.portfolio import SITE_JS
 
     assert "dataset.areas" in SITE_JS and "aria-pressed" in SITE_JS and "hidden" in SITE_JS
+
+
+def _fake_build(vault: Path, role: str, stamp: str, pdf: bytes = b"%PDF-1.7 fake", activity: str | None = None):
+    d = vault / "build" / role / stamp
+    d.mkdir(parents=True)
+    (d / "cv.pdf").write_bytes(pdf)
+    if activity:
+        (d / "commit-activity.svg").write_text(activity, encoding="utf-8")
+
+
+def test_write_folder_with_latest_cv_per_role_and_activity(home, tmp_path):
+    from cvprism.compile.portfolio import LIST_FILE, write
+
+    cfg = make_fixture_vault(tmp_path)
+    v = Path(cfg["vault_path"])
+    _fake_build(v, "applied-ai", "20261201-100000", b"%PDF old", "<svg>old</svg>")
+    _fake_build(v, "applied-ai", "20261205-100000", b"%PDF new")
+    _fake_build(v, "hydrodynamics", "20261203-100000", b"%PDF hydro", "<svg>newest</svg>")
+    _fake_build(v, "jd-acme-water-data-scientist", "20261206-100000", b"%PDF for one job")
+    out = write(cfg)
+    assert out == v / "build" / "portfolio"
+    assert (out / "downloads" / "applied-ai.pdf").read_bytes() == b"%PDF new"
+    assert (out / "downloads" / "hydrodynamics.pdf").read_bytes() == b"%PDF hydro"
+    assert not (out / "downloads" / "jd-acme-water-data-scientist.pdf").exists()
+    assert (out / "activity.svg").read_text(encoding="utf-8") == "<svg>newest</svg>"
+    page = (out / "index.html").read_text(encoding="utf-8")
+    assert "Applied AI Scientist" in page and 'href="downloads/hydrodynamics.pdf"' in page
+    assert (out / "site.js").is_file()
+    listed = (out / LIST_FILE).read_text(encoding="utf-8").split()
+    assert "index.html" in listed and "downloads/applied-ai.pdf" in listed
+    again = write(cfg)  # rebuilding its own folder is fine
+    assert again == out
+
+
+def test_write_refuses_a_folder_it_did_not_make(home, tmp_path):
+    from cvprism.compile.portfolio import PortfolioError, write
+
+    cfg = make_fixture_vault(tmp_path)
+    mine = tmp_path / "my-documents"
+    mine.mkdir()
+    (mine / "thesis.docx").write_text("precious", encoding="utf-8")
+    with pytest.raises(PortfolioError, match="not empty"):
+        write(cfg, mine)
+    assert (mine / "thesis.docx").read_text(encoding="utf-8") == "precious"
+    fresh = write(cfg, tmp_path / "new-folder")
+    assert (fresh / "index.html").is_file()
