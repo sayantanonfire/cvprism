@@ -86,6 +86,12 @@ TIPS: dict[str, str] = {
     "ai_context": "A compact summary of your whole career, written for an AI to read: your jobs, skills, how they "
                   "grew, and each achievement with its proof. Paste it into any AI chat and ask for a CV, a cover "
                   "letter or advice.",
+    "github_user": "The name in your GitHub address. In github.com/asha-verma it's 'asha-verma'. No account? "
+                   "Creating one is free.",
+    "verify_folder": "The last part of your verify page's address, e.g. 'cv' makes asha-verma.github.io/cv. "
+                     "The default is fine.",
+    "publish": "Puts this CV's verify page on your site and adds the scan-to-verify QR code to the PDF. Your "
+               "computer may ask you to sign in to GitHub the first time.",
     "proof_levels": "Public proof: a public link shows the work. Third-party confirmed: someone else, such as a "
                     "publisher, confirmed it. Captured: cvprism saw it happen on your computer. Self-reported: you "
                     "wrote it down, which is fine but the weakest kind of proof.",
@@ -125,6 +131,9 @@ ABOUT: dict[str, str] = {
     "watch": "Tell cvprism which folders hold your projects, so it notices new tools you start using.",
     "computers": "See which computer this is and how your computers share your achievements.",
     "help": "Plain answers to common questions, and the ideas cvprism is built on.",
+    "verify": "Put a small QR code on every PDF CV. An employer scans it and sees your own web page listing each "
+              "line's proof, and can confirm the file wasn't changed after you made it. It's free and takes about "
+              "five minutes, once.",
 }
 
 

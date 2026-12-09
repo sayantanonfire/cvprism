@@ -108,6 +108,21 @@ def _links(cfg: dict) -> dict:
     return {l.get("label"): l.get("url") for l in (_profile(cfg).get("person") or {}).get("links") or []}
 
 
+def _verify_url(cfg: dict) -> str | None:
+    from . import verifypage
+
+    v = _vault(cfg)
+    cur = verifypage.current(v) if v else None
+    return (cur or {}).get("url") or None
+
+
+def _qr(url: str) -> str:
+    from ..compile.verify import qr_svg
+
+    svg = qr_svg(url)
+    return svg[svg.find("<svg"):]
+
+
 def _roles(cfg: dict) -> list[tuple[str, str]]:
     from ..compile.roles import load_role, starter_roles
 
@@ -415,7 +430,9 @@ class AppServer:
                 if path == "/build":
                     return self._page(200, "Build a CV", "/build",
                                       pages.build_form(_roles(cfg) if _vault(cfg) else [], _vault(cfg) is not None,
-                                                       achievements=len(_cards(cfg))))
+                                                       achievements=len(_cards(cfg)), verify_url=_verify_url(cfg)))
+                if path == "/verify":
+                    return self._verify(cfg)
                 if path == "/drive":
                     return self._drive(cfg, prefill=q.get("folder", ""))
                 if path == "/activity":
@@ -484,6 +501,8 @@ class AppServer:
                                                        one("folder") if err else ""))
                 if path == "/computers":
                     return self._post_computers(cfg, one)
+                if path == "/verify":
+                    return self._post_verify(cfg, one)
                 if path == "/memory":
                     if one("action") != "autostart":
                         return self._memory(cfg, "Unknown action.", True)
@@ -693,6 +712,44 @@ class AppServer:
                     return self._activity(cfg, f"Saved, but updating failed: {e}", True)
                 return self._activity(cfg, " · ".join(["Saved.", *log]))
 
+            def _verify(self, cfg, msg: str = "", error: bool = False, code: int = 200):
+                from . import verifypage
+
+                v = _vault(cfg)
+                if v is None:
+                    return self._page(200, "Verify page & QR code", "/verify",
+                                      "<h1>Verify page & QR code</h1><p>Set this up on your main computer.</p>")
+                cur = verifypage.current(v)
+                qr = _qr(cur["url"]) if cur and cur.get("url") else ""
+                return self._page(code, "Verify page & QR code", "/verify",
+                                  pages.verify_page(cur, qr, verifypage.github_from_profile(v), msg, error))
+
+            def _post_verify(self, cfg, one):
+                from . import verifypage
+
+                v = _vault(cfg)
+                if v is None:
+                    return self._verify(cfg)
+                action = one("action")
+                if action == "off":
+                    verifypage.turn_off(v)
+                    return self._verify(cfg, "The QR code is off. New CVs won't have it; your existing page stays online.")
+                if action == "check":
+                    cur = verifypage.current(v)
+                    if not cur:
+                        return self._verify(cfg, "Set it up first.", True, 400)
+                    ok, msg = verifypage.check(cur["repo"])
+                    return self._verify(cfg, msg, not ok)
+                if action != "save":
+                    return self._verify(cfg, "Unknown action.", True, 400)
+                try:
+                    target = verifypage.target_for(one("username"), one("folder"))
+                except ValueError as e:
+                    return self._verify(cfg, str(e), True, 400)
+                verifypage.save(v, target)
+                ok, msg = verifypage.check(target["repo"])
+                return self._verify(cfg, ("Saved. " if ok else "Saved, but there's one more step. ") + msg, not ok)
+
             def _post_build(self, cfg, fields, one):
                 from ..compile.build import BuildError, build_cv
                 from ..compile.jd import build_for_jd
@@ -703,6 +760,7 @@ class AppServer:
                     return self._page(200, "Build a CV", "/build", pages.build_form([], False))
                 formats = [f for f in fields.get("formats", []) if f in ("pdf", "docx", "md")] or ["pdf", "docx", "md"]
                 role, jd = one("role"), (fields.get("jd") or [""])[0]
+                publish = bool(one("publish")) and _verify_url(cfg) is not None
                 try:
                     if jd.strip():
                         jd_dir = v / "build" / "_postings"
@@ -710,13 +768,15 @@ class AppServer:
                         jd_file = jd_dir / f"{datetime.now():%Y%m%d-%H%M%S}.txt"
                         jd_file.write_text(jd, encoding="utf-8")
                         res = build_for_jd(cfg, str(jd_file), use_llm=bool(one("use_ai")), formats=formats,
-                                           base_role=role or None)
+                                           base_role=role or None, publish=publish, publish_errors="log")
                     elif role:
-                        res = build_cv(cfg, role, use_llm=bool(one("use_ai")), formats=formats)
+                        res = build_cv(cfg, role, use_llm=bool(one("use_ai")), formats=formats, publish=publish,
+                                       publish_errors="log")
                     else:
                         raise BuildError("Choose a kind of job, or paste a job advert.")
                 except (BuildError, RoleError) as e:
-                    return self._page(400, "Build a CV", "/build", pages.build_form(_roles(cfg), True, str(e), True))
+                    return self._page(400, "Build a CV", "/build", pages.build_form(_roles(cfg), True, str(e), True,
+                                                                                    verify_url=_verify_url(cfg)))
                 rel = res.out_dir.resolve().relative_to((v / "build").resolve()).as_posix()
                 files = [f for f in ("cv.pdf", "cv.docx", "cv.md") if (res.out_dir / f).exists()]
                 reports = {}

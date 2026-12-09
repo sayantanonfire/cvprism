@@ -193,7 +193,9 @@ def _rejected_md(rejected: list[dict]) -> str:
 
 def build_cv(cfg: dict, role_name: str, *, use_llm: bool = True, formats: list[str] | None = None,
              out_root: Path | None = None, role_override: dict | None = None, check_links: bool = False,
-             publish: bool = False, sign: bool = False) -> BuildResult:
+             publish: bool = False, sign: bool = False, publish_errors: str = "raise") -> BuildResult:
+    """`publish_errors="log"` keeps the built CV when the verify page can't be published, and says so in the log
+    (the app uses it, so a login or network problem never costs someone their CV)."""
     if cfg.get("role") != "hub":
         raise BuildError("CVs are built on the hub. This device is a spoke.")
     vault = Path(cfg["vault_path"])
@@ -387,8 +389,11 @@ def build_cv(cfg: dict, role_name: str, *, use_llm: bool = True, formats: list[s
         try:
             url = _verify.publish(manifest, profile["verify"], paths.home() / "state" / "verify-site", src_dir=out)
         except RuntimeError as e:
-            raise BuildError(f"CV built in {out}, but publishing failed: {e}") from e
-        log.append(f"published verify page: {url}")
+            if publish_errors != "log":
+                raise BuildError(f"CV built in {out}, but publishing failed: {e}") from e
+            log.append(f"verify page not published: {e}")
+        else:
+            log.append(f"published verify page: {url}")
     (out / "build.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     if out_root is None:
         from .. import cloud

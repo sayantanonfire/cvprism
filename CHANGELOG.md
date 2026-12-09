@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Scan-to-verify QR code, set up in the app.** A new page, **More → Verify page & QR code**, sets up your verify page in three plain steps: have a GitHub account, create your free `YOUR-NAME.github.io` site (one link opens GitHub with the name filled in), type your user name. It checks the site exists, shows the QR code to test with your phone, and can turn it off again. No YAML, no command line.
+- **Build a CV** gets a *Publish a verify page* box once it's set up. A failed upload no longer costs you the CV: it's built anyway, and the app says in plain words what to fix (sign in, create the site, check the internet).
+
 ## 1.8.0 (2026-12-08)
 
 ### An app that explains itself ([ADR-022](docs/adr/ADR-022-friendly-app.md))

@@ -58,7 +58,12 @@ cvprism build --role applied-ai --check-links
 
 ## Publish a verify page (optional)
 
-Add a target to `profile.yaml`: a public GitHub Pages repository you own.
+**In the app:** open **More → Verify page & QR code**. Create a public repository named `YOUR-NAME.github.io`
+(the page links straight to GitHub with the name filled in), type your GitHub user name and press *Save and check*.
+From then on every PDF carries the QR code, and **Build a CV** has a *Publish a verify page* box. If publishing
+fails (no sign-in, no internet), you still get your CV and the app says what to fix.
+
+**By hand:** add a target to `profile.yaml`: a public GitHub Pages repository you own.
 
 ```yaml
 verify:
