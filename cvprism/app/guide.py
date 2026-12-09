@@ -91,6 +91,10 @@ TIPS: dict[str, str] = {
                   "letter or advice.",
     "github_user": "The name in your GitHub address. In github.com/asha-verma it's 'asha-verma'. No account? "
                    "Creating one is free.",
+    "portfolio_email": "Show your email address on the public page so people can contact you. It's off unless you "
+                       "tick this. Your phone number and street address are never put on the page.",
+    "portfolio_publish": "Puts the page online at the main address of the free GitHub site you set up for the "
+                         "verify page. Your verify page stays where it is. Untick to only make the folder.",
     "verify_folder": "The last part of your verify page's address, e.g. 'cv' makes asha-verma.github.io/cv. "
                      "The default is fine.",
     "publish": "Puts this CV's verify page on your site and adds the scan-to-verify QR code to the PDF. Your "
@@ -140,6 +144,9 @@ ABOUT: dict[str, str] = {
     "verify": "Put a small QR code on every PDF CV. An employer scans it and sees your own web page listing each "
               "line's proof, and can confirm the file wasn't changed after you made it. It's free and takes about "
               "five minutes, once.",
+    "portfolio": "One web page that shows all your work, grouped by project, with the proof behind each line, "
+                 "the same as on your CV. Private work keeps its skills but not its code. Make it here, look at "
+                 "it, and put it online with one tick.",
 }
 
 

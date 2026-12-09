@@ -32,6 +32,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature("projects", "Projects", "/projects", group="more", hub_only=True),
     Feature("drive", "Google Drive", "/drive", group="more", hub_only=True),
     Feature("verify", "Verify page & QR code", "/verify", group="more", hub_only=True),
+    Feature("portfolio", "Web portfolio", "/portfolio", group="more", hub_only=True),
     Feature("activity", "Commit activity", "/activity", group="more"),
     Feature("watch", "Folders to watch", "/watch", group="more"),
     Feature("help", "Help", "/help", group="help"),

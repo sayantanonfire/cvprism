@@ -387,6 +387,8 @@ class AppServer:
                                       "(Mac/Linux): it walks you through a one-minute setup, then opens this app.</p>")
                 if path.startswith("/download/"):
                     return self._download(cfg, path[len("/download/"):])
+                if path.startswith("/portfolio/view/"):
+                    return self._portfolio_file(cfg, path[len("/portfolio/view/"):])
                 prof = _profile(cfg)
                 if path == "/":
                     cards = _with_levels(_cards(cfg), cfg)
@@ -437,6 +439,8 @@ class AppServer:
                                                         achievements=len(_cards(cfg))))
                 if path == "/verify":
                     return self._verify(cfg)
+                if path == "/portfolio":
+                    return self._portfolio(cfg)
                 if path == "/drive":
                     return self._drive(cfg, prefill=q.get("folder", ""))
                 if path == "/activity":
@@ -510,6 +514,8 @@ class AppServer:
                     return self._post_computers(cfg, one)
                 if path == "/verify":
                     return self._post_verify(cfg, one)
+                if path == "/portfolio":
+                    return self._post_portfolio(cfg, one)
                 if path == "/memory":
                     if one("action") != "autostart":
                         return self._memory(cfg, "Unknown action.", True)
@@ -756,6 +762,59 @@ class AppServer:
                 verifypage.save(v, target)
                 ok, msg = verifypage.check(target["repo"])
                 return self._verify(cfg, ("Saved. " if ok else "Saved, but there's one more step. ") + msg, not ok)
+
+            def _portfolio(self, cfg, msg: str = "", error: bool = False, code: int = 200):
+                from ..compile import portfolio as P
+
+                v = _vault(cfg)
+                if v is None:
+                    return self._page(200, "Web portfolio", "/portfolio",
+                                      pages.portfolio_page(False, False, "", "", False, False))
+                folder = P.default_out(cfg)
+                vc = P.verify_cfg(cfg)
+                return self._page(code, "Web portfolio", "/portfolio",
+                                  pages.portfolio_page(True, (folder / "index.html").is_file(), str(folder),
+                                                       P.site_url(vc) if vc else "", vc is not None,
+                                                       P.email_default(cfg), msg, error))
+
+            def _post_portfolio(self, cfg, one):
+                from ..compile import portfolio as P
+                from .verifypage import plain_error
+
+                if _vault(cfg) is None:
+                    return self._portfolio(cfg)
+                try:
+                    folder = P.write(cfg, email=bool(one("email")))
+                except P.PortfolioError as e:
+                    return self._portfolio(cfg, str(e), True, 400)
+                if not one("publish"):
+                    return self._portfolio(cfg, "Your portfolio is built. Open it to have a look.")
+                vc = P.verify_cfg(cfg)
+                if not vc:
+                    return self._portfolio(cfg, "Your portfolio is built, but it wasn't put online: set up the "
+                                                "Verify page & QR code first.", True)
+                try:
+                    url = P.publish(folder, vc, paths.home() / "state" / "verify-site")
+                except RuntimeError as e:
+                    why = str(e) if str(e).startswith("your site") else plain_error(str(e))
+                    return self._portfolio(cfg, f"Your portfolio is built, but it wasn't put online: {why}.", True)
+                return self._portfolio(cfg, f"Your portfolio is built and online at {url} (a new page can take a "
+                                            "minute or two to appear).")
+
+            def _portfolio_file(self, cfg: dict, rel: str):
+                from ..compile import portfolio as P
+
+                v = _vault(cfg)
+                rel = urllib.parse.unquote(rel)
+                if v is None or not rel or "\\" in rel or rel.startswith("/") or ".." in Path(rel).parts:
+                    return self._send(400, b"bad path", "text/plain")
+                root = P.default_out(cfg).resolve()
+                target = (root / rel).resolve()
+                if not target.is_relative_to(root) or not target.is_file():
+                    return self._send(404, b"not found", "text/plain")
+                ctypes = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                          ".svg": "image/svg+xml", ".pdf": "application/pdf"}
+                self._send(200, target.read_bytes(), ctypes.get(target.suffix, "application/octet-stream"))
 
             def _post_letter(self, cfg, fields, one):
                 from ..compile.build import BuildError

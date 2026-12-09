@@ -316,3 +316,61 @@ def test_cli_portfolio_refuses_non_empty_folder(home, tmp_path):
     (tmp_path / "busy" / "x.txt").write_text("x", encoding="utf-8")
     res = runner.invoke(app, ["portfolio", "--out", str(tmp_path / "busy")])
     assert res.exit_code == 1 and "not empty" in res.output
+
+
+@pytest.fixture
+def hub(home, tmp_path):
+    from cvprism.app.server import AppServer
+
+    cfg = make_fixture_vault(tmp_path)
+    s = AppServer()
+    s.start()
+    yield s, cfg
+    s.stop()
+
+
+def test_app_portfolio_page_build_and_preview(hub):
+    from tests.unit.test_app import Client
+
+    s, cfg = hub
+    c = Client(s).login()
+    code, body, _ = c.get("/portfolio")
+    assert code == 200 and "What is this page for?" in body and "Build my portfolio" in body
+    assert "/verify" in body  # explains that publishing needs the verify page first
+    code, body, _ = c.post("/portfolio", {"email": ""})
+    assert code == 200 and "/portfolio/view/index.html" in body
+    code, page, h = c.get("/portfolio/view/index.html")
+    assert code == 200 and "LLM copilot for flood forecasting" in page and "asha@example.org" not in page
+    assert h["Content-Type"].startswith("text/html")
+    code, js, h = c.get("/portfolio/view/site.js")
+    assert code == 200 and "javascript" in h["Content-Type"]
+    assert c.get("/portfolio/view/..%2F..%2Fprofile.yaml")[0] in (400, 404)
+
+
+def test_app_portfolio_publish_errors_in_plain_words(hub, monkeypatch):
+    from cvprism.compile import portfolio as P
+    from tests.unit.test_app import Client
+
+    s, cfg = hub
+    _profile_edit(cfg, verify={"repo": "https://github.com/asha/asha.github.io.git", "path": "cv",
+                               "url": "https://asha.github.io/cv", "github_user": "asha"})
+
+    def fail(*a, **k):
+        raise RuntimeError("could not clone x: fatal: Authentication failed")
+
+    monkeypatch.setattr(P, "publish", fail)
+    c = Client(s).login()
+    assert "https://asha.github.io/" in c.get("/portfolio")[1]
+    code, body, _ = c.post("/portfolio", {"publish": "on"})
+    assert code == 200 and "put online" in body and "sign in" in body  # apostrophes are HTML-escaped
+    monkeypatch.setattr(P, "publish", lambda *a, **k: "https://asha.github.io/")
+    code, body, _ = c.post("/portfolio", {"publish": "on"})
+    assert code == 200 and "online at" in body
+
+
+def test_portfolio_is_a_declared_feature_with_help():
+    from cvprism.app import features, guide
+
+    assert features.BY_KEY["portfolio"].path == "/portfolio" and features.BY_KEY["portfolio"].hub_only
+    assert "What is this page for?" in guide.about("portfolio")
+    assert guide.TIPS["portfolio_email"] and guide.TIPS["portfolio_publish"]
