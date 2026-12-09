@@ -125,6 +125,10 @@
          <lastmod>2026-12-09</lastmod>
     </url>
     <url>
+         <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-024-web-portfolio/</loc>
+         <lastmod>2026-12-09</lastmod>
+    </url>
+    <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/any-ai/</loc>
          <lastmod>2026-12-09</lastmod>
     </url>
@@ -169,11 +173,19 @@
          <lastmod>2026-12-09</lastmod>
     </url>
     <url>
+         <loc>https://sayantanonfire.github.io/cvprism/superpowers/plans/2026-12-09-web-portfolio/</loc>
+         <lastmod>2026-12-09</lastmod>
+    </url>
+    <url>
          <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-11-28-verifiable-cv-design/</loc>
          <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-12-08-friendly-app-design/</loc>
+         <lastmod>2026-12-09</lastmod>
+    </url>
+    <url>
+         <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-12-09-web-portfolio-design/</loc>
          <lastmod>2026-12-09</lastmod>
     </url>
 </urlset>

@@ -864,6 +864,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-portfolio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism portfolio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-context" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1802,6 +1813,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-portfolio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism portfolio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-context" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2257,6 +2279,7 @@
 <li><code>link</code>: Attach a public proof link to an existing...</li>
 <li><code>verify</code>: Check a CV file against its published...</li>
 <li><code>export</code>: Export everything you own: a full JSON...</li>
+<li><code>portfolio</code>: Build a web portfolio of all your work,...</li>
 <li><code>context</code>: Your career evidence as compact,...</li>
 <li><code>timeline</code>: Your growth over time: year by year, or...</li>
 <li><code>mcp</code>: Run the MCP server on stdio so any...</li>
@@ -2522,6 +2545,18 @@
 <ul>
 <li><code>--format &lt;str&gt;</code>: json (full cvprism backup) or jsonresume (open standard).  [default: json]</li>
 <li><code>--out &lt;path&gt;</code>: File to write.  [required]</li>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h2 id="cvprism-portfolio"><code>cvprism portfolio</code><a class="headerlink" href="#cvprism-portfolio" title="Permanent link">&para;</a></h2>
+<p>Build a web portfolio of all your work, grouped by project, with the proof behind every line.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>portfolio<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--out &lt;path&gt;</code>: Folder to write (default: vault/build/portfolio).</li>
+<li><code>--publish</code>: Also put it online at the root of your verify page&#x27;s GitHub Pages site.</li>
+<li><code>--email / --no-email</code>: Show your email address (default: profile portfolio.email, else no).</li>
 <li><code>--help</code>: Show this message and exit.</li>
 </ul>
 <h2 id="cvprism-context"><code>cvprism context</code><a class="headerlink" href="#cvprism-context" title="Permanent link">&para;</a></h2>

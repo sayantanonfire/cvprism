@@ -619,6 +619,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-web-portfolio-of-all-your-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A web portfolio of all your work
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1132,6 +1143,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-web-portfolio-of-all-your-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A web portfolio of all your work
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1247,6 +1269,18 @@ cvprism<span class="w"> </span>market<span class="w"> </span>extract<span class=
 </ul>
 <h2 id="the-honesty-rule">The honesty rule<a class="headerlink" href="#the-honesty-rule" title="Permanent link">&para;</a></h2>
 <p>Every bullet must cite at least one card. Every number in a bullet must appear in a cited card's result, a value derived from it (87.5% from 120 → 15 minutes), the card text, or a fact you wrote in <code>profile.yaml</code>. Vague quantities like "dozens" are rejected too. This is enforced by code (<a href="../../adr/ADR-009-honesty-gate/">ADR-009</a>).</p>
+<h2 id="a-web-portfolio-of-all-your-work">A web portfolio of all your work<a class="headerlink" href="#a-web-portfolio-of-all-your-work" title="Permanent link">&para;</a></h2>
+<p><code>cvprism portfolio</code> (or <strong>More → Web portfolio</strong> in the app) makes one web page with all your work, grouped by
+project. Every line shows its proof, like your CV: a link for public work, <em>(private repository)</em> for private
+work. Visitors can filter by area (for example <em>Applied AI</em> or <em>Hydrodynamics</em>) and download your latest CVs.</p>
+<ul>
+<li>The folder is <code>vault/build/portfolio/</code>. Open <code>index.html</code> to look at it, or host the folder anywhere.</li>
+<li><code>--publish</code> puts it at <code>https://YOUR-NAME.github.io/</code>, the same free site as your verify page (set that up
+  first). Your verify page stays at <code>/cv</code>.</li>
+<li>Your email is shown only with <code>--email</code> (or <code>portfolio: {email: true}</code> in your profile). Your phone number and
+  street address are never shown.</li>
+<li>Add your own introduction with <code>portfolio: {intro: "…"}</code> in your profile.</li>
+</ul>
 
 
 
