@@ -765,6 +765,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-letter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism letter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-import-linkedin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1692,6 +1703,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-letter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism letter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-import-linkedin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2226,6 +2248,7 @@
 <li><code>doctor</code>: Check the environment and configuration.</li>
 <li><code>show</code>: Pretty-print the most recent cards from...</li>
 <li><code>build</code>: Build a tailored CV on the hub.</li>
+<li><code>letter</code>: Write a cover letter from the same...</li>
 <li><code>import-linkedin</code>: Bootstrap profile facts and evidence cards...</li>
 <li><code>import-cv</code>: Turn old CVs into dated evidence cards...</li>
 <li><code>import-orcid</code>: Fetch your public ORCID works and add new...</li>
@@ -2376,6 +2399,22 @@
 <li><code>--check-links</code>: Open every proof link; drop dead ones.</li>
 <li><code>--publish</code>: Publish the verify page (profile.yaml <code>verify:</code>).</li>
 <li><code>--sign</code>: Sign the manifest with your SSH key (profile <code>verify.signing_key</code>).</li>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h2 id="cvprism-letter"><code>cvprism letter</code><a class="headerlink" href="#cvprism-letter" title="Permanent link">&para;</a></h2>
+<p>Write a cover letter from the same evidence as your CV. Every claim is checked like a CV line.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>letter<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>-r, --role &lt;str&gt;</code>: Role profile id (vault/roles or a starter).</li>
+<li><code>--jd &lt;str&gt;</code>: Job description file or URL to write the letter for.</li>
+<li><code>--company &lt;str&gt;</code>: Company name, used in the opening and closing.</li>
+<li><code>--to &lt;str&gt;</code>: Who the letter is to (default: Hiring Manager).</li>
+<li><code>--no-llm</code>: Use your achievements&#x27; own words; no AI call.</li>
+<li><code>-f, --format &lt;str&gt;</code>: Comma list: docx,md (md and txt always).</li>
+<li><code>--out &lt;path&gt;</code>: Output root (default: vault/build/&lt;role&gt;/letters/).</li>
 <li><code>--help</code>: Show this message and exit.</li>
 </ul>
 <h2 id="cvprism-import-linkedin"><code>cvprism import-linkedin</code><a class="headerlink" href="#cvprism-import-linkedin" title="Permanent link">&para;</a></h2>

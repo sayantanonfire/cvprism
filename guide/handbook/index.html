@@ -1731,8 +1731,10 @@
 │   └── ATS check.md                     ← how application systems read it
 ├── Complete CV (everything)/
 ├── Industry CV - Data Scientist/
-└── Job application - &lt;job title&gt;/
-    └── Skills the job asks for.md       ← what you can and can't yet prove
+├── Job application - &lt;job title&gt;/
+│   └── Skills the job asks for.md       ← what you can and can't yet prove
+└── Cover letters/
+    └── Your Name - Cover letter - &lt;company&gt;.docx
 </code></pre></div>
 <p>Rebuilding replaces the copy in <code>My CVs</code>; older versions stay in the vault's <code>build</code> folder.</p>
 <p><strong>Link public projects once.</strong> Every CV line from a public project then links to its exact commit:</p>
@@ -1741,6 +1743,12 @@
 <span class="n">cvprism</span> <span class="n">project</span> <span class="nb">set </span><span class="n">client-work</span> <span class="p">-</span><span class="n">-private</span>      <span class="c"># skills listed, marked "(private repository)"</span>
 </code></pre></div>
 <p><strong>Make your own CV type.</strong> Copy a starter role from <code>cvprism roles</code> into your vault's <code>roles</code> folder and edit it. It's one small text file. See <a href="../building-cvs/">Building CVs</a>.</p>
+<p><strong>Write a cover letter from the same achievements.</strong> Every sentence is checked like a CV line, and skills the job
+asks for that you can't prove yet are left out (they're listed in <code>gaps.md</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="n">letter</span> <span class="p">-</span><span class="n">-jd</span> <span class="s2">"$HOME\Downloads\job.txt"</span> <span class="p">-</span><span class="n">-company</span> <span class="s2">"Riverline"</span> <span class="p">-</span><span class="n">-to</span> <span class="s2">"Dr Priya Rao"</span>
+<span class="n">cvprism</span> <span class="n">letter</span> <span class="p">-</span><span class="n">-role</span> <span class="n">academic</span> <span class="p">-</span><span class="n">-company</span> <span class="s2">"University of Example"</span>
+</code></pre></div>
+<p>The newest letter for each company is copied to <code>My CVs\Cover letters</code> (and to Google Drive, if set up); every version stays in the vault's <code>build\&lt;role&gt;\letters</code> folder. In the app: <strong>Cover letter</strong>.</p>
 <hr />
 <h2 id="part-8-keep-everything-in-google-drive-2-minutes">Part 8: Keep everything in Google Drive (2 minutes)<a class="headerlink" href="#part-8-keep-everything-in-google-drive-2-minutes" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">cvprism</span> <span class="n">cloud</span> <span class="nb">set </span>                      <span class="c"># finds Google Drive for desktop automatically</span>
@@ -1771,7 +1779,7 @@
 <p>Copy everything into ChatGPT, Gemini, Claude, Copilot or any chat.</p>
 </li>
 <li>Ask, for example:<ul>
-<li><em>Write a cover letter for this job, using only the facts above: [paste posting]</em></li>
+<li><em>Write a cover letter for this job, using only the facts above: [paste posting]</em> (or let cvprism write a checked one: <code>cvprism letter --jd job.txt</code>)</li>
 <li><em>Write my LinkedIn "About" section from the facts above.</em></li>
 <li><em>Prepare me for an interview for this job; list the evidence I should mention.</em></li>
 </ul>

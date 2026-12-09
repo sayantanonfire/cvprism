@@ -576,6 +576,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cover-letters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cover letters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mirror-the-markets-language" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1078,6 +1089,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cover-letters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cover letters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mirror-the-markets-language" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1199,6 +1221,18 @@ cvprism<span class="w"> </span>build<span class="w"> </span>--role<span class="w
 <span class="nt">template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sb2nov</span>
 </code></pre></div>
 <p>Themes: <code>classic</code>, <code>ember</code>, <code>engineeringclassic</code>, <code>engineeringresumes</code>, <code>harvard</code>, <code>ink</code>, <code>moderncv</code>, <code>opal</code>, <code>sb2nov</code>.</p>
+<h2 id="cover-letters">Cover letters<a class="headerlink" href="#cover-letters" title="Permanent link">&para;</a></h2>
+<p>The same achievements make a cover letter, checked the same way:</p>
+<div class="highlight"><pre><span></span><code>cvprism<span class="w"> </span>letter<span class="w"> </span>--role<span class="w"> </span>applied-ai<span class="w"> </span>--company<span class="w"> </span><span class="s2">"Riverline"</span>
+cvprism<span class="w"> </span>letter<span class="w"> </span>--jd<span class="w"> </span>posting.txt<span class="w"> </span>--company<span class="w"> </span><span class="s2">"Riverline"</span><span class="w"> </span>--to<span class="w"> </span><span class="s2">"Dr Priya Rao"</span>
+cvprism<span class="w"> </span>letter<span class="w"> </span>--jd<span class="w"> </span>posting.txt<span class="w"> </span>--no-llm<span class="w">      </span><span class="c1"># from your achievements' own words, no AI</span>
+</code></pre></div>
+<p>Every sentence about your work cites the achievements behind it, and a number they don't contain is removed. A
+letter is stricter than a CV in one way: a sentence that names a skill you have no evidence for (for example a tool
+the job asks for that you haven't used) is dropped, and the job's gaps are listed in <code>gaps.md</code> instead. You get
+<code>letter.docx</code>, <code>letter.txt</code> and <code>letter.md</code>, plus <code>evidence.md</code> (which achievement each sentence comes from) and
+<code>rejected.md</code> (what was removed and why), in <code>vault/build/&lt;role&gt;/letters/</code>, and the newest letter for each company is copied to <code>My CVs/Cover letters/</code>. If you have a verify page, the letter
+points to it. In the app: <strong>Cover letter</strong> in the menu. See <a href="../../adr/ADR-023-cover-letters/">ADR-023</a>.</p>
 <h2 id="mirror-the-markets-language">Mirror the market's language<a class="headerlink" href="#mirror-the-markets-language" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>cvprism<span class="w"> </span>market<span class="w"> </span>add<span class="w"> </span>applied-ai<span class="w"> </span>posting1.txt
 cvprism<span class="w"> </span>market<span class="w"> </span>add<span class="w"> </span>applied-ai<span class="w"> </span>https://example.com/jobs/456
