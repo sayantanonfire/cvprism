@@ -306,8 +306,10 @@ My CVs/
 │   └── ATS check.md                     ← how application systems read it
 ├── Complete CV (everything)/
 ├── Industry CV - Data Scientist/
-└── Job application - <job title>/
-    └── Skills the job asks for.md       ← what you can and can't yet prove
+├── Job application - <job title>/
+│   └── Skills the job asks for.md       ← what you can and can't yet prove
+└── Cover letters/
+    └── Your Name - Cover letter - <company>.docx
 ```
 
 Rebuilding replaces the copy in `My CVs`; older versions stay in the vault's `build` folder.
@@ -330,7 +332,7 @@ cvprism letter --jd "$HOME\Downloads\job.txt" --company "Riverline" --to "Dr Pri
 cvprism letter --role academic --company "University of Example"
 ```
 
-You get Word, text and Markdown files in the vault's `build\<role>\letters` folder. In the app: **Cover letter**.
+The newest letter for each company is copied to `My CVs\Cover letters` (and to Google Drive, if set up); every version stays in the vault's `build\<role>\letters` folder. In the app: **Cover letter**.
 
 ---
 

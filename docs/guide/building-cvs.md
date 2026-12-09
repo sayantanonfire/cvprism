@@ -63,7 +63,7 @@ Every sentence about your work cites the achievements behind it, and a number th
 letter is stricter than a CV in one way: a sentence that names a skill you have no evidence for (for example a tool
 the job asks for that you haven't used) is dropped, and the job's gaps are listed in `gaps.md` instead. You get
 `letter.docx`, `letter.txt` and `letter.md`, plus `evidence.md` (which achievement each sentence comes from) and
-`rejected.md` (what was removed and why), in `vault/build/<role>/letters/`. If you have a verify page, the letter
+`rejected.md` (what was removed and why), in `vault/build/<role>/letters/`, and the newest letter for each company is copied to `My CVs/Cover letters/`. If you have a verify page, the letter
 points to it. In the app: **Cover letter** in the menu. See [ADR-023](../adr/ADR-023-cover-letters.md).
 
 ## Mirror the market's language

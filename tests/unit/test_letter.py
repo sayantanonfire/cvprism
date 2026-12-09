@@ -119,3 +119,14 @@ def test_missing_skill_claim_detected():
     assert claims_missing_skill("I used Python.", {"kubernetes": "Kubernetes"}) is None
     assert claims_missing_skill("Built on AWS Lambda.", {"aws": "AWS"}) == "AWS"
     assert claims_missing_skill("Drew a sawtooth.", {"aws": "AWS"}) is None
+
+
+def test_letter_is_copied_to_my_cvs_with_a_plain_name(home, tmp_path):
+    make_fixture_vault(tmp_path)
+    out = cli("letter", "--role", "applied-ai", "--company", "Riverline", "--no-llm")
+    d = tmp_path / "vault" / "My CVs" / "Cover letters"
+    assert (d / "Asha Verma - Cover letter - Riverline.txt").is_file()
+    assert (d / "Asha Verma - Cover letter - Riverline.docx").is_file()
+    assert "latest copy:" in out
+    cli("letter", "--role", "applied-ai", "--no-llm")                       # no company: named after the job
+    assert any("Applied AI Scientist" in p.name for p in d.iterdir())

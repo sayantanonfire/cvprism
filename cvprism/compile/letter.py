@@ -330,6 +330,12 @@ def build_letter(cfg: dict, role_name: str | None = None, *, jd: str | None = No
         log.append(f"JD: {len(jd_info['covered'])} skill(s) with evidence, {len(jd_info['gaps'])} gap(s) "
                    f"left out of the letter: see gaps.md")
     (out / "build.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    if out_root is None:
+        from .. import cloud
+
+        mine = cloud.save_letter(vault, out, person.get("name") or "", company or role["title"])
+        log.append(f"latest copy: {mine}")
+        log += cloud.auto_update(cfg)
     return BuildResult(out_dir=out, log=log, meta=meta)
 
 

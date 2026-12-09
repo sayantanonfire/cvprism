@@ -405,8 +405,10 @@ def letter_result(rel_dir: str, files: list[str], text: str, log: list[str], rep
                   f"</details>" for title, body in reports.items() if body)
     paras = "".join(f"<p>{h(p).replace(chr(10), '<br>')}</p>" for p in text.strip().split("\n\n"))
     note = next((x for x in log if x.startswith("sentences:")), "")
+    saved = next((x.split(": ", 1)[1] for x in log if x.startswith("latest copy: ")), None)
+    where = f"<p class='panel'>Also saved with a clear name in <b>My CVs</b>: {h(saved)}</p>" if saved else ""
     return (f"<h1>Your cover letter is ready</h1><p class='lede'>Read it, make it yours, then download it. "
-            f"{h(note.replace('sentences:', 'Sentences:'))}.</p><div class='downloads'>{dl}</div>"
+            f"{h(note.replace('sentences:', 'Sentences:'))}.</p><div class='downloads'>{dl}</div>{where}"
             f"<article class='card letter'>{paras}</article>"
             f"<h2>What was checked</h2><p class='muted'>Open each report to see how the letter was checked.</p>{rep}")
 

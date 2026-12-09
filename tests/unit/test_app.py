@@ -425,6 +425,7 @@ def test_cover_letter_page_writes_a_letter_and_offers_downloads(hub):
                                        "use_ai": ""})
     assert code == 200 and "Your cover letter is ready" in body
     assert "Riverline" in body and "Dear Hiring Manager" in body
+    assert "Cover letters" in body                                    # where the named copy is
     href = re.search(r'href="(/download/[^"]+/letter\.txt)"', body).group(1)
     code, data, _ = c.req(href)
     assert code == 200 and b"Asha Verma" in data
