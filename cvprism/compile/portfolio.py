@@ -7,6 +7,7 @@ when asked for, and never a phone number or a street address.
 from __future__ import annotations
 
 import html
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -364,3 +365,49 @@ def write(cfg: dict, out: Path | None = None, email: bool | None = None) -> Path
     files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
     (out / LIST_FILE).write_text("\n".join(files) + "\n", encoding="utf-8")
     return out
+
+
+def site_url(vcfg: dict) -> str:
+    u = (vcfg or {}).get("github_user")
+    if u:
+        return f"https://{u.lower()}.github.io/"
+    m = re.match(r"^(https://[^/]+)/", str((vcfg or {}).get("url") or "") + "/")
+    return m.group(1) + "/" if m else ""
+
+
+def verify_cfg(cfg: dict) -> dict | None:
+    """The verify page's GitHub Pages settings, which the portfolio shares; None when not set up."""
+    v = _profile_file(cfg).get("verify") or None
+    return v if v and v.get("repo") else None
+
+
+def _safe_rel(rel: str) -> bool:
+    p = Path(rel)
+    return bool(rel) and not p.is_absolute() and ".." not in p.parts and "\\" not in rel
+
+
+def publish(out: Path, vcfg: dict, work_dir: Path) -> str:
+    """Put the portfolio folder at the root of the Pages site. Never touches the verify page's folder, and
+    deletes only files the previous portfolio put there. Returns the site's address."""
+    from .verify import open_site, push_site
+
+    out, work_dir = Path(out), Path(work_dir)
+    sub = (vcfg.get("path") or "cv").strip("/")
+    new = [r for r in (out / LIST_FILE).read_text(encoding="utf-8").split() if _safe_rel(r)]
+    if any(r.split("/")[0] == sub for r in new):
+        raise RuntimeError(f"the portfolio would overwrite your verify page's folder '{sub}'")
+    git, branch = open_site(vcfg["repo"], work_dir)
+    listing = work_dir / LIST_FILE
+    old = [r for r in (listing.read_text(encoding="utf-8").split() if listing.is_file() else []) if _safe_rel(r)]
+    if (work_dir / "index.html").is_file() and "index.html" not in old:
+        raise RuntimeError("your site already has its own home page (index.html) that cvprism didn't make. "
+                           "Rename or delete it on GitHub, then publish again")
+    for rel in old:
+        if rel not in new and rel.split("/")[0] != sub:
+            (work_dir / rel).unlink(missing_ok=True)
+    for rel in new:
+        (work_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(out / rel, work_dir / rel)
+    shutil.copyfile(out / LIST_FILE, listing)
+    push_site(git, branch, f"cvprism: portfolio ({_now()[:10]})")
+    return site_url(vcfg)

@@ -236,3 +236,51 @@ def test_write_refuses_a_folder_it_did_not_make(home, tmp_path):
     assert (mine / "thesis.docx").read_text(encoding="utf-8") == "precious"
     fresh = write(cfg, tmp_path / "new-folder")
     assert (fresh / "index.html").is_file()
+
+
+def test_publish_to_site_root_keeps_verify_page_and_cleans_own_files(home, tmp_path):
+    from cvprism.compile.portfolio import publish, write
+
+    cfg = make_fixture_vault(tmp_path)
+    v = Path(cfg["vault_path"])
+    bare = make_site_repo(tmp_path)
+    vcfg = {"repo": str(bare), "path": "cv", "url": "https://asha.github.io/cv", "github_user": "Asha"}
+    _fake_build(v, "applied-ai", "20261201-100000")
+    out = write(cfg)
+    url = publish(out, vcfg, tmp_path / "work")
+    assert url == "https://asha.github.io/"
+    check = tmp_path / "check1"
+    _git("clone", "-q", str(bare), str(check))
+    assert (check / "index.html").is_file() and (check / "downloads" / "applied-ai.pdf").is_file()
+    assert (check / "cv" / "index.html").read_text(encoding="utf-8") == "<p>verify page</p>\n"
+    assert (check / "README.md").is_file()
+
+    shutil.rmtree(v / "build" / "applied-ai")  # the CV is gone: its download must go too, nothing else
+    publish(write(cfg), vcfg, tmp_path / "work")
+    check2 = tmp_path / "check2"
+    _git("clone", "-q", str(bare), str(check2))
+    assert not (check2 / "downloads" / "applied-ai.pdf").exists()
+    assert (check2 / "cv" / "index.html").is_file() and (check2 / "README.md").is_file()
+
+
+def test_publish_refuses_to_replace_a_home_page_it_did_not_make(home, tmp_path):
+    from cvprism.compile.portfolio import publish, write
+
+    cfg = make_fixture_vault(tmp_path)
+    bare = make_site_repo(tmp_path)
+    seed = tmp_path / "seed"
+    (seed / "index.html").write_text("<p>my own home page</p>\n", encoding="utf-8")
+    _git("add", "index.html", cwd=seed)
+    _git("commit", "-q", "-m", "home", cwd=seed)
+    _git("push", "-q", "origin", "HEAD:main", cwd=seed)
+    vcfg = {"repo": str(bare), "path": "cv", "url": "https://asha.github.io/cv"}
+    with pytest.raises(RuntimeError, match="own home page"):
+        publish(write(cfg), vcfg, tmp_path / "work")
+
+
+def test_site_url_from_settings():
+    from cvprism.compile.portfolio import site_url
+
+    assert site_url({"github_user": "Asha-V", "url": "https://x"}) == "https://asha-v.github.io/"
+    assert site_url({"url": "https://asha.github.io/cv"}) == "https://asha.github.io/"
+    assert site_url({}) == ""
