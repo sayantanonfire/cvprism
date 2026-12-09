@@ -148,9 +148,12 @@ cvprism build --role complete     # everything, as a master copy
 cvprism build --role academic     # publications and research first
 cvprism build --role industry-ds  # or applied-ai, hydrodynamics, geospatial, your own
 cvprism build --jd posting.txt    # tailored to one job, with a report of skills you can't yet prove
+cvprism letter --jd posting.txt --company "Riverline"   # a cover letter from the same evidence
 ```
 
 You get PDF, Word and Markdown in plainly named folders (`My CVs/Academic CV/Asha Verma - Academic CV.pdf`), checked for applicant tracking systems. Every line cites its evidence; a number the evidence doesn't contain is removed. Change the layout yourself or with any AI: the facts stay the same.
+
+**Cover letters get the same checks.** `cvprism letter` (or **Cover letter** in the app) writes a letter from the same achievements. Each sentence about your work cites the achievements behind it, a number they don't contain is removed, and a skill the job asks for that you can't prove yet is left out of the letter and listed separately. That way the letter never claims more than your CV can back up.
 
 <details>
 <summary><b>▶ See a CV and its Evidence page</b></summary>
@@ -231,6 +234,7 @@ New to all this? The [illustrated step-by-step guide](https://sayantanonfire.git
 | Choose the AI cvprism uses | `cvprism ai use claude` · `gemini` · `openai` · `ollama` (local) |
 | Keep everything in Google Drive | `cvprism cloud set` |
 | Build a CV | `cvprism build --role academic` or `--jd posting.txt` |
+| Write a cover letter | `cvprism letter --jd posting.txt --company "Riverline"` |
 | Back up or move my data | `cvprism export --format json` (or `jsonresume`) |
 | Check that everything works | `cvprism doctor` |
 </details>

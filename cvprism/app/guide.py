@@ -67,6 +67,9 @@ TIPS: dict[str, str] = {
     "job_posting": "Paste the job advert. The CV is tailored to it, and you also get a list of what the job asks "
                    "for that your achievements don't show yet.",
     "formats": "PDF is best for sending. Word lets you edit by hand. Markdown is plain text.",
+    "company": "The company you are applying to. It is used in the first and last lines of the letter.",
+    "letter_to": "The person the letter is addressed to, if you know their name. Leave it empty for 'Dear Hiring Manager'.",
+    "letter_job": "Paste the job advert, so the letter speaks to what the job needs. Skills it asks for that your achievements don't show are left out, and listed for you separately.",
     "build_ai": "Lets the AI write smoother lines. Honesty checks still remove anything your achievements can't "
                 "back up.",
     # drive
@@ -126,6 +129,9 @@ ABOUT: dict[str, str] = {
     "cards": "Everything cvprism knows about your work. Each line on a CV points back to one of these.",
     "build": "Make a CV for a kind of job, or paste a job advert to tailor it. You get PDF and Word files, and "
              "reports that show what was checked.",
+    "letter": "Write a cover letter from the same achievements as your CV. Every sentence is checked the same "
+              "way: nothing your achievements can't show is claimed, and skills the job asks for that you "
+              "can't prove yet are left out.",
     "drive": "Keep your newest CVs in a Google Drive folder so they're on your phone and every computer.",
     "activity": "One calendar of all your commits, from every GitHub account and every computer, counted once.",
     "watch": "Tell cvprism which folders hold your projects, so it notices new tools you start using.",

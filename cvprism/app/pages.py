@@ -86,6 +86,7 @@ td select,td input[type=url]{width:auto;min-width:130px}
 .muted{color:var(--muted)}
 .downloads{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 24px}
 .downloads a{background:var(--act);color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600}
+.letter p{max-width:68ch;line-height:1.6;margin:0 0 14px}
 pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;white-space:pre-wrap;font-size:13.5px;max-width:900px}
 .checklist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:0 0 26px;max-width:760px}
 .checklist summary{font-weight:650;font-size:17px;cursor:pointer}
@@ -372,10 +373,49 @@ def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error:
 <button type="submit">Build my CV</button></form>"""
 
 
+def letter_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error: bool = False,
+                achievements: int | None = None) -> str:
+    if not is_hub:
+        return ("<h1>Cover letter</h1>" + about("letter") +
+                "<p class='panel'>Cover letters are made on your <b style='color:var(--main)'>main computer</b>, "
+                "which holds all your achievements. <a href='/computers'>How does this work?</a></p>")
+    if achievements == 0:
+        return ("<h1>Cover letter</h1>" + about("letter") +
+                "<div class='panel'><b>First, tell cvprism what you've done.</b><p>A letter is made only from your "
+                "achievements, and there aren't any yet.</p><p><a class='use' href='/import'>Import an old CV</a>"
+                "</p></div>")
+    opts = "<option value=''>Choose a kind of job…</option>" + "".join(
+        f"<option value='{h(rid)}'>{h(title)}</option>" for rid, title in roles)
+    return f"""<h1>Cover letter</h1>{about('letter')}{message(msg, error)}
+<form class="card" method="post" action="/letter"><input type="hidden" name="csrf" value="{{csrf}}">
+<label for="role">Kind of job{tip('role_pick')}</label><select id="role" name="role">{opts}</select>
+<label for="jd">…or paste the job advert{tip('letter_job')}</label>
+<textarea id="jd" name="jd"></textarea>
+<label for="company">Company{tip('company')}</label><input id="company" name="company" autocomplete="organization">
+<label for="to">Addressed to{tip('letter_to')}<span class="hint">Optional, e.g. Dr Priya Rao</span></label>
+<input id="to" name="to">
+<label class="check"><input type="checkbox" name="use_ai" checked> Let the AI write it (honesty checks still apply){tip('build_ai')}</label>
+<button type="submit">Write my cover letter</button></form>"""
+
+
+def letter_result(rel_dir: str, files: list[str], text: str, log: list[str], reports: dict[str, str]) -> str:
+    names = {"letter.docx": "Download Word", "letter.txt": "Download text", "letter.md": "Download Markdown"}
+    dl = "".join(f'<a href="/download/{quote(rel_dir + "/" + f)}">{names[f]}</a>' for f in files if f in names)
+    rep = "".join(f"<details class='faq'><summary>{h(REPORT_TITLES.get(title, title))}</summary><pre>{h(body)}</pre>"
+                  f"</details>" for title, body in reports.items() if body)
+    paras = "".join(f"<p>{h(p).replace(chr(10), '<br>')}</p>" for p in text.strip().split("\n\n"))
+    note = next((x for x in log if x.startswith("sentences:")), "")
+    return (f"<h1>Your cover letter is ready</h1><p class='lede'>Read it, make it yours, then download it. "
+            f"{h(note.replace('sentences:', 'Sentences:'))}.</p><div class='downloads'>{dl}</div>"
+            f"<article class='card letter'>{paras}</article>"
+            f"<h2>What was checked</h2><p class='muted'>Open each report to see how the letter was checked.</p>{rep}")
+
+
 REPORT_TITLES = {"ATS read-back": "Can job-application software read it? (ATS check)",
                  "Gap report": "What the job asks for that your achievements don't show yet",
                  "Writing quality": "Writing quality",
-                 "Removed claims": "Lines left out because their proof was too weak"}
+                 "Removed claims": "Lines left out because their proof was too weak",
+                 "Evidence": "Which achievement each sentence comes from"}
 
 
 def build_result(rel_dir: str, files: list[str], log: list[str], reports: dict[str, str]) -> str:

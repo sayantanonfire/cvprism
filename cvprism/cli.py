@@ -409,6 +409,36 @@ def build(
     typer.echo(f"output: {res.out_dir}")
 
 
+@app.command()
+def letter(
+    role: Optional[str] = typer.Option(None, "--role", "-r", help="Role profile id (vault/roles or a starter)."),
+    jd: Optional[str] = typer.Option(None, "--jd", help="Job description file or URL to write the letter for."),
+    company: Optional[str] = typer.Option(None, "--company", help="Company name, used in the opening and closing."),
+    to: Optional[str] = typer.Option(None, "--to", help="Who the letter is to (default: Hiring Manager)."),
+    no_llm: bool = typer.Option(False, "--no-llm", help="Use your achievements' own words; no AI call."),
+    fmt: Optional[str] = typer.Option(None, "--format", "-f", help="Comma list: docx,md (md and txt always)."),
+    out: Optional[Path] = typer.Option(None, "--out", help="Output root (default: vault/build/<role>/letters/)."),
+) -> None:
+    """Write a cover letter from the same evidence as your CV. Every claim is checked like a CV line."""
+    from .compile.build import BuildError
+    from .compile.letter import build_letter
+    from .compile.roles import RoleError, starter_roles
+
+    cfg = _cfg()
+    if not role and not jd:
+        _fail("Pass --role <id> or --jd <file-or-url>. Starter roles: " + ", ".join(starter_roles()))
+    formats = [f.strip() for f in fmt.split(",")] if fmt else None
+    try:
+        res = build_letter(cfg, role, jd=jd, company=company, recipient=to, use_llm=not no_llm, formats=formats,
+                           out_root=out)
+    except (BuildError, RoleError) as e:
+        _fail(str(e))
+    for line in res.log:
+        typer.echo(line)
+    typer.echo(f"formats: {', '.join(res.meta['formats'])}")
+    typer.echo(f"output: {res.out_dir}")
+
+
 def _import_report(rep) -> None:
     for n in rep.notes:
         typer.echo(f"note: {n}")

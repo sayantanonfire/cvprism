@@ -25,6 +25,7 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `doctor`: Check the environment and configuration.
 * `show`: Pretty-print the most recent cards from...
 * `build`: Build a tailored CV on the hub.
+* `letter`: Write a cover letter from the same...
 * `import-linkedin`: Bootstrap profile facts and evidence cards...
 * `import-cv`: Turn old CVs into dated evidence cards...
 * `import-orcid`: Fetch your public ORCID works and add new...
@@ -225,6 +226,27 @@ $ cvprism build [OPTIONS]
 * `--check-links`: Open every proof link; drop dead ones.
 * `--publish`: Publish the verify page (profile.yaml `verify:`).
 * `--sign`: Sign the manifest with your SSH key (profile `verify.signing_key`).
+* `--help`: Show this message and exit.
+
+## `cvprism letter`
+
+Write a cover letter from the same evidence as your CV. Every claim is checked like a CV line.
+
+**Usage**:
+
+```console
+$ cvprism letter [OPTIONS]
+```
+
+**Options**:
+
+* `-r, --role <str>`: Role profile id (vault/roles or a starter).
+* `--jd <str>`: Job description file or URL to write the letter for.
+* `--company <str>`: Company name, used in the opening and closing.
+* `--to <str>`: Who the letter is to (default: Hiring Manager).
+* `--no-llm`: Use your achievements&#x27; own words; no AI call.
+* `-f, --format <str>`: Comma list: docx,md (md and txt always).
+* `--out <path>`: Output root (default: vault/build/&lt;role&gt;/letters/).
 * `--help`: Show this message and exit.
 
 ## `cvprism import-linkedin`
