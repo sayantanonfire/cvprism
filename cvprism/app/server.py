@@ -788,7 +788,7 @@ class AppServer:
                 except P.PortfolioError as e:
                     return self._portfolio(cfg, str(e), True, 400)
                 if not one("publish"):
-                    return self._portfolio(cfg, "Your portfolio is built. Open it to have a look.")
+                    return self._portfolio(cfg)  # the page itself says it is built, with the link
                 vc = P.verify_cfg(cfg)
                 if not vc:
                     return self._portfolio(cfg, "Your portfolio is built, but it wasn't put online: set up the "

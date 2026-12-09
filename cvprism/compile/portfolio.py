@@ -114,28 +114,30 @@ def collect(cfg: dict, email: bool | None = None) -> dict:
     projects = []
     for ctx, cs in per_project.items():
         g = _group(cs, by_id, profile, index, sd)
-        projects.append(dict(g, name=project_label(ctx, profile), where=orgs.get(proj_pos.get(ctx) or "", "")))
+        projects.append(dict(g, name=project_label(ctx, profile), where=orgs.get(proj_pos.get(ctx) or "", ""),
+                             position=proj_pos.get(ctx)))
     projects.sort(key=lambda g: g["latest"], reverse=True)
     if other:
-        projects.append(dict(_group(other, by_id, profile, index, sd), name="Other work", where=""))
+        projects.append(dict(_group(other, by_id, profile, index, sd), name="Other work", where="", position=None))
 
     experience = []
     for p in sorted(positions, key=lambda p: str(p.get("start") or ""), reverse=True):
         g = _group(per_pos.get(p["id"], []), by_id, profile, index, sd)
+        mine = [x for x in projects if x["position"] == p["id"]]
+        areas = sorted(set(g["areas"]).union(*(x["areas"] for x in mine))) or sorted(p.get("dom") or [])
         experience.append(dict(g, title=p.get("title", ""), org=p.get("org", ""),
                                start=str(p.get("start") or "")[:7],
                                end=str(p["end"])[:7] if p.get("end") else None,
-                               areas=g["areas"] or sorted(p.get("dom") or [])))
+                               areas=areas, projects=[x["name"] for x in mine]))
 
     current = [p for p in positions if not p.get("end")] or positions
     title = max(current, key=lambda p: str(p.get("start") or "")).get("title", "") if current else ""
 
     intro = str(pf.get("intro") or "").strip()
     if not intro and strong:
-        names: list[str] = []
-        for c in sorted(strong, key=_strength, reverse=True)[:4]:
-            for s in c["s"]:
-                n = _skill_name(s, sd)
+        names: list[str] = []  # current work first (projects are newest first), then the rest
+        for g in sorted(projects + experience, key=lambda g: g["latest"], reverse=True):
+            for n in g["skills"]:
                 if n not in names:
                     names.append(n)
         intro = f"{title or 'Work'} with hands-on, evidence-backed work in " + ", ".join(names[:5]) + "."
@@ -144,7 +146,7 @@ def collect(cfg: dict, email: bool | None = None) -> dict:
 
     count: dict[str, int] = {}
     for g in projects + experience:
-        if g["items"]:
+        if g["items"] or g.get("projects"):
             for a in g["areas"]:
                 count[a] = count.get(a, 0) + 1
     areas = [{"key": k, "name": area_name(k)} for k in sorted(count, key=lambda k: (-count[k], area_name(k)))]
@@ -153,7 +155,11 @@ def collect(cfg: dict, email: bool | None = None) -> dict:
     if cards:
         reg = build_registry(cards, vault_id=cfg.get("vault_id", ""), epoch=1, rev=0, generated=_now(),
                              usage=usage)["skills"]
-        for _s, e in sorted(reg.items(), key=lambda kv: (-kv[1]["max_d"], -kv[1].get("uses", 0), kv[1]["name"])):
+        # current skills first (year last used), then depth and use; beginner-level skills are left out, like
+        # the small work they came from
+        ranked = sorted((e for e in reg.values() if e["max_d"] >= 2),
+                        key=lambda e: (-int(str(e["last"])[:4] or 0), -e["max_d"], -e.get("uses", 0), e["name"]))
+        for e in ranked:
             skills.append({"name": e["name"], "level": LEVELS.get(e["max_d"], ""), "months": e.get("months", 0)})
         skills = skills[:MAX_SKILLS]
 
@@ -204,6 +210,9 @@ document.querySelectorAll('.chips button').forEach(function (b) {
     document.querySelectorAll('.card[data-areas]').forEach(function (c) {
       c.hidden = a !== 'all' && c.dataset.areas.split(' ').indexOf(a) < 0;
     });
+    document.querySelectorAll('.group').forEach(function (g) {
+      g.hidden = !g.querySelector('.card:not([hidden])');
+    });
   });
 });
 """
@@ -226,13 +235,16 @@ def _proof(it: dict) -> str:
     return ""
 
 
-def _card(title: str, sub: str, dates: str, areas: list[str], skills: list[str], items: list[dict]) -> str:
+def _card(title: str, sub: str, dates: str, areas: list[str], skills: list[str], items: list[dict],
+          projects: list[str] | None = None) -> str:
     e = html.escape
     lis = "".join(f"<li>{e(it['text'])}{_proof(it)}</li>" for it in items)
     tags = "".join(f"<li>{e(s)}</li>" for s in skills)
+    proj = f'<p class="muted">Projects: {e(", ".join(projects))}</p>' if projects else ""
     return (f'<article class="card" data-areas="{e(" ".join(areas))}"><h3>{e(title)}</h3>'
             f'<p class="where">{e(" · ".join(x for x in (sub, dates) if x))}</p>'
-            + (f'<ul class="tags">{tags}</ul>' if tags else "") + (f"<ul>{lis}</ul>" if lis else "") + "</article>")
+            + (f'<ul class="tags">{tags}</ul>' if tags else "") + proj + (f"<ul>{lis}</ul>" if lis else "")
+            + "</article>")
 
 
 def _months(n: int) -> str:
@@ -260,13 +272,13 @@ def render(data: dict) -> str:
                 for a in data["areas"])
             parts.append(f'<nav class="chips" aria-label="Show work by area">{chips}</nav>')
         if data["experience"]:
-            parts.append("<h2>Experience</h2>" + "".join(
+            parts.append('<section class="group"><h2>Experience</h2>' + "".join(
                 _card(x["title"], x["org"], _span(x["start"], x["end"], open_ended=not x["end"]), x["areas"],
-                      [], x["items"]) for x in data["experience"]))
+                      [], x["items"], x.get("projects")) for x in data["experience"]) + "</section>")
         if data["projects"]:
-            parts.append("<h2>Projects</h2>" + "".join(
+            parts.append('<section class="group"><h2>Projects</h2>' + "".join(
                 _card(p["name"], p["where"], _span(p["start"], p["end"]), p["areas"], p["skills"], p["items"])
-                for p in data["projects"]))
+                for p in data["projects"]) + "</section>")
         if data["skills"]:
             parts.append('<h2>Skills</h2><ul class="skills">' + "".join(
                 f"<li>{e(s['name'])} <span class='muted'>({e(s['level'])}{e(_months(s['months']))})</span></li>"
@@ -275,7 +287,8 @@ def render(data: dict) -> str:
             rows = []
             for p in data["publications"]:
                 t = f'<a href="{e(p["url"])}" rel="noopener">{e(p["title"])}</a>' if p.get("url") else e(p["title"])
-                meta = ", ".join(x for x in (p.get("venue") or "", str(p.get("year") or "")) if x)
+                venue, year = p.get("venue") or "", str(p.get("year") or "")
+                meta = venue if year and year in venue else ", ".join(x for x in (venue, year) if x)
                 rows.append(f"<li>{t} <span class='muted'>{e(meta)}</span></li>")
             parts.append("<h2>Publications</h2><ul>" + "".join(rows) + "</ul>")
         if data.get("activity"):

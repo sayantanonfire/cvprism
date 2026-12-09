@@ -80,6 +80,9 @@ def test_collect_groups_work_by_project_newest_first(home, tmp_path):
     assert set(flood["areas"]) == {"applied-ai", "hydrodynamics"}
     assert "HEC-RAS" in flood["skills"]
     assert [e["org"] for e in d["experience"]] == ["Acme Water", "IIT Example"]
+    assert d["experience"][0]["projects"] == ["LLM copilot for flood forecasting",
+                                              "Dam-break study for a utility client"]
+    assert "applied-ai" in d["experience"][0]["areas"]  # from its projects, so the chips find it
     assert any("ADCP" in i["text"] for i in d["experience"][1]["items"])
 
 
@@ -142,7 +145,9 @@ def test_collect_default_intro_and_empty_memory(home, tmp_path):
 
     cfg = make_fixture_vault(tmp_path)
     d = collect(cfg)
-    assert d["intro"].startswith("Senior Data Scientist with hands-on, evidence-backed work in")
+    assert d["intro"].startswith("Senior Data Scientist with hands-on, evidence-backed work in HEC-RAS")
+    names = [x["name"] for x in d["skills"]]
+    assert names[0] == "HEC-RAS" and "Docker" not in names  # current first; beginner-level left out
     (Path(cfg["vault_path"]) / "cards.jsonl").write_text("", encoding="utf-8")
     empty = collect(cfg)
     assert empty["has_cards"] is False and empty["projects"] == [] and empty["skills"] == []
@@ -161,6 +166,8 @@ def test_render_escapes_and_shows_proof(home, tmp_path):
     assert 'data-area="applied-ai"' in page and 'data-areas="applied-ai hydrodynamics"' in page
     assert "asha@example.org" not in page and "mailto:" not in page
     assert "Coupled 1D-2D" in page and "https://doi.org/10.1016/j.jhydrol.2023.000001" in page
+    assert "IGARSS 2022, 2022" not in page and "IGARSS 2022" in page
+    assert '<section class="group">' in page and "Projects: LLM copilot for flood forecasting" in page
 
 
 def test_render_without_cvs_verify_or_cards(home, tmp_path):
@@ -190,6 +197,7 @@ def test_site_js_filters_by_area():
     from cvprism.compile.portfolio import SITE_JS
 
     assert "dataset.areas" in SITE_JS and "aria-pressed" in SITE_JS and "hidden" in SITE_JS
+    assert ".group" in SITE_JS  # a section with no matching card hides its heading too
 
 
 def _fake_build(vault: Path, role: str, stamp: str, pdf: bytes = b"%PDF-1.7 fake", activity: str | None = None):
