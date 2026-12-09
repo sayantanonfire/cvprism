@@ -1,6 +1,18 @@
 """Web portfolio (ADR-024): one public page of all your work, with the proof behind every line."""
 from __future__ import annotations
 
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from cvprism import yamlio
+from tests.compile_fixtures import make_fixture_vault
+
+runner = CliRunner()
+
 
 def test_verify_page_and_portfolio_share_one_style():
     from cvprism.compile import site_style, verify
@@ -8,9 +20,6 @@ def test_verify_page_and_portfolio_share_one_style():
     assert ".spectrum{" in site_style.BASE_CSS and "body{" in site_style.BASE_CSS
     assert verify.PAGE_CSS.startswith(site_style.BASE_CSS)
 
-
-import subprocess
-from pathlib import Path
 
 
 def _git(*a, cwd=None):
@@ -45,3 +54,95 @@ def test_open_and_push_site_round_trip(home, tmp_path):
     _git("clone", "-q", str(bare), str(check))
     assert (check / "hello.txt").read_text(encoding="utf-8") == "hi\n"
     push_site(git, branch, "nothing to do")  # no changes: no error, no empty commit
+
+
+def _profile_edit(cfg, **kw):
+    f = Path(cfg["vault_path"]) / "profile.yaml"
+    prof = yamlio.load(f)
+    for k, v in kw.items():
+        prof[k] = v
+    yamlio.dump(prof, f)
+    return prof
+
+
+def test_collect_groups_work_by_project_newest_first(home, tmp_path):
+    from cvprism.compile.portfolio import collect
+
+    cfg = make_fixture_vault(tmp_path)
+    d = collect(cfg)
+    assert d["name"] == "Asha Verma" and d["title"] == "Senior Data Scientist" and d["city"] == "Kolkata"
+    names = [p["name"] for p in d["projects"]]
+    assert names[:3] == ["LLM copilot for flood forecasting", "Dam-break study for a utility client",
+                         "SAR flood mapping of the Ganges delta"]
+    flood = d["projects"][0]
+    assert flood["where"] == "Acme Water" and flood["start"] == "2025-09" and flood["end"] == "2025-11"
+    assert flood["items"][0]["text"].startswith("Cut scenario setup time")  # deepest first
+    assert set(flood["areas"]) == {"applied-ai", "hydrodynamics"}
+    assert "HEC-RAS" in flood["skills"]
+    assert [e["org"] for e in d["experience"]] == ["Acme Water", "IIT Example"]
+    assert any("ADCP" in i["text"] for i in d["experience"][1]["items"])
+
+
+def test_collect_leaves_out_small_work_and_builds_chips(home, tmp_path):
+    from cvprism.compile.portfolio import collect
+
+    d = collect(make_fixture_vault(tmp_path))
+    every = [i["text"] for g in d["projects"] + d["experience"] for i in g["items"]]
+    assert not any("Containerised" in t for t in every)  # d=1
+    keys = [a["key"] for a in d["areas"]]
+    assert {"applied-ai", "hydrodynamics", "geospatial"} <= set(keys)
+    assert next(a for a in d["areas"] if a["key"] == "applied-ai")["name"] == "Applied AI"
+
+
+def test_collect_proof_for_public_private_and_local_work(home, tmp_path):
+    from cvprism.compile.portfolio import collect
+
+    d = collect(make_fixture_vault(tmp_path))
+    by = {p["name"]: p for p in d["projects"]}
+    pub = by["LLM copilot for flood forecasting"]["items"]
+    assert any(u.startswith("https://github.com/ashaverma/flood-copilot") for i in pub for u in i["links"])
+    priv = by["Dam-break study for a utility client"]["items"][0]
+    assert priv["links"] == [] and priv["label"] == "private repository"
+    local = by["SAR flood mapping of the Ganges delta"]["items"][0]
+    assert local["links"] == [] and local["label"] is None
+
+
+def test_collect_privacy_email_phone_address(home, tmp_path):
+    from cvprism.compile.portfolio import collect
+
+    cfg = make_fixture_vault(tmp_path)
+    prof = yamlio.load(Path(cfg["vault_path"]) / "profile.yaml")
+    person = dict(prof["person"], phone="+91 98300 00000", location="12 Park Street, Kolkata, India")
+    _profile_edit(cfg, person=person)
+    d = collect(cfg)
+    assert d["email"] is None and d["city"] == "Kolkata"
+    assert "phone" not in d and "98300" not in repr(d) and "Park Street" not in repr(d)
+    assert collect(cfg, email=True)["email"] == "asha@example.org"
+    _profile_edit(cfg, portfolio={"email": True, "intro": "I build flood models that people trust."})
+    d = collect(cfg)
+    assert d["email"] == "asha@example.org" and d["intro"] == "I build flood models that people trust."
+    assert collect(cfg, email=False)["email"] is None
+
+
+def test_collect_never_shows_a_private_repository_url(home, tmp_path):
+    from cvprism.compile.portfolio import collect
+
+    cfg = make_fixture_vault(tmp_path)
+    prof = yamlio.load(Path(cfg["vault_path"]) / "profile.yaml")
+    for p in prof["projects"]:
+        if p["ctx"] == "client-x-dam":
+            p["url"] = "https://github.com/ashaverma/secret-dam-study"
+    _profile_edit(cfg, projects=prof["projects"])
+    d = collect(cfg)
+    assert "secret-dam-study" not in repr(d) and "client-x-dam" not in repr(d)
+
+
+def test_collect_default_intro_and_empty_memory(home, tmp_path):
+    from cvprism.compile.portfolio import collect
+
+    cfg = make_fixture_vault(tmp_path)
+    d = collect(cfg)
+    assert d["intro"].startswith("Senior Data Scientist with hands-on, evidence-backed work in")
+    (Path(cfg["vault_path"]) / "cards.jsonl").write_text("", encoding="utf-8")
+    empty = collect(cfg)
+    assert empty["has_cards"] is False and empty["projects"] == [] and empty["skills"] == []
