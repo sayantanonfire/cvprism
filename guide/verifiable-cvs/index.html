@@ -1213,7 +1213,11 @@ cvprism<span class="w"> </span>link<span class="w"> </span>c_9a59b3fedb34160f<sp
 </code></pre></div>
 <p><code>--check-links</code> opens every link first and drops any that don't load, so you never send a dead link.</p>
 <h2 id="publish-a-verify-page-optional">Publish a verify page (optional)<a class="headerlink" href="#publish-a-verify-page-optional" title="Permanent link">&para;</a></h2>
-<p>Add a target to <code>profile.yaml</code>: a public GitHub Pages repository you own.</p>
+<p><strong>In the app:</strong> open <strong>More → Verify page &amp; QR code</strong>. Create a public repository named <code>YOUR-NAME.github.io</code>
+(the page links straight to GitHub with the name filled in), type your GitHub user name and press <em>Save and check</em>.
+From then on every PDF carries the QR code, and <strong>Build a CV</strong> has a <em>Publish a verify page</em> box. If publishing
+fails (no sign-in, no internet), you still get your CV and the app says what to fix.</p>
+<p><strong>By hand:</strong> add a target to <code>profile.yaml</code>: a public GitHub Pages repository you own.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">verify</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git@github.com:you/you.github.io.git</span>
 <span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cv</span>

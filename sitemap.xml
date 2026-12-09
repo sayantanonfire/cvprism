@@ -2,174 +2,174 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/ARCHITECTURE/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/ROADMAP/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/SCHEMA/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/SECURITY_PRIVACY/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/SYNC/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/contributing/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-001-hub-spoke-append-only/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-002-content-hash-ids/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-003-plain-files-compact-jsonl/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-004-local-outbox/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-005-adapter-interface/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-006-syncthing-not-custom-lan/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-007-extraction-via-claude-cli/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-008-git-hooks-chaining/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-009-honesty-gate/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-010-renderer/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-011-depth-ladder-novelty/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-012-hub-epoch/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-013-install-and-service/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-014-v1-scope/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-015-verifiable-cv/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-016-recruiter-ready/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-017-signed-builds-open-spec/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-018-local-app/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-019-windows-bundle/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-020-context-ledger/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-021-cloud-folder-and-activity/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-022-friendly-app/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/any-ai/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/app/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/building-cvs/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/cli/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/getting-started/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/handbook/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/multi-device/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/step-by-step/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/spec/evidence-linked-cv-v1/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-11-28-verifiable-cv-design/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-12-08-friendly-app-design/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <lastmod>2026-12-09</lastmod>
     </url>
 </urlset>
