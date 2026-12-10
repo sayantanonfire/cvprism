@@ -21,10 +21,16 @@ from pathlib import Path
 from . import __version__, paths
 
 # The cvprism sign-in ID (a Google Cloud "Desktop app" OAuth client). For installed apps Google documents that
-# the secret is not confidential. Empty until the maintainer creates it (docs/guide/google-sign-in-setup.md);
-# meanwhile anyone can use their own on the Google Drive page or with CVPRISM_GOOGLE_CLIENT_ID/_SECRET.
+# the secret is not confidential, but it is kept out of the repository: the release workflow writes
+# cvprism/_google_client.py from the GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET repository secrets
+# (docs/guide/google-sign-in-setup.md). Anyone can also use their own on the Google Drive page or with
+# CVPRISM_GOOGLE_CLIENT_ID/_SECRET.
 CLIENT_ID = ""
 CLIENT_SECRET = ""
+try:
+    from ._google_client import CLIENT_ID, CLIENT_SECRET  # type: ignore[import-not-found,no-redef]  # noqa: F401
+except ImportError:
+    pass
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -43,6 +49,12 @@ class GoogleError(RuntimeError):
 
 class SignedOut(GoogleError):
     pass
+
+
+DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
+NO_DRIVE = ("Google didn't give cvprism access to Drive: on Google's page the box \"See, edit, create and delete "
+            "only the specific Google Drive files you use with this app\" was left unticked. Press Sign in with "
+            "Google again and tick that box.")
 
 
 # ---- plumbing ---------------------------------------------------------------------------------------------------
@@ -170,6 +182,8 @@ def finish_sign_in(state: str, code: str = "", error: str = "") -> str:
     if status != 200 or not tok.get("refresh_token"):
         raise GoogleError(f"Google didn't accept the sign-in ({tok.get('error_description') or tok.get('error') or status}). "
                           "Try again.")
+    if DRIVE_SCOPE not in str(tok.get("scope", DRIVE_SCOPE)).split():
+        raise GoogleError(NO_DRIVE)
     email = _email(tok.get("access_token", ""))
     data = _read_secrets()
     data.update({"refresh_token": tok["refresh_token"], "email": email, "client_id": cid})
@@ -247,7 +261,19 @@ def _api(method: str, url: str, *, data: bytes | None = None, ctype: str | None 
         _token_cache.update({"token": "", "until": 0.0})
         headers["Authorization"] = f"Bearer {access_token()}"
         status, body = _http(method, url, headers=headers, data=data)
-    return status, _json(body)
+    out = _json(body)
+    if status == 403 and "insufficientPermissions" in json.dumps(out):
+        data_ = _read_secrets()
+        data_.pop("refresh_token", None)
+        _write_secrets(data_)
+        _token_cache.update({"token": "", "until": 0.0})
+        raise SignedOut(NO_DRIVE)
+    return status, out
+
+
+def _why(out: dict) -> str:
+    err = out.get("error")
+    return (err.get("message") if isinstance(err, dict) else str(err or "")) or "no reason given"
 
 
 def _alive(file_id: str) -> bool:
@@ -259,7 +285,7 @@ def _mkdir(name: str, parent: str | None) -> str:
     meta = {"name": name, "mimeType": FOLDER_MIME, **({"parents": [parent]} if parent else {})}
     status, out = _api("POST", f"{FILES_URL}?fields=id", data=json.dumps(meta).encode(), ctype="application/json")
     if status not in (200, 201) or not out.get("id"):
-        raise GoogleError(f"Couldn't make the folder {name!r} in your Drive ({status}).")
+        raise GoogleError(f"Couldn't make the folder {name!r} in your Drive ({status}: {_why(out)}).")
     return out["id"]
 
 
@@ -287,7 +313,7 @@ def _upload(rel: str, data: bytes, parent: str, file_id: str | None) -> str:
     else:
         status, out = _api("POST", f"{UPLOAD_URL}?uploadType=multipart&fields=id", data=body, ctype=ctype)
     if status not in (200, 201) or not out.get("id"):
-        raise GoogleError(f"Couldn't upload {rel} ({status}).")
+        raise GoogleError(f"Couldn't upload {rel} ({status}: {_why(out)}).")
     return out["id"]
 
 

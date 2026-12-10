@@ -22,6 +22,8 @@ class FakeGoogle:
         self.challenge = ""
         self.revoked: list[str] = []
         self.refresh_ok = True
+        self.granted = "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.file"
+        self.drive_allowed = True
         self.n = 0
 
     def _id(self):
@@ -38,7 +40,8 @@ class FakeGoogle:
                 ch = base64.urlsafe_b64encode(hashlib.sha256(f["code_verifier"].encode()).digest()).rstrip(b"=").decode()
                 if f["code"] != "good" or ch != self.challenge or f["client_id"] != CID:
                     return 400, b'{"error":"invalid_grant"}'
-                return 200, json.dumps({"access_token": "at1", "refresh_token": "rt1", "expires_in": 3600}).encode()
+                return 200, json.dumps({"access_token": "at1", "refresh_token": "rt1", "expires_in": 3600,
+                                        "scope": self.granted}).encode()
             if not self.refresh_ok:
                 return 400, b'{"error":"invalid_grant"}'
             return 200, json.dumps({"access_token": "at2", "expires_in": 3600}).encode()
@@ -48,6 +51,8 @@ class FakeGoogle:
             self.revoked.append(urllib.parse.parse_qs(data.decode())["token"][0])
             return 200, b"{}"
         assert headers["Authorization"].startswith("Bearer ")
+        if not self.drive_allowed:
+            return 403, b'{"error":{"code":403,"message":"Request had insufficient authentication scopes.","errors":[{"reason":"insufficientPermissions"}]}}'
         if base == google_drive.FILES_URL and method == "POST":
             meta = json.loads(data)
             fid = self._id()
@@ -267,3 +272,32 @@ def test_terminal_sign_in_receives_googles_answer(google, tmp_path):
         target = f"{q['redirect_uri']}?state={q['state']}&code=good"
         threading.Thread(target=lambda: urllib.request.urlopen(target, timeout=10).read(), daemon=True).start()
     assert google_drive.sign_in_here(opener=browser, timeout=10) == "asha@example.com"
+
+
+def test_drive_box_left_unticked_is_explained(google, tmp_path):
+    cfg = make_fixture_vault(tmp_path)
+    google.granted = "openid https://www.googleapis.com/auth/userinfo.email"
+    with pytest.raises(GoogleError, match="tick that box"):
+        _sign_in(google)
+    assert google_drive.signed_in() is None
+    google.granted = "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.file"
+    _sign_in(google)
+    google.drive_allowed = False                               # access to Drive taken away later
+    with pytest.raises(SignedOut, match="tick that box"):
+        google_drive.upload(cfg)
+    assert google_drive.signed_in() is None
+
+
+def test_no_google_secret_is_committed_in_the_code(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    assert "GOCSPX-" not in (root / "cvprism" / "google_drive.py").read_text(encoding="utf-8")
+    assert "cvprism/_google_client.py" in (root / ".gitignore").read_text(encoding="utf-8")
+    # the release step refuses nonsense and is silent (a warning) when the secret isn't set
+    env = {"PATH": "", "SYSTEMROOT": __import__("os").environ.get("SYSTEMROOT", ""), "GOOGLE_CLIENT_ID": "nope"}
+    r = subprocess.run([sys.executable, str(root / "tools" / "write_google_client.py")], env=env,
+                       capture_output=True, text=True)
+    assert r.returncode != 0

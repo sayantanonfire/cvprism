@@ -492,7 +492,7 @@ def google_box(g: dict) -> str:
                 f"<input type='hidden' name='action' value='google_auto'>"
                 f"<label class='check'><input type='checkbox' name='auto'{' checked' if g.get('auto') else ''}> "
                 f"Keep it up to date automatically{tip('google_auto')}</label>"
-                f"<button class='small ghost' type='submit'>Save</button></form>"
+                f"<button class='small' type='submit'>Save</button></form>"
                 f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
                 f"<input type='hidden' name='action' value='google_signout'>"
                 f"<button class='small ghost' type='submit'>Sign out</button></form></div>")

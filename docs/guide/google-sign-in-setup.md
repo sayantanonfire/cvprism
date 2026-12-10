@@ -34,7 +34,15 @@ continue, approve, and the CV Prism folder appears in your Drive.
 
 ## 3. Ship it
 
-Put the ID and secret in `CLIENT_ID` and `CLIENT_SECRET` at the top of `cvprism/google_drive.py`, then release.
+On GitHub: the repository → **Settings → Secrets and variables → Actions → New repository secret**. Add
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The release workflow writes them into the package
+(`cvprism/_google_client.py`, never committed: GitHub's push protection blocks Google secrets in the code). For
+a local checkout, create that file yourself:
+
+```python
+CLIENT_ID = "…apps.googleusercontent.com"
+CLIENT_SECRET = "GOCSPX-…"
+```
 
 ## 4. Open it to everyone
 
