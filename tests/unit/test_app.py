@@ -402,7 +402,7 @@ def test_new_user_home_is_one_clear_path(home, tmp_path):
         assert "Getting started: 0 of" in body and "Do this now" in body
         assert "0 achievements" not in body and "What would you like to do?" not in body
         build = c.get("/build")[1]
-        assert "aren't any yet" in build and "<textarea" not in build
+        assert "aren't any yet" in __import__('html').unescape(build) and "<textarea" not in build
         comp = c.get("/computers")[1]
         assert "No shared meeting folder yet" in comp and "Sync now</button>" in comp  # own folder still syncs
     finally:

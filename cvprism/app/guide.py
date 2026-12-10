@@ -219,14 +219,17 @@ def checklist_html(steps: list[Step]) -> str:
     for i, st in enumerate(steps, 1):
         mark = "✓" if st.done else str(i)
         go = (f" <a class='go' href='{_h(st.href)}'>Do this now →</a>" if st is nxt else
-              (f" <a href='{_h(st.href)}'>Open</a>" if not st.done else ""))
+              (f" <a class='open' href='{_h(st.href)}'>Open →</a>" if not st.done else ""))
         opt = " <span class='muted'>(optional)</span>" if st.optional else ""
         items.append(f"<li class='{'done' if st.done else 'todo'}{' next' if st is nxt else ''}'>"
                      f"<span class='num' aria-hidden='true'>{mark}</span><div><b>{_h(st.title)}</b>{opt}"
                      f"<span class='why'>{_h(st.why)}</span>{go}</div></li>")
     title = ("You're all set: every step is done" if finished else
              f"Getting started: {done_n} of {len(steps)} done")
-    return (f"<details class='checklist'{'' if finished else ' open'}><summary>{_h(title)}</summary>"
+    pct = round(100 * done_n / max(len(steps), 1))
+    bar = (f"<span class='progress' role='progressbar' aria-valuenow='{pct}' aria-valuemin='0' aria-valuemax='100' "
+           f"aria-label='{done_n} of {len(steps)} done'><i style='width:{pct}%'></i></span>")
+    return (f"<details class='checklist'{'' if finished else ' open'}><summary>{_h(title)}{bar}</summary>"
             f"<ol>{''.join(items)}</ol></details>")
 
 
