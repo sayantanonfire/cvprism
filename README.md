@@ -243,7 +243,7 @@ New to all this? The [illustrated step-by-step guide](https://sayantanonfire.git
 | See how my skills grew | `cvprism timeline` |
 | Give my context to any AI | `cvprism context --max-tokens 4000 --out my-career.md` |
 | Choose the AI cvprism uses | `cvprism ai use claude` · `gemini` · `openai` · `ollama` (local) |
-| Keep everything in Google Drive | `cvprism cloud set` |
+| Keep everything in Google Drive | `cvprism google signin` (no Drive app needed) or `cvprism cloud set` |
 | Build a CV | `cvprism build --role academic` or `--jd posting.txt` |
 | Write a cover letter | `cvprism letter --jd posting.txt --company "Riverline"` |
 | Back up or move my data | `cvprism export --format json` (or `jsonresume`) |

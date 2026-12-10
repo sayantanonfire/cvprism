@@ -50,12 +50,14 @@ nav:
       - Verifiable CVs: guide/verifiable-cvs.md
       - Your ledger with any AI: guide/any-ai.md
       - Google Drive folder & commit calendar: guide/drive-and-activity.md
+      - Google sign-in setup (maintainers): guide/google-sign-in-setup.md
       - CLI reference: guide/cli.md
   - Design:
       - Architecture: ARCHITECTURE.md
       - File formats: SCHEMA.md
       - Sync protocol: SYNC.md
       - Security & privacy: SECURITY_PRIVACY.md
+      - Privacy policy: privacy.md
       - Roadmap: ROADMAP.md
       - Decision records: adr/README.md
       - "Open spec: evidence-linked CV": spec/evidence-linked-cv-v1.md

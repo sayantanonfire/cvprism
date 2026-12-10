@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0 (2026-12-10)
+
+### Google Drive by signing in ([ADR-026](docs/adr/ADR-026-google-drive-sign-in.md))
+- **Sign in with Google** on **More → Google Drive**: your CVs and career context for AI go to a **CV Prism** folder in your Google Drive, from any computer, with no Google Drive app installed.
+- cvprism asks only to manage the files it creates: it can't see or change anything else in your Drive and never sees your password. Your sign-in stays on your computer.
+- Only changed files are uploaded, after every build and sync (or press **Upload now**). **Sign out** removes cvprism's access; the folder stays in your Drive.
+- `cvprism google signin` · `upload` · `status` · `signout` in a terminal.
+- A [privacy policy](docs/privacy.md) and a [setup guide](docs/guide/google-sign-in-setup.md) for the Google sign-in ID.
+
 ## 1.11.0 (2026-12-10)
 
 ### Updates from inside the app ([ADR-025](docs/adr/ADR-025-updates-and-windows-setup.md))

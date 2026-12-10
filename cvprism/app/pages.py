@@ -73,6 +73,7 @@ a.use{background:var(--act);color:#fff;margin:0 0 12px}
 .check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
 button{margin-top:20px;background:var(--act);color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
 button.small{margin:0;padding:6px 12px;font-size:14px}
+a.button{display:inline-block;background:var(--act);color:#fff;border-radius:6px;padding:10px 18px;font-weight:600;text-decoration:none}
 button.ghost{background:#fff;color:var(--err);border:1px solid var(--line)}
 :focus-visible{outline:3px solid #9AA8F0;outline-offset:2px}
 .msg{border-left:4px solid var(--ok);background:#E7F4F1;padding:10px 14px;margin:0 0 22px;border-radius:0 6px 6px 0;max-width:760px}
@@ -478,8 +479,43 @@ def _folder_value(path: str) -> str:
     return p[: -len("CV Prism")].rstrip("\\/") if p.endswith("CV Prism") else p
 
 
+def google_box(g: dict) -> str:
+    """Sign in with Google: the CV Prism folder without Google Drive for desktop."""
+    if g.get("email") is not None:
+        who = h(g["email"] or "your Google account")
+        link = (f" <a href='{h(g['link'])}' target='_blank' rel='noopener'>Open it in Drive</a>" if g.get("link") else "")
+        last = f"<br><span class='muted'>Last upload: {h(g['last'])}</span>" if g.get("last") else ""
+        body = (f"<div class='panel'><b>✓ Signed in as {who}.</b> Your CV Prism folder is in its Drive.{link}{last}"
+                f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+                f"<input type='hidden' name='action' value='google_upload'><button type='submit'>Upload now</button></form>"
+                f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+                f"<input type='hidden' name='action' value='google_auto'>"
+                f"<label class='check'><input type='checkbox' name='auto'{' checked' if g.get('auto') else ''}> "
+                f"Keep it up to date automatically{tip('google_auto')}</label>"
+                f"<button class='small ghost' type='submit'>Save</button></form>"
+                f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+                f"<input type='hidden' name='action' value='google_signout'>"
+                f"<button class='small ghost' type='submit'>Sign out</button></form></div>")
+    elif g.get("ready"):
+        body = ("<p><a class='button' href='/google/signin'>Sign in with Google</a>" + tip("google_signin") + "</p>"
+                "<p class='muted'>Works on any computer: no Google Drive app needed.</p>")
+    else:
+        body = ("<p class='panel'>Google sign-in isn't switched on in this copy of cvprism yet. Use a Drive folder on "
+                "this computer below, or add your own Google sign-in ID under <b>Advanced</b>.</p>")
+    adv = ("<details class='faq'><summary>Advanced: use my own Google sign-in ID</summary>"
+           "<form class='card' method='post' action='/drive'><input type='hidden' name='csrf' value='{csrf}'>"
+           "<input type='hidden' name='action' value='google_client'>"
+           f"<label for='gid'>Client ID{tip('google_client')}</label><input type='text' id='gid' name='client_id' "
+           "placeholder='…apps.googleusercontent.com'>"
+           "<label for='gsec'>Client secret</label><input type='text' id='gsec' name='client_secret'>"
+           "<button type='submit'>Save</button></form>"
+           "<p class='muted'>How to make one: see <a href='https://sayantanonfire.github.io/cvprism/guide/google-sign-in-setup/' "
+           "target='_blank' rel='noopener'>Google sign-in setup</a>.</p></details>")
+    return f"<h2>Sign in with Google (recommended)</h2>{body}{adv}"
+
+
 def drive_page(current: str | None, found: list[str], formats: list[str], is_hub: bool, status: str = "",
-               msg: str = "", error: bool = False, prefill: str = "") -> str:
+               msg: str = "", error: bool = False, prefill: str = "", google: dict | None = None) -> str:
     intro = "<h1>Google Drive</h1>" + about("drive")
     if not is_hub:
         return intro + ("<p class='panel'>This folder is filled by your <b style='color:var(--main)'>main computer</b>, "
@@ -498,8 +534,11 @@ def drive_page(current: str | None, found: list[str], formats: list[str], is_hub
            f"<input type='hidden' name='action' value='off'><button class='small ghost' type='submit'>"
            f"Stop using this folder</button></form></div>"
            if current else "")
-    return f"""{intro}{message(msg, error)}{now}
-<h2>{'Change the folder' if current else 'Choose the folder'}</h2>
+    return f"""{intro}{message(msg, error)}{google_box(google or {})}
+<h2>Or: a Drive folder on this computer</h2>
+<p class="muted">If Google Drive for desktop (or OneDrive, Dropbox) is installed here, cvprism can keep the CV Prism
+folder inside it instead.</p>{now}
+<h3>{'Change the folder' if current else 'Choose the folder'}</h3>
 <form class="card" method="post" action="/drive"><input type="hidden" name="csrf" value="{{csrf}}">
 <input type="hidden" name="action" value="set">
 {folder_field('folder', 'Your cloud folder (Google Drive, OneDrive or Dropbox)', _folder_value(suggest) if suggest else '', '/drive', tip_key='drive_folder',

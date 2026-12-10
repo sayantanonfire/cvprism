@@ -303,6 +303,17 @@
         }
       },
       "additionalProperties": false
+    },
+    "google": {
+      "type": "object",
+      "description": "the CV Prism folder in Google Drive by signing in (ADR-026)",
+      "properties": {
+        "auto": {
+          "type": "boolean",
+          "description": "upload after builds and syncs"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

@@ -76,6 +76,11 @@ TIPS: dict[str, str] = {
     "drive_folder": "Choose your Google Drive folder (often 'My Drive'). cvprism makes a 'CV Prism' folder inside "
                     "it with your newest CVs, so you can open them on your phone.",
     "drive_formats": "Which CV files to keep in that folder.",
+    "google_signin": "Google's own page opens. cvprism asks only to manage the files it creates (the CV Prism "
+                     "folder): it can't see or change anything else in your Drive, and never sees your password.",
+    "google_auto": "Uploads the changed files after every CV you build and every sync on this main computer.",
+    "google_client": "Only if you want to use your own Google Cloud sign-in ID (a 'Desktop app' OAuth client). "
+                     "Most people never need this.",
     # activity
     "github": "Your GitHub user names, if you have any. Separate several with commas.",
     "emails": "The e-mail addresses you use for git. They help count commits made on this computer, including "
@@ -138,7 +143,8 @@ ABOUT: dict[str, str] = {
     "letter": "Write a cover letter from the same achievements as your CV. Every sentence is checked the same "
               "way: nothing your achievements can't show is claimed, and skills the job asks for that you "
               "can't prove yet are left out.",
-    "drive": "Keep your newest CVs in a Google Drive folder so they're on your phone and every computer.",
+    "drive": "Keep your newest CVs and your career context for AI in Google Drive, so they're on your phone and "
+             "every computer. Sign in with Google (nothing to install), or use a Drive folder on this computer.",
     "activity": "One calendar of all your commits, from every GitHub account and every computer, counted once.",
     "watch": "Tell cvprism which folders hold your projects, so it notices new tools you start using.",
     "computers": "See which computer this is and how your computers share your achievements.",
