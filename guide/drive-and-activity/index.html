@@ -16,7 +16,7 @@
         <link rel="prev" href="../any-ai/">
       
       
-        <link rel="next" href="../cli/">
+        <link rel="next" href="../google-sign-in-setup/">
       
       
         
@@ -635,6 +635,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The CV Prism folder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-sign-in-with-google-no-app-to-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Sign in with Google (no app to install)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-a-drive-folder-on-this-computer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. A Drive folder on this computer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -652,6 +680,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../google-sign-in-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Google sign-in setup (maintainers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -863,6 +919,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ROADMAP/" class="md-nav__link">
         
   
@@ -1009,6 +1093,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The CV Prism folder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-sign-in-with-google-no-app-to-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Sign in with Google (no app to install)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-a-drive-folder-on-this-computer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. A Drive folder on this computer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1046,6 +1158,18 @@
 <h2 id="the-cv-prism-folder">The CV Prism folder<a class="headerlink" href="#the-cv-prism-folder" title="Permanent link">&para;</a></h2>
 <p><img alt="The CV Prism folder in Google Drive" src="../../assets/drive-folder.svg" /></p>
 <p>Your vault already syncs evidence between computers, but it's made for cvprism, not for people. The <strong>CV Prism</strong> folder is made for people: open it on any computer or phone and use what's inside straight away.</p>
+<p>There are two ways to keep it in Google Drive. Pick one.</p>
+<h3 id="1-sign-in-with-google-no-app-to-install">1. Sign in with Google (no app to install)<a class="headerlink" href="#1-sign-in-with-google-no-app-to-install" title="Permanent link">&para;</a></h3>
+<p>On your main computer, open <strong>More → Google Drive</strong> and press <strong>Sign in with Google</strong>. Google's own page opens; approve, and cvprism uploads the CV Prism folder to your Drive. From then on it uploads the changed files after every build and sync.</p>
+<div class="highlight"><pre><span></span><code>cvprism<span class="w"> </span>google<span class="w"> </span>signin<span class="w">                   </span><span class="c1"># the same from a terminal</span>
+cvprism<span class="w"> </span>google<span class="w"> </span>upload<span class="w">                   </span><span class="c1"># upload now (normally automatic)</span>
+cvprism<span class="w"> </span>google<span class="w"> </span>status<span class="w">                   </span><span class="c1"># who is signed in, last upload, link to the folder</span>
+cvprism<span class="w"> </span>google<span class="w"> </span>signout<span class="w">                  </span><span class="c1"># remove cvprism's access; the folder stays in your Drive</span>
+</code></pre></div>
+<p><strong>What cvprism may do in your Drive:</strong> only manage the files it creates (Google's <code>drive.file</code> permission). It can't see, read or change anything else in your Drive, and it never sees your password. Your sign-in is kept on this computer only, in the cvprism data folder, never in your vault or your Drive. <a href="../../privacy/">Privacy policy</a>.</p>
+<p><strong>If Google signs cvprism out</strong> (you removed its access, or a sign-in expired), the Google Drive page says so: press Sign in with Google again. Builds never fail because of Drive.</p>
+<h3 id="2-a-drive-folder-on-this-computer">2. A Drive folder on this computer<a class="headerlink" href="#2-a-drive-folder-on-this-computer" title="Permanent link">&para;</a></h3>
+<p>If Google Drive for desktop (or OneDrive, Dropbox) is installed, cvprism can write the folder into it instead, and the Drive app uploads it.</p>
 <div class="highlight"><pre><span></span><code>cvprism<span class="w"> </span>cloud<span class="w"> </span><span class="nb">set</span><span class="w">                       </span><span class="c1"># finds Google Drive for desktop</span>
 cvprism<span class="w"> </span>cloud<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="s2">"G:\My Drive"</span><span class="w">         </span><span class="c1"># or any folder: OneDrive, Dropbox, a network drive</span>
 cvprism<span class="w"> </span>cloud<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--formats<span class="w"> </span>pdf<span class="w">         </span><span class="c1"># smallest: PDFs only</span>
@@ -1085,10 +1209,14 @@ cvprism<span class="w"> </span>cloud<span class="w"> </span>status<span class="w
 </table>
 <p><strong>When it updates:</strong> your hub refreshes it after every build, and after every sync that brings new evidence. Turn that off with <code>cvprism cloud set --manual</code>.</p>
 <p><strong>How much space:</strong> most people need well under 1 MB. Only files whose content changed are rewritten, so Drive uploads very little.</p>
-<p><strong>What it never does:</strong> it doesn't sign in to Google, needs no API key and touches no other file in your Drive. It writes into one folder, which the Google Drive app syncs like any other. If you delete it, nothing is lost: everything stays in your vault.</p>
+<p><strong>What the folder option never does:</strong> it doesn't sign in to Google, needs no API key and touches no other file in your Drive. It writes into one folder, which the Google Drive app syncs like any other. If you delete it, nothing is lost: everything stays in your vault.</p>
 <div class="admonition tip">
 <p class="admonition-title">No Google Drive for desktop?</p>
-<p>Install it from <a href="https://www.google.com/drive/download/">google.com/drive/download</a>. It shows your Drive as a normal folder, usually <code>G:\My Drive</code> on Windows or <code>~/Library/CloudStorage/GoogleDrive-…/My Drive</code> on a Mac.</p>
+<p>Use <strong>Sign in with Google</strong> above: nothing to install. Or install Drive for desktop from <a href="https://www.google.com/drive/download/">google.com/drive/download</a>; it shows your Drive as a normal folder, usually <code>G:\My Drive</code> on Windows or <code>~/Library/CloudStorage/GoogleDrive-…/My Drive</code> on a Mac.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">A drive.google.com link won't work as a folder</p>
+<p>A link like <code>https://drive.google.com/drive/folders/…</code> is a web page, not a folder on your computer. Use Sign in with Google instead.</p>
 </div>
 <h2 id="commit-calendar-across-all-your-accounts">Commit calendar across all your accounts<a class="headerlink" href="#commit-calendar-across-all-your-accounts" title="Permanent link">&para;</a></h2>
 <p><img alt="A commit calendar combining two GitHub accounts and local commits" src="../../assets/commit-activity.png" /></p>

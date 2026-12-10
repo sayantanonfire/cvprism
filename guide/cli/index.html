@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://sayantanonfire.github.io/cvprism/guide/cli/">
       
       
-        <link rel="prev" href="../drive-and-activity/">
+        <link rel="prev" href="../google-sign-in-setup/">
       
       
         <link rel="next" href="../../ARCHITECTURE/">
@@ -592,6 +592,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../google-sign-in-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Google sign-in setup (maintainers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1152,6 +1180,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-google" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cvprism google">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-signin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google signin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-upload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google upload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-signout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google signout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-activity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1457,6 +1546,34 @@
     
   
     Security & privacy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy policy
   
 
     
@@ -2112,6 +2229,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cvprism-google" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cvprism google">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-signin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google signin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-upload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google upload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cvprism-google-signout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cvprism google signout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cvprism-activity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2315,6 +2493,7 @@
 <li><code>market</code>: Market intel: recurring phrases from job...</li>
 <li><code>project</code>: Projects: public (linked), private or local.</li>
 <li><code>cloud</code>: Keep a &#x27;CV Prism&#x27; folder in Google Drive...</li>
+<li><code>google</code>: Keep the CV Prism folder in Google Drive...</li>
 <li><code>activity</code>: Commit activity calendar across all your...</li>
 <li><code>ai</code>: Choose the AI cvprism uses: Claude,...</li>
 <li><code>hub</code>: Hub-only operations: merge, rebuild, promote.</li>
@@ -2864,6 +3043,59 @@
 <p>Show where the cloud folder is and what&#x27;s in it.</p>
 <p><strong>Usage</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>cloud<span class="w"> </span>status<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h2 id="cvprism-google"><code>cvprism google</code><a class="headerlink" href="#cvprism-google" title="Permanent link">&para;</a></h2>
+<p>Keep the CV Prism folder in Google Drive by signing in (no Google Drive app needed).</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>google<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<p><strong>Commands</strong>:</p>
+<ul>
+<li><code>signin</code>: Sign in with Google.</li>
+<li><code>upload</code>: Upload the changed files of the CV Prism...</li>
+<li><code>status</code>: Who is signed in, and when the CV Prism...</li>
+<li><code>signout</code>: Remove cvprism&#x27;s access to your Google Drive.</li>
+</ul>
+<h3 id="cvprism-google-signin"><code>cvprism google signin</code><a class="headerlink" href="#cvprism-google-signin" title="Permanent link">&para;</a></h3>
+<p>Sign in with Google. cvprism can only manage the files it creates in your Drive.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>google<span class="w"> </span>signin<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--no-browser</code>: Print the link instead of opening it.</li>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h3 id="cvprism-google-upload"><code>cvprism google upload</code><a class="headerlink" href="#cvprism-google-upload" title="Permanent link">&para;</a></h3>
+<p>Upload the changed files of the CV Prism folder to Google Drive now.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>google<span class="w"> </span>upload<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h3 id="cvprism-google-status"><code>cvprism google status</code><a class="headerlink" href="#cvprism-google-status" title="Permanent link">&para;</a></h3>
+<p>Who is signed in, and when the CV Prism folder was last uploaded.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>google<span class="w"> </span>status<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</code></pre></div>
+<p><strong>Options</strong>:</p>
+<ul>
+<li><code>--help</code>: Show this message and exit.</li>
+</ul>
+<h3 id="cvprism-google-signout"><code>cvprism google signout</code><a class="headerlink" href="#cvprism-google-signout" title="Permanent link">&para;</a></h3>
+<p>Remove cvprism&#x27;s access to your Google Drive. The CV Prism folder stays in your Drive.</p>
+<p><strong>Usage</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>cvprism<span class="w"> </span>google<span class="w"> </span>signout<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
 </code></pre></div>
 <p><strong>Options</strong>:</p>
 <ul>

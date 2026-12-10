@@ -29,6 +29,10 @@
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
+         <loc>https://sayantanonfire.github.io/cvprism/privacy/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
          <loc>https://sayantanonfire.github.io/cvprism/adr/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
@@ -133,6 +137,10 @@
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
+         <loc>https://sayantanonfire.github.io/cvprism/adr/ADR-026-google-drive-sign-in/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/any-ai/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
@@ -154,6 +162,10 @@
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/guide/getting-started/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sayantanonfire.github.io/cvprism/guide/google-sign-in-setup/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
@@ -194,6 +206,10 @@
     </url>
     <url>
          <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-12-10-app-updates-and-windows-setup-design/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sayantanonfire.github.io/cvprism/superpowers/specs/2026-12-10-google-drive-sign-in-design/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
 </urlset>
