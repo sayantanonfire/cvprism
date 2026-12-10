@@ -202,6 +202,8 @@ def test_app_shows_a_notice_and_updates_with_one_click(home, tmp_path, monkeypat
     monkeypatch.setattr(update, "kind", lambda: "pip")
     calls = []
     monkeypatch.setattr(update, "start_helper", lambda v, relaunch=False, detach=True: calls.append((v, relaunch)))
+    monkeypatch.setattr(update, "use_helper", lambda: True)  # same on every OS in tests: never runs real pip
+    monkeypatch.setattr(update.subprocess, "run", lambda *a, **k: 1 / 0)
     s, c = _app(tmp_path)
     restarted = []
     s.on_updated = lambda relaunch=True: restarted.append(relaunch)

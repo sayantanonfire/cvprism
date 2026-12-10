@@ -202,7 +202,7 @@ def install(cfg: dict | None = None, *, how: str | None = None, runner=None, dow
         install_wheel_into_bundle(info, downloader=downloader)
         return f"Updated cvprism from {__version__} to {latest}.", "done"
     if background is None:
-        background = os.name == "nt"
+        background = use_helper()
     if background:
         (spawner or start_helper)(latest, relaunch=relaunch)
         return (f"Updating cvprism from {__version__} to {latest}. cvprism closes now and the update finishes in "
@@ -213,6 +213,11 @@ def install(cfg: dict | None = None, *, how: str | None = None, runner=None, dow
         tail = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
         raise UpdateError("pip couldn't install the update: " + " ".join(tail))
     return f"Updated cvprism from {__version__} to {latest}.", "done"
+
+
+def use_helper() -> bool:
+    """Windows keeps a running cvprism.exe locked, so pip there runs in a helper after cvprism closes."""
+    return os.name == "nt"
 
 
 # Runs on its own (python -I helper.py), never importing cvprism, so pip can replace every cvprism file.
