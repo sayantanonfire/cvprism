@@ -404,7 +404,7 @@ def test_new_user_home_is_one_clear_path(home, tmp_path):
         build = c.get("/build")[1]
         assert "aren't any yet" in build and "<textarea" not in build
         comp = c.get("/computers")[1]
-        assert "Sync now</button>" not in comp
+        assert "No shared meeting folder yet" in comp and "Sync now</button>" in comp  # own folder still syncs
     finally:
         s.stop()
 

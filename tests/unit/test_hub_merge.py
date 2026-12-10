@@ -62,6 +62,7 @@ def test_headline_two_spokes_two_adapters_zero_duplicates(tmp_path, home):
     """M3 acceptance 1: A via git, B via a synced folder, a shared card captured on both."""
     remote = bare_repo(tmp_path / "vault-remote.git")
     drive = tmp_path / "GoogleDrive" / "cvprism"
+    drive.parent.mkdir()                              # Drive itself is installed; cvprism makes its own folder
     hub_home, hub_cfg = setup_hub(tmp_path, ["--adapter", f"git:{remote}", "--adapter", f"gdrive:{drive}"])
     with as_device(hub_home):
         cli("sync")                                   # publishes vault.json/registry to both transports
