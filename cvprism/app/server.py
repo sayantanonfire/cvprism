@@ -255,9 +255,10 @@ def _devices(cfg: dict, conns: list[dict]) -> list[dict]:
 
 def _add_connection(cfg: dict, kind: str, folder: str, repo: str) -> dict:
     from ..setup.wizard import _name_adapters
-    from ..sync.adapters import parse_spec
+    from ..sync.adapters import check_not_web_link, parse_spec
 
     if kind in ("gdrive", "syncthing"):
+        check_not_web_link(folder)
         if not folder or not Path(folder).expanduser().is_dir():
             raise ValueError("Choose the shared folder first: click Browse… and pick a folder both computers can reach.")
         spec = parse_spec(f"{kind}:{folder}")
@@ -695,6 +696,12 @@ class AppServer:
                         return self._drive(cfg, "cvprism no longer copies anything to that folder. "
                                                 "Nothing inside it was deleted.")
                     if one("action") == "set":
+                        from ..sync.adapters import check_not_web_link
+
+                        try:
+                            check_not_web_link(one("folder"))
+                        except ValueError as e:
+                            raise RuntimeError(str(e)) from e
                         folder = Path(one("folder")).expanduser()
                         if not one("folder") or not folder.is_dir():
                             raise RuntimeError(f"{folder or 'That folder'} doesn't exist. Click Browse… and pick your "

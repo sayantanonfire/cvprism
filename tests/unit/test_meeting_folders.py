@@ -100,3 +100,24 @@ def test_wrong_drive_copy_folder_can_be_turned_off(home, tmp_path):
         assert "Choose the folder" in c.get("/drive")[1]
     finally:
         s.stop()
+
+
+LINK = "https://drive.google.com/drive/folders/1AbCdEf?usp=sharing"
+
+
+def test_a_drive_web_link_explains_which_folder_to_pick(home, tmp_path):
+    import pytest
+
+    from cvprism.sync.adapters import parse_spec
+
+    with pytest.raises(ValueError, match="Google Drive for desktop"):
+        parse_spec(f"gdrive:{LINK}")
+    configure(name="pc", role="hub", vault_path=tmp_path / "vault")
+    s, c = _app()
+    try:
+        code, body, _ = c.post("/computers", {"action": "add", "kind": "gdrive", "folder": LINK})
+        assert code == 400 and "Google Drive for desktop" in body
+        code, body, _ = c.post("/drive", {"action": "set", "folder": LINK, "formats": "pdf"})
+        assert code == 400 and "Google Drive for desktop" in body
+    finally:
+        s.stop()
