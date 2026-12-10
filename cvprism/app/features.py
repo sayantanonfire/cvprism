@@ -35,6 +35,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature("portfolio", "Web portfolio", "/portfolio", group="more", hub_only=True),
     Feature("activity", "Commit activity", "/activity", group="more"),
     Feature("watch", "Folders to watch", "/watch", group="more"),
+    Feature("updates", "Updates", "/updates", group="more"),
     Feature("help", "Help", "/help", group="help"),
 )
 

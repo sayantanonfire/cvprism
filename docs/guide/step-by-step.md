@@ -10,7 +10,7 @@ Choose **one** way:
 
 | If you… | Do this |
 | --- | --- |
-| use **Windows** and don't want to install anything else | Download **`cvprism-windows.zip`** from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it anywhere, and double-click **Open cvprism**. |
+| use **Windows** and don't want to install anything else | Download **`cvprism-windows.zip`** from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it, and double-click **setup.bat**. It asks where to install and adds a cvprism icon to your Desktop. |
 | already have **Python 3.10+** (3.12+ for PDF output) | Open a terminal and run `pip install cvprism` |
 | want the source code | `git clone https://github.com/sayantanonfire/cvprism.git`, then double-click `start.bat` (Windows) or run `./start.sh` |
 

@@ -318,6 +318,8 @@ def _checklist(cfg: dict, cards: list[dict]) -> list:
 class AppServer:
     def __init__(self, port: int = 0):
         self.token = secrets.token_urlsafe(24)
+        self.updating = threading.Lock()
+        self.on_updated = None  # set by run(): open the new version, then stop this one
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -462,6 +464,8 @@ class AppServer:
                     return self._verify(cfg)
                 if path == "/portfolio":
                     return self._portfolio(cfg)
+                if path == "/updates":
+                    return self._updates(cfg)
                 if path == "/drive":
                     return self._drive(cfg, prefill=q.get("folder", ""))
                 if path == "/activity":
@@ -537,6 +541,8 @@ class AppServer:
                     return self._post_verify(cfg, one)
                 if path == "/portfolio":
                     return self._post_portfolio(cfg, one)
+                if path == "/updates":
+                    return self._post_updates(cfg, one)
                 if path == "/memory":
                     if one("action") != "autostart":
                         return self._memory(cfg, "Unknown action.", True)
@@ -670,6 +676,43 @@ class AppServer:
                 prof["person"]["links"] = keep + [{"label": t, "url": one(k)} for k, t in labels.items() if one(k)]
                 yamlio.dump(prof, pf)
                 return self._page(200, "Import", "/import", pages.import_form("Links saved.", links=_links(cfg)))
+
+            def _updates(self, cfg, msg="", error=False, code=200, restarting=False):
+                from .. import update
+
+                return self._page(code, "Updates", "/updates", pages.updates_page(
+                    update.__version__, update.cached(), update.kind(), update.enabled(cfg), msg, error, restarting))
+
+            def _post_updates(self, cfg, one):
+                from .. import update
+
+                action = one("action")
+                if action == "settings":
+                    cfg["updates"] = {**(cfg.get("updates") or {}), "check": bool(one("auto"))}
+                    config.save_device(cfg)
+                    return self._updates(cfg, "Saved.")
+                if action == "check":
+                    try:
+                        update.check(cfg, force=True)
+                    except update.UpdateError as e:
+                        return self._updates(cfg, str(e), True)
+                    return self._updates(cfg, "Checked just now.")
+                if action != "install":
+                    return self._updates(cfg, "Unknown action.", True, 400)
+                if not outer.updating.acquire(blocking=False):
+                    return self._updates(cfg, "An update is already running. Wait a minute, then reload.", True)
+                try:
+                    msg, mode = update.install(cfg, relaunch=True)
+                except update.UpdateError as e:
+                    return self._updates(cfg, str(e), True)
+                finally:
+                    outer.updating.release()
+                if mode in ("done", "background"):
+                    self._updates(cfg, msg, restarting=True)
+                    if outer.on_updated:  # "done": open the new version now; "background": the helper reopens it
+                        threading.Thread(target=outer.on_updated, args=(mode == "done",), daemon=True).start()
+                    return None
+                return self._updates(cfg, msg)
 
             def _drive(self, cfg, msg="", error=False, code=200, prefill=""):
                 from .. import cloud
@@ -942,14 +985,38 @@ class AppServer:
 def run(open_browser: bool = True, port: int = 0) -> None:
     import webbrowser
 
+    from .. import update
+
+    done = threading.Event()
+
+    def restart(relaunch: bool = True) -> None:
+        import time
+
+        time.sleep(1.5)  # let the browser receive the "restarting" page
+        if relaunch:
+            try:
+                update.relaunch_app()
+                print("cvprism was updated. The new version opens in a new window; this one closes now.")
+            except OSError as e:
+                print(f"cvprism was updated. Please open it again ({e}).")
+        else:
+            print("cvprism is being updated. It reopens by itself in about a minute; this window closes now.")
+        done.set()
+
     s = AppServer(port=port)
+    s.on_updated = restart
     s.start()
     print(f"cvprism app is running. Open: {s.url}")
     print("Keep this window open while you use it; press Ctrl+C to stop.")
     if open_browser:
         webbrowser.open(s.url)
     try:
-        threading.Event().wait()
+        cfg = _cfg()
+    except config.NotInitialised:
+        cfg = None
+    threading.Thread(target=update.check, args=(cfg,), daemon=True).start()  # at most once a day
+    try:
+        done.wait()
     except KeyboardInterrupt:
         pass
     finally:

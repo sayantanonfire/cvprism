@@ -22,6 +22,11 @@ if not defined PY (
 
 if defined CVPRISM_HOME (set "DATA=%CVPRISM_HOME%") else (set "DATA=%LOCALAPPDATA%\cvprism")
 set "VENV=%DATA%\venv"
+rem setup.bat remembers where it installed cvprism: use that copy.
+if exist "%DATA%\install-folder.txt" (
+  set /p INSTALLED=<"%DATA%\install-folder.txt"
+)
+if defined INSTALLED if exist "%INSTALLED%\env\Scripts\python.exe" set "VENV=%INSTALLED%\env"
 
 if not exist "%VENV%\Scripts\python.exe" (
   echo Creating environment in %VENV%
@@ -29,6 +34,9 @@ if not exist "%VENV%\Scripts\python.exe" (
   %PY% -m venv "%VENV%" || exit /b 1
 )
 
+rem Install only when cvprism is missing or this folder is newer: never undo an update made in the app.
+"%VENV%\Scripts\python.exe" -I "%HERE%\tools\needs_install.py" "%HERE%"
+if errorlevel 1 goto installed
 echo Installing cvprism from %HERE%
 if exist "%HERE%\wheelhouse" (
   "%VENV%\Scripts\python.exe" -m pip install -q --no-index --find-links "%HERE%\wheelhouse" "%HERE%" || exit /b 1
@@ -37,6 +45,7 @@ if exist "%HERE%\wheelhouse" (
   "%VENV%\Scripts\python.exe" -m pip install -q "%HERE%[all]"
   if errorlevel 1 "%VENV%\Scripts\python.exe" -m pip install -q "%HERE%" || exit /b 1
 )
+:installed
 
 set "CVPRISM=%VENV%\Scripts\cvprism.exe"
 

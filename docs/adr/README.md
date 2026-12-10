@@ -28,5 +28,6 @@ Each ADR records one non-obvious choice: its context, the decision, the alternat
 | [022](ADR-022-friendly-app.md) | A self-explaining app: plain words, folder browsing and one feature list | Accepted |
 | [023](ADR-023-cover-letters.md) | Cover letters from the same evidence, through the same gate | Accepted |
 | [024](ADR-024-web-portfolio.md) | A web portfolio from the same evidence | Accepted |
+| [025](ADR-025-updates-and-windows-setup.md) | Updates from inside the app, and a plain Windows installer | Accepted |
 
 Template: Context → Decision → Alternatives considered → Consequences.

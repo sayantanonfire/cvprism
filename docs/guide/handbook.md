@@ -62,7 +62,7 @@ Open the `cvprism-demo` folder in your home folder and look at:
 Delete the folder when you're done.
 
 !!! note "No terminal at all?"
-    On Windows, download **`cvprism-windows.zip`** from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it anywhere, and double-click **Open cvprism**. Python is included, and almost everything in this handbook is available as buttons in the browser app.
+    On Windows, download **`cvprism-windows.zip`** from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it, and double-click **setup.bat** (it asks where to install and adds Desktop and Start menu icons). Python is included, new versions install from **More → Updates**, and almost everything in this handbook is available as buttons in the browser app.
 
 ---
 

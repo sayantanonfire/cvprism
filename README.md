@@ -208,7 +208,18 @@ cvprism demo --out cvprism-demo      # a made-up person's memory, CVs and Drive 
 cvprism init --web                   # then set up your own, in the browser
 ```
 
-You need [Python 3.10+](https://www.python.org/downloads/) (3.12+ for PDF output). **No terminal?** On Windows, download `cvprism-windows.zip` from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it and double-click **Open cvprism**. Importing old CVs, adding links and building CVs all work in the browser app.
+You need [Python 3.10+](https://www.python.org/downloads/) (3.12+ for PDF output). **No terminal?** See Windows below. Importing old CVs, adding links and building CVs all work in the browser app.
+
+### 🪟 Install on Windows (no terminal)
+
+| You downloaded… | Do this |
+| --- | --- |
+| **`cvprism-windows.zip`** from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest) (Python included, easiest) | Right-click it → **Extract All…**, open the folder, double-click **`setup.bat`** |
+| **This repository** (Code → Download ZIP, or `git clone`), with Python 3.10+ | Double-click **`setup.bat`** in the folder |
+
+`setup.bat` asks **where to install** (press **Y** for the suggested folder or **C** to choose another one), adds a **cvprism** icon to your Desktop and Start menu, and opens cvprism. Step-by-step instructions are in **[HOW TO INSTALL (Windows).txt](HOW%20TO%20INSTALL%20(Windows).txt)** at the top of the download. `start.bat` still works for developers and USB sticks: it installs quietly into your user folder.
+
+**New versions:** cvprism tells you when one is out. Open **More → Updates → Update now**: it installs the new version and reopens by itself. No need to uninstall; your career memory, CVs and settings are kept. From a terminal: `cvprism update`.
 
 <p align="center">
   <img src="docs/assets/steps.svg" alt="Five steps: install, set up, bring your history from LinkedIn or old CVs, keep working while cvprism notes new skills, get your CVs and context" width="100%">
@@ -236,6 +247,7 @@ New to all this? The [illustrated step-by-step guide](https://sayantanonfire.git
 | Build a CV | `cvprism build --role academic` or `--jd posting.txt` |
 | Write a cover letter | `cvprism letter --jd posting.txt --company "Riverline"` |
 | Back up or move my data | `cvprism export --format json` (or `jsonresume`) |
+| Get the newest version | `cvprism update` (or More → Updates in the app) |
 | Check that everything works | `cvprism doctor` |
 </details>
 

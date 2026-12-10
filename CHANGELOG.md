@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.11.0 (2026-12-10)
+
+### Updates from inside the app ([ADR-025](docs/adr/ADR-025-updates-and-windows-setup.md))
+- **cvprism tells you when a new version is out**, with a bar at the top of the app. It checks about once a day and asks PyPI only for the version number: nothing about you is sent. Turn it off on the new **More → Updates** page.
+- **Update now** installs the new version and reopens cvprism by itself. No need to uninstall: your career memory, CVs and settings are kept. Works for pip installs, `setup.bat`/`start.bat` installs and the Windows zip. If an update fails, cvprism keeps the version you had.
+- **`cvprism update`** does the same from a terminal (`--check` to only look).
+- The background helper restarts itself on the new version.
+
+### Easier install on Windows
+- **`setup.bat`**: double-click it in the Windows zip or the source folder. It asks **where to install** (press Y for the suggested folder, C to choose another), adds a **cvprism** icon to your Desktop and Start menu, and opens cvprism.
+- **HOW TO INSTALL (Windows).txt** at the top of the download, a new READ ME FIRST in the Windows zip, and a Windows section in the README.
+- `start.bat` no longer reinstalls cvprism from its folder on every start, which would have undone an update, and it opens the copy `setup.bat` installed.
+
+### Fixed
+- The message shown for a pasted Google Drive link (1.10.1) made Python print a warning. A new test checks every file for this.
+
 ## 1.10.1 (2026-12-10)
 
 ### Fix a wrong shared folder

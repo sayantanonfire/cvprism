@@ -1,6 +1,6 @@
 # The cvprism app (no terminal needed)
 
-**Windows, nothing installed?** Download `cvprism-windows.zip` from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it somewhere permanent (e.g. Documents), and double-click **Open cvprism**. Python is included.
+**Windows, nothing installed?** Download `cvprism-windows.zip` from the [latest release](https://github.com/sayantanonfire/cvprism/releases/latest), unzip it, and double-click **setup.bat**: it asks where to install and adds a **cvprism** icon to your Desktop and Start menu. Python is included. New versions install from **More → Updates**.
 
 Otherwise you don't need a terminal either. Double-click **`start.bat`** (Windows) or run **`start.sh`** (macOS/Linux). The first time, a setup page opens in your browser. After that, every double-click opens the cvprism app.
 
