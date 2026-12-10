@@ -296,8 +296,19 @@ def test_no_google_secret_is_committed_in_the_code(tmp_path):
     root = Path(__file__).resolve().parents[2]
     assert "GOCSPX-" not in (root / "cvprism" / "google_drive.py").read_text(encoding="utf-8")
     assert "cvprism/_google_client.py" in (root / ".gitignore").read_text(encoding="utf-8")
-    # the release step refuses nonsense and is silent (a warning) when the secret isn't set
-    env = {"PATH": "", "SYSTEMROOT": __import__("os").environ.get("SYSTEMROOT", ""), "GOOGLE_CLIENT_ID": "nope"}
-    r = subprocess.run([sys.executable, str(root / "tools" / "write_google_client.py")], env=env,
-                       capture_output=True, text=True)
-    assert r.returncode != 0
+    # the release step: a real ID makes an importable file; nonsense stops the build; no secret only warns
+    script = str(root / "tools" / "write_google_client.py")
+    out = tmp_path / "_google_client.py"
+    base = {**__import__("os").environ, "CVPRISM_GOOGLE_CLIENT_OUT": str(out)}
+    pasted = {"GOOGLE_CLIENT_ID": f" '{CID}'\n", "GOOGLE_CLIENT_SECRET": "GOCSPX-abc\r\n"}  # quotes, line ends
+    ok = subprocess.run([sys.executable, script], env={**base, **pasted}, capture_output=True, text=True)
+    assert ok.returncode == 0, ok.stderr
+    ns: dict = {}
+    exec(out.read_text(encoding="utf-8"), ns)
+    assert ns["CLIENT_ID"] == CID and ns["CLIENT_SECRET"] == "GOCSPX-abc"
+    bad = subprocess.run([sys.executable, script], env={**base, "GOOGLE_CLIENT_ID": "GOCSPX-wrong-box"},
+                         capture_output=True, text=True)
+    assert bad.returncode == 1 and "doesn't look like a Google client ID" in bad.stderr
+    none = subprocess.run([sys.executable, script], env={**base, "GOOGLE_CLIENT_ID": ""}, capture_output=True,
+                          text=True)
+    assert none.returncode == 0 and "warning" in none.stdout
