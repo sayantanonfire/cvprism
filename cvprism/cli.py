@@ -904,6 +904,69 @@ def cloud_status() -> None:
         typer.echo(f"  {d}")
 
 
+google_app = typer.Typer(help="Keep the CV Prism folder in Google Drive by signing in (no Google Drive app "
+                              "needed).", no_args_is_help=True)
+app.add_typer(google_app, name="google")
+
+
+@google_app.command("signin")
+def google_signin(
+    no_browser: bool = typer.Option(False, "--no-browser", help="Print the link instead of opening it."),
+) -> None:
+    """Sign in with Google. cvprism can only manage the files it creates in your Drive."""
+    from . import google_drive
+
+    cfg = _cfg()
+    try:
+        email = google_drive.sign_in_here(open_browser=not no_browser)
+    except google_drive.GoogleError as e:
+        _fail(str(e))
+    typer.echo(f"Signed in as {email or 'your Google account'}.")
+    if cfg.get("role") == "hub":
+        try:
+            for line in google_drive.upload(cfg):
+                typer.echo(line)
+        except (google_drive.GoogleError, RuntimeError) as e:
+            _fail(str(e))
+
+
+@google_app.command("upload")
+def google_upload() -> None:
+    """Upload the changed files of the CV Prism folder to Google Drive now."""
+    from . import google_drive
+
+    try:
+        for line in google_drive.upload(_cfg()):
+            typer.echo(line)
+    except (google_drive.GoogleError, RuntimeError) as e:
+        _fail(str(e))
+
+
+@google_app.command("status")
+def google_status() -> None:
+    """Who is signed in, and when the CV Prism folder was last uploaded."""
+    from . import google_drive
+
+    who = google_drive.signed_in()
+    if who is None:
+        typer.echo("Not signed in. Run `cvprism google signin`." if google_drive.ready() else
+                   "Google sign-in isn't set up in this copy of cvprism yet (see the Google sign-in setup guide).")
+        return
+    typer.echo(f"Signed in as {who or 'your Google account'}.")
+    typer.echo(f"Last upload: {google_drive.last_upload() or 'not yet'}")
+    if google_drive.folder_link():
+        typer.echo(f"Folder: {google_drive.folder_link()}")
+
+
+@google_app.command("signout")
+def google_signout() -> None:
+    """Remove cvprism's access to your Google Drive. The CV Prism folder stays in your Drive."""
+    from . import google_drive
+
+    google_drive.sign_out()
+    typer.echo("Signed out. The CV Prism folder stays in your Drive.")
+
+
 activity_app = typer.Typer(help="Commit activity calendar across all your GitHub accounts and computers.",
                            no_args_is_help=True)
 app.add_typer(activity_app, name="activity")

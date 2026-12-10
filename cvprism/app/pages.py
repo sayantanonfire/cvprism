@@ -13,124 +13,190 @@ from . import features, guide
 from .guide import EXTRA, MAIN, SHARED, about, tip
 
 CSS = """
-:root{--paper:#EEF1F5;--ink:#1A2230;--muted:#5A6577;--line:#CDD3DC;--act:#3346C8;--ok:#1E7A6E;--err:#B3261E;
---field:#FFF;--link:#0052CC;--main:""" + MAIN + """;--extra:""" + EXTRA + """;--shared:""" + SHARED + """}
+:root{--paper:#F4F6FA;--ink:#141B27;--muted:#4D586A;--line:#D9DEE6;--soft:#EEF1F6;--act:#3346C8;--act-d:#2735A3;
+--act-l:#EEF0FC;--ok:#1E7A6E;--ok-l:#E6F4F1;--err:#B3261E;--err-l:#FCECEA;--warn-l:#FFF5DC;--field:#FFF;--link:#2F45C5;
+--main:""" + MAIN + """;--extra:""" + EXTRA + """;--shared:""" + SHARED + """;
+--shadow:0 1px 2px #141b270d,0 2px 8px #141b270a;--radius:12px;--side:248px;--content:840px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.spectrum{height:6px;background:linear-gradient(90deg,#3346C8 0 20%,#2A9D8F 20% 40%,#E9C46A 40% 60%,#F4A261 60% 80%,#E5533D 80%)}
-header{background:#fff;border-bottom:1px solid var(--line)}
-.bar{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
-nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;flex:1}
-nav a,nav summary{color:var(--muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent;cursor:pointer}
-nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--act)}
-nav details{position:relative}
-nav summary{list-style:none}
-nav summary::-webkit-details-marker{display:none}
-nav details[open] .menu{display:flex}
-nav .menu{display:none;position:absolute;z-index:5;top:34px;left:0;flex-direction:column;background:#fff;
-border:1px solid var(--line);border-radius:8px;padding:6px 0;min-width:190px;box-shadow:0 6px 20px #1a22301f}
-nav .menu a{padding:7px 14px;border:0}
-nav .menu a:hover{background:#F2F4F8}
-nav .help{margin-left:auto;font-weight:600;color:var(--act)}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+-webkit-font-smoothing:antialiased}
+.spectrum{height:4px;background:linear-gradient(90deg,#3346C8 0 20%,#2A9D8F 20% 40%,#E9C46A 40% 60%,#F4A261 60% 80%,#E5533D 80%)}
+.shell{display:flex;min-height:calc(100vh - 4px)}
+.side{width:var(--side);flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 14px 14px;position:sticky;top:0;
+height:calc(100vh - 4px);overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;color:var(--ink);text-decoration:none;padding:4px 8px 10px;letter-spacing:-.01em}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,#3346C8,#2A9D8F,#E9C46A,#F4A261,#E5533D,#3346C8);
+display:grid;place-items:center}
+.brand .logo::after{content:"";width:12px;height:12px;border-radius:4px;background:#fff}
+.side .badge{align-self:flex-start;margin:0 8px 10px}
+.nav-t{position:absolute;opacity:0;pointer-events:none}
+.nav-open{display:none}
+nav.groups{display:flex;flex-direction:column;gap:2px;flex:1}
+.group{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7588;margin:12px 10px 3px}
+nav.groups a{display:flex;align-items:center;gap:11px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:9px;font-weight:550;font-size:15px}
+nav.groups a svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.groups a:hover{background:var(--soft);color:var(--ink)}
+nav.groups a[aria-current=page]{background:var(--act-l);color:var(--act)}
+nav.groups .help{margin-top:auto;border-top:1px solid var(--line);border-radius:0 0 9px 9px;padding-top:10px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btnrow form{margin:0}
+.btnrow button{margin:0}
+.inline-form{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.inline-form .check{margin:0}
+.inline-form button{margin:0}
+.page{flex:1;min-width:0;display:flex;flex-direction:column}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:4px 11px;border-radius:99px;
 color:#fff;text-decoration:none;white-space:nowrap}
 .badge.main{background:var(--main)}.badge.extra{background:var(--extra)}.badge.shared{background:var(--shared)}
-.dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block}
-main{max-width:1040px;margin:0 auto;padding:30px 24px 72px}
-h1{font-size:26px;line-height:1.25;margin:0 0 10px;font-weight:650}
-h2{font-size:18px;margin:30px 0 10px}
-.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
-a{color:var(--link)}
-.about{background:#fff;border:1px solid var(--line);border-left:4px solid var(--act);border-radius:0 8px 8px 0;
-padding:10px 14px;margin:0 0 22px;max-width:760px}
-.tip{margin:0 0 0 6px;padding:0;width:20px;height:20px;border-radius:50%;border:1px solid var(--act);background:#fff;
+.dot{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block}
+main{width:100%;max-width:calc(var(--content) + 64px);margin:0 auto;padding:36px 32px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px;font-weight:720;letter-spacing:-.02em}
+h2{font-size:19px;margin:34px 0 12px;font-weight:680;letter-spacing:-.01em}
+h3{font-size:16.5px;margin:22px 0 8px}
+p{margin:0 0 12px}
+.lede{color:var(--muted);margin:0 0 24px;font-size:17px;max-width:68ch}
+a{color:var(--link);text-underline-offset:2px}
+.about{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px 12px 46px;margin:0 0 24px;
+position:relative;color:var(--muted);box-shadow:var(--shadow)}
+.about::before{content:"i";position:absolute;left:14px;top:13px;width:20px;height:20px;border-radius:50%;background:var(--act-l);
+color:var(--act);font:700 13px/20px Georgia,serif;text-align:center}
+.about b{color:var(--ink)}
+.tip{margin:0 0 0 6px;padding:0;width:20px;height:20px;border-radius:50%;border:1px solid #B9C2F2;background:#fff;
 color:var(--act);font-size:12px;font-weight:700;line-height:18px;cursor:pointer;vertical-align:1px}
-.tip:hover{background:var(--act);color:#fff}
-.tip-pop{max-width:340px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink);
-font-weight:400;font-size:14px;line-height:1.5;box-shadow:0 10px 30px #1a223033;margin:auto}
-.tip-pop::backdrop{background:#1a22300d}
-.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:8px 0 28px}
-.action{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--ink);text-decoration:none}
-.action b{display:block;font-size:16px;margin-bottom:4px}
-.action span{color:var(--muted);font-size:14px}
-.action:hover{border-color:var(--act)}
-.facts{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 18px;color:var(--muted)}
-.facts strong{color:var(--ink);font-size:20px;display:block}
-form.card,.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;max-width:760px}
+.tip:hover{background:var(--act);color:#fff;border-color:var(--act)}
+.tip-pop{max-width:360px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;color:var(--ink);
+font-weight:400;font-size:14.5px;line-height:1.55;box-shadow:0 16px 40px #141b2733;margin:auto}
+.tip-pop::backdrop{background:#141b2714}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:8px 0 28px}
+.action{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;color:var(--ink);
+text-decoration:none;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.action b{display:block;font-size:16.5px;margin-bottom:4px}
+.action span{color:var(--muted);font-size:14.5px}
+.action:hover{border-color:var(--act);transform:translateY(-1px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+.facts>div{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;color:var(--muted);box-shadow:var(--shadow)}
+.facts strong{color:var(--ink);font-size:24px;display:block;line-height:1.2}
+form.card,.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin:0 0 18px;box-shadow:var(--shadow)}
 .panel.wide{max-width:none}
-label{display:block;font-weight:550;margin:14px 0 4px}
-.hint{display:block;color:var(--muted);font-weight:400;font-size:13.5px}
-input[type=text],input[type=url],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--field);font:inherit;color:inherit}
-textarea{min-height:170px}
+form.card>label:first-of-type,form.card>input[type=hidden]+label{margin-top:0}
+label{display:block;font-weight:620;margin:18px 0 6px}
+.hint{display:block;color:var(--muted);font-weight:400;font-size:14px;margin-top:2px}
+input[type=text],input[type=url],input[type=email],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1px solid #C5CCD7;
+border-radius:9px;background:var(--field);font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#8B95A6}
+input:hover,select:hover,textarea:hover{border-color:#9AA5B6}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--act);box-shadow:0 0 0 3px #3346c826}
+textarea{min-height:170px;resize:vertical}
 .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
-.pick{display:flex;gap:8px}
-.pick input{flex:1}
-a.browse,a.use{display:inline-block;white-space:nowrap;background:#fff;border:1px solid var(--act);color:var(--act);
-border-radius:6px;padding:8px 14px;text-decoration:none;font-weight:600}
-a.browse:hover{background:#EEF0FB}
-a.use{background:var(--act);color:#fff;margin:0 0 12px}
-.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
-button{margin-top:20px;background:var(--act);color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
-button.small{margin:0;padding:6px 12px;font-size:14px}
-button.ghost{background:#fff;color:var(--err);border:1px solid var(--line)}
-:focus-visible{outline:3px solid #9AA8F0;outline-offset:2px}
-.msg{border-left:4px solid var(--ok);background:#E7F4F1;padding:10px 14px;margin:0 0 22px;border-radius:0 6px 6px 0;max-width:760px}
-.msg.err{border-left-color:var(--err);background:#FBEAE9}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #E3E7ED;vertical-align:top}
-th{font-weight:600;background:#F6F8FB}
+.pick{display:flex;gap:8px;align-items:stretch}
+.pick input,.pick select{flex:1}
+a.browse,a.use,a.ghost-link{display:inline-flex;align-items:center;white-space:nowrap;background:#fff;border:1px solid #B9C2F2;color:var(--act);
+border-radius:9px;padding:9px 15px;text-decoration:none;font-weight:620}
+a.browse:hover,a.ghost-link:hover{background:var(--act-l)}
+a.use{background:var(--act);border-color:var(--act);color:#fff;margin:0 0 12px}
+a.use:hover{background:var(--act-d)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:450;margin:10px 0}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--act)}
+button,a.button{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:var(--act);color:#fff;border:1px solid var(--act);
+border-radius:9px;padding:11px 20px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;transition:background .15s,box-shadow .15s}
+button:hover,a.button:hover{background:var(--act-d)}
+button:active{transform:translateY(1px)}
+button.small{margin:0;padding:7px 13px;font-size:14.5px}
+button.ghost{background:#fff;color:var(--err);border:1px solid #E7C4C1}
+button.ghost:hover{background:var(--err-l)}
+:focus-visible{outline:3px solid #8E9CF0;outline-offset:2px}
+.msg{display:flex;gap:10px;align-items:flex-start;border:1px solid #BFE0D9;background:var(--ok-l);padding:12px 16px;margin:0 0 22px;border-radius:var(--radius)}
+.msg::before{content:"✓";font-weight:800;color:var(--ok)}
+.msg.err{border-color:#F0C7C3;background:var(--err-l)}
+.msg.err::before{content:"!";color:var(--err)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+overflow:hidden;box-shadow:var(--shadow)}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid #E7EAF0;vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#FAFBFD}
+th{font-weight:650;background:#F7F8FB;font-size:14px;color:var(--muted)}
 td form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 td select,td input[type=url]{width:auto;min-width:130px}
-.lvl-public{color:var(--ok);font-weight:600}
+.lvl-public{color:var(--ok);font-weight:650}
 .muted{color:var(--muted)}
-.downloads{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 24px}
-.downloads a{background:var(--act);color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600}
-.letter p{max-width:68ch;line-height:1.6;margin:0 0 14px}
-pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;white-space:pre-wrap;font-size:13.5px;max-width:900px}
-.checklist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:0 0 26px;max-width:760px}
-.checklist summary{font-weight:650;font-size:17px;cursor:pointer}
-.checklist ol{list-style:none;padding:0;margin:12px 0 0}
-.checklist li{display:flex;gap:14px;padding:10px 0;border-top:1px solid #E9ECF1}
-.checklist .num{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
-font-weight:700;color:var(--muted)}
+.downloads{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 24px}
+.downloads a{display:inline-flex;align-items:center;gap:6px;background:var(--act);color:#fff;text-decoration:none;padding:10px 16px;border-radius:9px;font-weight:620}
+.downloads a:hover{background:var(--act-d)}
+.letter p{max-width:68ch;line-height:1.65;margin:0 0 14px}
+pre{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;white-space:pre-wrap;font-size:13.5px}
+.checklist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:0 0 26px;box-shadow:var(--shadow)}
+.checklist summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.checklist summary::-webkit-details-marker{display:none}
+.progress{flex:1 1 180px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:120px}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--act),#2A9D8F)}
+.checklist ol{list-style:none;padding:0;margin:14px 0 0}
+.checklist li{display:flex;gap:14px;padding:12px 0;border-top:1px solid #ECEFF4;align-items:flex-start}
+.checklist li>div{flex:1}
+.checklist .num{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
+font-weight:700;color:var(--muted);font-size:14px}
 .checklist li.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
 .checklist li.done b{color:var(--muted);text-decoration:line-through}
-.checklist li.next .num{border-color:var(--act);color:var(--act)}
-.checklist .why{display:block;color:var(--muted);font-size:14px}
-.checklist a.go{display:inline-block;margin-top:6px;background:var(--act);color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:600;font-size:14px}
-.netfig{width:100%;max-width:760px;height:auto;display:block}
-ol.plain{max-width:760px;padding-left:20px}
-ol.plain li{margin:6px 0}
-.faq{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:0 0 8px;max-width:760px}
-.faq summary{font-weight:600;cursor:pointer}
+.checklist li.next{background:var(--act-l);margin:0 -12px;padding:14px 12px;border-radius:12px;border-top-color:transparent}
+.checklist li.next+li{border-top-color:transparent}
+.checklist li.next .num{border-color:var(--act);background:var(--act);color:#fff}
+.checklist .why{display:block;color:var(--muted);font-size:14.5px}
+.checklist a.go{display:inline-flex;margin-top:10px;background:var(--act);color:#fff;text-decoration:none;padding:9px 16px;border-radius:9px;font-weight:650;font-size:15px}
+.checklist a.go:hover{background:var(--act-d)}
+.checklist a.open{display:inline-block;margin-top:6px;font-weight:600;font-size:14.5px;text-decoration:none}
+.checklist a.open:hover{text-decoration:underline}
+.netfig{width:100%;height:auto;display:block}
+ol.plain{padding-left:20px}
+ol.plain li{margin:8px 0}
+.faq{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;margin:0 0 8px}
+.faq summary{font-weight:620;cursor:pointer}
 .faq p{margin:8px 0 2px;color:var(--ink)}
-.browser{display:grid;grid-template-columns:220px 1fr;gap:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.browser{display:grid;grid-template-columns:220px 1fr;gap:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
 .browser ul{list-style:none;margin:0;padding:0}
-.browser li a{display:block;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
-.browser li a:hover{background:#EEF0FB}
+.browser li a{display:block;padding:6px 8px;border-radius:7px;text-decoration:none;color:var(--ink)}
+.browser li a:hover{background:var(--act-l)}
 .places{border-right:1px solid var(--line);padding-right:12px}
 .here{word-break:break-all}
-.devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0 18px}
+.devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 18px}
 .conn-folder,.conn-repo{display:none}
 .li-hint{display:none}
 form:has(#kind option[value=linkedin]:checked) .li-hint{display:block}
 form:has(select.conn-kind option[value=gdrive]:checked) .conn-folder,
 form:has(select.conn-kind option[value=syncthing]:checked) .conn-folder,
 form:has(select.conn-kind option[value=git]:checked) .conn-repo{display:block}
-.device{background:#fff;border:1px solid var(--line);border-left:8px solid var(--extra);border-radius:10px;padding:12px 14px}
-.device.main{border-left-color:var(--main)}.device.shared{border-left-color:var(--shared)}
+.device{background:#fff;border:1px solid var(--line);border-top:5px solid var(--extra);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.device.main{border-top-color:var(--main)}.device.shared{border-top-color:var(--shared);background:#FFFDF6}
 .device b{display:block}
-.mem{display:block;background:#fff;border:1px solid var(--line);border-left:8px solid var(--main);border-radius:12px;
-padding:14px 18px;margin:0 0 10px;max-width:760px;color:var(--ink);text-decoration:none}
+.device .muted{font-size:14px;display:block}
+.mem{display:block;background:#fff;border:1px solid var(--line);border-left:6px solid var(--main);border-radius:var(--radius);
+padding:16px 20px;margin:0 0 12px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
 .mem:hover{border-color:var(--main)}
 .mem-title{display:block;font-weight:700;font-size:17px;color:var(--main)}
 .mem-facts{color:var(--muted)}
-.update-bar{background:#EEF0FB;border-bottom:1px solid var(--line);padding:8px 20px;font-size:14.5px;text-align:center}
-.update-bar a{font-weight:650;margin-left:6px}
-.warn{background:#FFF6E0;border-left:4px solid var(--shared);padding:8px 12px;border-radius:0 6px 6px 0;max-width:760px;margin:0 0 14px}
-.ok{color:var(--ok);margin:0 0 18px}
-.device .muted{font-size:13.5px}
+.update-bar{background:var(--act);color:#fff;padding:9px 20px;font-size:15px;text-align:center}
+.update-bar a{font-weight:700;margin-left:8px;color:#fff}
+.warn{display:flex;gap:10px;align-items:flex-start;background:var(--warn-l);border:1px solid #F0DCA6;padding:11px 16px;border-radius:var(--radius);margin:0 0 16px}
+.ok{color:var(--ok);margin:0 0 18px;font-weight:600}
+.empty{background:#fff;border:1px dashed #C5CCD7;border-radius:16px;padding:34px 28px;text-align:center;margin:8px 0 22px}
+.empty svg{width:56px;height:56px;stroke:var(--act);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+background:var(--act-l);border-radius:16px;padding:12px;margin-bottom:10px}
+.empty b{display:block;font-size:18px;margin-bottom:6px}
+.empty p{color:var(--muted);max-width:52ch;margin:0 auto 16px}
+.empty .button{margin:0}
+.empty .alt{display:block;margin-top:12px;font-size:15px}
+@media (max-width:900px){
+.shell{flex-direction:column}
+.side{position:sticky;top:0;z-index:20;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 14px;
+border-right:0;border-bottom:1px solid var(--line);gap:8px}
+.brand{padding:4px 6px}
+.side .badge{margin:0}
+.nav-open{display:inline-flex;margin-left:auto;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:7px 12px;
+font-weight:650;cursor:pointer;background:#fff}
+nav.groups{display:none;flex-basis:100%;padding:6px 0 4px}
+.nav-t:checked~nav.groups{display:flex}
+.nav-t:focus-visible+.nav-open{outline:3px solid #8E9CF0;outline-offset:2px}
+main{padding:26px 18px 64px}
+h1{font-size:26px}}
 @media (max-width:640px){.row{grid-template-columns:1fr}.browser{grid-template-columns:1fr}.places{border:0}}
 """
 
@@ -154,28 +220,69 @@ def role_badge(role: str | None) -> str:
     return ""
 
 
+# Simple line icons for the sidebar (24×24, drawn here, stroke = currentColor).
+ICONS = {
+    "home": "<path d='M3 11l9-7 9 7'/><path d='M5 10v10h5v-6h4v6h5V10'/>",
+    "memory": "<path d='M12 3l9 5-9 5-9-5z'/><path d='M3 13l9 5 9-5'/>",
+    "add": "<circle cx='12' cy='12' r='9'/><path d='M12 8v8M8 12h8'/>",
+    "import": "<path d='M12 3v12'/><path d='M7 10l5 5 5-5'/><path d='M4 19h16'/>",
+    "cards": "<path d='M8 6h12M8 12h12M8 18h12'/><circle cx='4' cy='6' r='1'/><circle cx='4' cy='12' r='1'/><circle cx='4' cy='18' r='1'/>",
+    "build": "<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/><path d='M9 12h6M9 16h6'/>",
+    "letter": "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/>",
+    "computers": "<rect x='3' y='4' width='18' height='12' rx='2'/><path d='M8 20h8M12 16v4'/>",
+    "projects": "<path d='M3 7h6l2 2h10v10H3z'/>",
+    "drive": "<path d='M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z'/>",
+    "verify": "<path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/><path d='M9 12l2 2 4-4'/>",
+    "portfolio": "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/>",
+    "activity": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
+    "watch": "<path d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>",
+    "updates": "<path d='M20 11a8 8 0 0 0-14-5L4 8'/><path d='M4 3v5h5'/><path d='M4 13a8 8 0 0 0 14 5l2-2'/><path d='M20 21v-5h-5'/>",
+    "help": "<circle cx='12' cy='12' r='9'/><path d='M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14'/><path d='M12 17.5v.01'/>",
+    "empty": "<path d='M4 5h16v14H4z'/><path d='M4 9h16'/><path d='M9 13h6'/>",
+}
+
+
+def icon(key: str) -> str:
+    return f"<svg viewBox='0 0 24 24' aria-hidden='true'>{ICONS.get(key, ICONS['empty'])}</svg>"
+
+
+def empty_state(icon_key: str, title: str, text: str, href: str, label: str, alt: str = "") -> str:
+    """A friendly empty page: a picture, one sentence and one clear button."""
+    return (f"<div class='empty'>{icon(icon_key)}<b>{h(title)}</b><p>{h(text)}</p>"
+            f"<a class='button' href='{h(href)}'>{h(label)}</a>{f'<span class=alt>{alt}</span>' if alt else ''}</div>")
+
+
+MAKE = ("build", "letter")
+
+
 def layout(title: str, active: str, body: str, role: str | None = None, cfg: dict | None = None,
            csrf: str = "") -> bytes:
-    def link(f):
-        return f'<a href="{f.path}"{" aria-current=page" if f.path == active else ""}>{h(f.title)}</a>'
+    def link(f, cls=""):
+        cur = " aria-current=page" if f.path == active else ""
+        return f'<a href="{f.path}"{cur}{cls}>{icon(f.key)}<span>{h(f.title)}</span></a>'
 
-    main = "".join(link(f) for f in features.menu(cfg, "main"))
-    more_items = features.menu(cfg, "more")
-    more = (f"<details><summary>More ▾</summary><div class='menu'>{''.join(link(f) for f in more_items)}</div>"
-            f"</details>") if more_items else ""
+    first = features.menu(cfg, "main")
+    mine = "".join(link(f) for f in first if f.key not in MAKE)
+    make = "".join(link(f) for f in first if f.key in MAKE)
+    more = "".join(link(f) for f in features.menu(cfg, "more"))
+    helpl = "".join(link(f, " class='help'") for f in features.menu(cfg, "help"))
+    nav = (f"<div class='group'>Your memory</div>{mine}"
+           + (f"<div class='group'>Make</div>{make}" if make else "")
+           + (f"<div class='group'>Share &amp; settings</div>{more}" if more else "") + helpl)
     from .. import update
 
     new = update.available(cfg) if cfg else None
     bar = (f"<div class='update-bar' role='status'>cvprism {h(new)} is available (you have {h(update.__version__)})."
            f"<a href='/updates'>Update now</a></div>" if new and active != "/updates" else "")
-    helpl = "".join(f'<a class="help" href="{f.path}"{" aria-current=page" if f.path == active else ""}>? {h(f.title)}</a>'
-                    for f in features.menu(cfg, "help"))
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='csrf' content='{h(csrf)}'>"
             f"<title>{h(title)} · cvprism</title><style>{CSS}</style>"
             f"<script src='/static/app.js' defer></script></head><body><div class='spectrum' aria-hidden='true'></div>"
-            f"<header><div class='bar'><a class='brand' href='/'>cvprism</a>{role_badge(role)}"
-            f"<nav aria-label='Main'>{main}{more}{helpl}</nav></div></header>{bar}<main>{body}</main></body></html>"
+            f"<div class='shell'><aside class='side'><a class='brand' href='/'><span class='logo' aria-hidden='true'></span>cvprism</a>"
+            f"{role_badge(role)}<input type='checkbox' id='nav-t' class='nav-t'>"
+            f"<label for='nav-t' class='nav-open'>☰ Menu</label>"
+            f"<nav class='groups' aria-label='Main'>{nav}</nav></aside>"
+            f"<div class='page'>{bar}<main>{body}</main></div></div></body></html>"
             ).encode("utf-8")
 
 
@@ -338,8 +445,9 @@ def _month(t: str) -> str:
 def cards_page(rows: list[dict]) -> str:
     if not rows:
         return ("<h1>My achievements</h1>" + about("cards") +
-                "<p class='panel'>Nothing yet. <a href='/import'>Import an old CV</a> or "
-                "<a href='/add'>add your first achievement</a>.</p>")
+                empty_state("cards", "Nothing yet", "Your achievements appear here. The quickest start is an old "
+                            "CV: cvprism reads it and turns each line into an achievement.", "/import",
+                            "Import an old CV", "or <a href='/add'>add your first achievement</a>"))
     body = "".join(
         f"<tr><td>{h(r['txt'])}</td><td>{h(', '.join(r['s']))}</td>"
         f"<td class='lvl-{h(r['level'])}'>{h(LEVEL_TEXT.get(r['level'], r['level']))}</td>"
@@ -353,10 +461,9 @@ def build_form(roles: list[tuple[str, str]], is_hub: bool, msg: str = "", error:
                achievements: int | None = None, verify_url: str | None = None) -> str:
     if is_hub and achievements == 0:
         return ("<h1>Build a CV</h1>" + about("build") +
-                "<div class='panel'><b>First, tell cvprism what you've done.</b><p>Your CV is made only from your "
-                "achievements, and there aren't any yet. The quickest start is an old CV.</p>"
-                "<p><a class='use' href='/import'>Import an old CV</a> &nbsp; or &nbsp; "
-                "<a href='/add'>add one achievement by hand</a></p></div>")
+                empty_state("build", "First, tell cvprism what you've done.", "Your CV is made only from your "
+                            "achievements, and there aren't any yet. The quickest start is an old CV.", "/import",
+                            "Import an old CV", "or <a href='/add'>add one achievement by hand</a>"))
     if not is_hub:
         return ("<h1>Build a CV</h1>" + about("build") +
                 "<p class='panel'>CVs are made on your <b style='color:var(--main)'>main computer</b>. What you do here "
@@ -478,8 +585,43 @@ def _folder_value(path: str) -> str:
     return p[: -len("CV Prism")].rstrip("\\/") if p.endswith("CV Prism") else p
 
 
+def google_box(g: dict) -> str:
+    """Sign in with Google: the CV Prism folder without Google Drive for desktop."""
+    if g.get("email") is not None:
+        who = h(g["email"] or "your Google account")
+        link = (f" <a href='{h(g['link'])}' target='_blank' rel='noopener'>Open it in Drive</a>" if g.get("link") else "")
+        last = f"<br><span class='muted'>Last upload: {h(g['last'])}</span>" if g.get("last") else ""
+        body = (f"<div class='panel'><b>✓ Signed in as {who}.</b> Your CV Prism folder is in its Drive.{link}{last}"
+                f"<div class='btnrow'><form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+                f"<input type='hidden' name='action' value='google_upload'><button type='submit'>Upload now</button></form>"
+                f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+                f"<input type='hidden' name='action' value='google_signout'>"
+                f"<button class='ghost' type='submit'>Sign out</button></form></div>"
+                f"<form class='inline-form' method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+                f"<input type='hidden' name='action' value='google_auto'>"
+                f"<label class='check'><input type='checkbox' name='auto'{' checked' if g.get('auto') else ''}> "
+                f"Keep it up to date automatically{tip('google_auto')}</label>"
+                f"<button class='small' type='submit'>Save</button></form></div>")
+    elif g.get("ready"):
+        body = ("<p><a class='button' href='/google/signin'>Sign in with Google</a>" + tip("google_signin") + "</p>"
+                "<p class='muted'>Works on any computer: no Google Drive app needed.</p>")
+    else:
+        body = ("<p class='panel'>Google sign-in isn't switched on in this copy of cvprism yet. Use a Drive folder on "
+                "this computer below, or add your own Google sign-in ID under <b>Advanced</b>.</p>")
+    adv = ("<details class='faq'><summary>Advanced: use my own Google sign-in ID</summary>"
+           "<form class='card' method='post' action='/drive'><input type='hidden' name='csrf' value='{csrf}'>"
+           "<input type='hidden' name='action' value='google_client'>"
+           f"<label for='gid'>Client ID{tip('google_client')}</label><input type='text' id='gid' name='client_id' "
+           "placeholder='…apps.googleusercontent.com'>"
+           "<label for='gsec'>Client secret</label><input type='text' id='gsec' name='client_secret'>"
+           "<button type='submit'>Save</button></form>"
+           "<p class='muted'>How to make one: see <a href='https://sayantanonfire.github.io/cvprism/guide/google-sign-in-setup/' "
+           "target='_blank' rel='noopener'>Google sign-in setup</a>.</p></details>")
+    return f"<h2>Sign in with Google (recommended)</h2>{body}{adv}"
+
+
 def drive_page(current: str | None, found: list[str], formats: list[str], is_hub: bool, status: str = "",
-               msg: str = "", error: bool = False, prefill: str = "") -> str:
+               msg: str = "", error: bool = False, prefill: str = "", google: dict | None = None) -> str:
     intro = "<h1>Google Drive</h1>" + about("drive")
     if not is_hub:
         return intro + ("<p class='panel'>This folder is filled by your <b style='color:var(--main)'>main computer</b>, "
@@ -498,8 +640,11 @@ def drive_page(current: str | None, found: list[str], formats: list[str], is_hub
            f"<input type='hidden' name='action' value='off'><button class='small ghost' type='submit'>"
            f"Stop using this folder</button></form></div>"
            if current else "")
-    return f"""{intro}{message(msg, error)}{now}
-<h2>{'Change the folder' if current else 'Choose the folder'}</h2>
+    return f"""{intro}{message(msg, error)}{google_box(google or {})}
+<h2>Or: a Drive folder on this computer</h2>
+<p class="muted">If Google Drive for desktop (or OneDrive, Dropbox) is installed here, cvprism can keep the CV Prism
+folder inside it instead.</p>{now}
+<h3>{'Change the folder' if current else 'Choose the folder'}</h3>
 <form class="card" method="post" action="/drive"><input type="hidden" name="csrf" value="{{csrf}}">
 <input type="hidden" name="action" value="set">
 {folder_field('folder', 'Your cloud folder (Google Drive, OneDrive or Dropbox)', _folder_value(suggest) if suggest else '', '/drive', tip_key='drive_folder',
@@ -629,7 +774,8 @@ def memory_page(hl: dict, ctx_text: str, ctx_tokens: int, size: str, is_hub: boo
                               "<input type='hidden' name='action' value='sync'><button class='small' type='submit' "
                               "style='margin-top:8px'>Sync now</button></form>" if hl["connected"] or is_hub else "")
                + "</div>")
-    warns = "".join(f"<p class='warn'>⚠ {h(w)}</p>" for w in hl["warnings"])
+    shown = ("Automatic updates are off", "Not synced yet", "Last synced")
+    warns = "".join(f"<p class='warn'>⚠ {h(w)}</p>" for w in hl["warnings"] if not w.startswith(shown))
     opts = "".join(f"<option value='{k}'{' selected' if k == size else ''}>{h(t)}</option>" for k, t in SIZE_TEXT.items())
     use = (f"""<h2>Use it with any AI{tip('ai_context')}</h2>
 <p class="muted">Copy this into Claude, ChatGPT, Gemini or any other AI, then ask for what you need, for example
@@ -642,8 +788,9 @@ rebuilt from your newest memory every time you open this page.</p>
 <textarea id="ctx" readonly style="min-height:260px;font:13px/1.5 ui-monospace,Consolas,monospace">{h(ctx_text)}</textarea>
 <div class="downloads" style="margin-top:12px"><a href="#" data-copy="ctx">Copy for any AI</a>
 <a href="/memory/download?size={h(size)}">Download as a file</a></div></form>""" if hl["achievements"] else
-           "<p class='panel'>Your memory is empty. <a href='/import'>Import an old CV</a> or "
-           "<a href='/add'>add an achievement</a> to start it.</p>")
+           empty_state("memory", "Your memory is empty", "Start it with an old CV or your LinkedIn download, "
+                       "or write down one thing you did.", "/import", "Import an old CV",
+                       "or <a href='/add'>add an achievement</a>"))
     keep = """<h2>How your memory stays up to date</h2><ol class='plain'>
 <li><b>By itself</b>, once automatic updates are on: skills from your Claude Code sessions, your git commits and the project folders you watch.</li>
 <li><b>From you</b>: achievements you add, and old CVs or LinkedIn data you import.</li>

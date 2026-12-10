@@ -396,6 +396,8 @@ class AppServer:
                         return self._send(303, b"", extra={
                             "Location": "/", "Set-Cookie": f"{COOKIE}={outer.token}; HttpOnly; SameSite=Strict; Path=/"})
                     return self._deny()
+                if path == "/google/callback":
+                    return self._google_callback(q)
                 if not self._authed():
                     return self._deny()
                 if path == "/static/app.js":
@@ -466,7 +468,18 @@ class AppServer:
                     return self._portfolio(cfg)
                 if path == "/updates":
                     return self._updates(cfg)
+                if path == "/google/signin":
+                    from .. import google_drive
+
+                    try:
+                        url = google_drive.sign_in_url(f"http://127.0.0.1:{outer.port}/google/callback")
+                    except google_drive.GoogleError as e:
+                        return self._drive(cfg, str(e), True, 400)
+                    return self._send(303, b"", extra={"Location": url})
                 if path == "/drive":
+                    if q.get("google") == "ok":
+                        return self._drive(cfg, "Signed in with Google. Your CV Prism folder is being uploaded; "
+                                                "press Upload now any time.")
                     return self._drive(cfg, prefill=q.get("folder", ""))
                 if path == "/activity":
                     return self._activity(cfg)
@@ -714,6 +727,35 @@ class AppServer:
                     return None
                 return self._updates(cfg, msg)
 
+            def _google_callback(self, q):
+                from .. import google_drive
+
+                try:
+                    email = google_drive.finish_sign_in(q.get("state", ""), q.get("code", ""), q.get("error", ""))
+                    note, ok = f"Signed in as {email or 'your Google account'}. Uploading your CV Prism folder…", True
+                    try:
+                        cfg = _cfg()
+                        if cfg.get("role") == "hub":
+                            threading.Thread(target=google_drive.auto_upload, args=(cfg,), daemon=True).start()
+                    except config.NotInitialised:
+                        pass
+                except google_drive.GoogleError as e:
+                    note, ok = str(e), False
+                # A same-site refresh, so the browser sends the app's cookie again on the way back.
+                body = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+                        f"<meta http-equiv='refresh' content='1;url=/drive?google={'ok' if ok else 'err'}'>"
+                        f"<title>cvprism</title><style>{pages.CSS}</style></head><body><main>"
+                        f"<h1>{'Signed in' if ok else 'Not signed in'}</h1>{pages.message(note, not ok)}"
+                        f"<p><a href='/drive'>Back to cvprism</a></p></main></body></html>").encode("utf-8")
+                return self._send(200 if ok else 400, body)
+
+            def _google(self, cfg) -> dict:
+                from .. import google_drive
+
+                return {"ready": google_drive.ready(), "email": google_drive.signed_in(),
+                        "auto": (cfg.get("google") or {}).get("auto") is not False,
+                        "last": google_drive.last_upload(), "link": google_drive.folder_link()}
+
             def _drive(self, cfg, msg="", error=False, code=200, prefill=""):
                 from .. import cloud
 
@@ -726,11 +768,31 @@ class AppServer:
                 return self._page(code, "Google Drive", "/drive",
                                   pages.drive_page(str(t) if t else None, [str(f) for f in cloud.detect()],
                                                    c.get("formats") or ["pdf", "docx", "md"], _vault(cfg) is not None,
-                                                   status, msg, error, prefill))
+                                                   status, msg, error, prefill, google=self._google(cfg)))
 
             def _post_drive(self, cfg, fields, one):
-                from .. import cloud
+                from .. import cloud, google_drive
 
+                action = one("action")
+                if action.startswith("google_"):
+                    try:
+                        if action == "google_upload":
+                            msg = " · ".join(google_drive.upload(cfg))
+                        elif action == "google_signout":
+                            google_drive.sign_out()
+                            msg = "Signed out. The CV Prism folder stays in your Drive."
+                        elif action == "google_auto":
+                            cfg["google"] = {**(cfg.get("google") or {}), "auto": bool(one("auto"))}
+                            config.save_device(cfg)
+                            msg = "Saved."
+                        elif action == "google_client":
+                            google_drive.set_client(one("client_id"), one("client_secret"))
+                            msg = "Saved. Now press Sign in with Google."
+                        else:
+                            raise google_drive.GoogleError("Unknown action.")
+                    except (google_drive.GoogleError, RuntimeError) as e:
+                        return self._drive(cfg, str(e), True, 400)
+                    return self._drive(_cfg(), msg)
                 try:
                     if one("action") == "off":
                         c = {k: v for k, v in (cfg.get("cloud") or {}).items() if k != "folder"}

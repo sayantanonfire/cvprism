@@ -48,6 +48,7 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `market`: Market intel: recurring phrases from job...
 * `project`: Projects: public (linked), private or local.
 * `cloud`: Keep a &#x27;CV Prism&#x27; folder in Google Drive...
+* `google`: Keep the CV Prism folder in Google Drive...
 * `activity`: Commit activity calendar across all your...
 * `ai`: Choose the AI cvprism uses: Claude,...
 * `hub`: Hub-only operations: merge, rebuild, promote.
@@ -811,6 +812,84 @@ Show where the cloud folder is and what&#x27;s in it.
 
 ```console
 $ cvprism cloud status [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+## `cvprism google`
+
+Keep the CV Prism folder in Google Drive by signing in (no Google Drive app needed).
+
+**Usage**:
+
+```console
+$ cvprism google [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `signin`: Sign in with Google.
+* `upload`: Upload the changed files of the CV Prism...
+* `status`: Who is signed in, and when the CV Prism...
+* `signout`: Remove cvprism&#x27;s access to your Google Drive.
+
+### `cvprism google signin`
+
+Sign in with Google. cvprism can only manage the files it creates in your Drive.
+
+**Usage**:
+
+```console
+$ cvprism google signin [OPTIONS]
+```
+
+**Options**:
+
+* `--no-browser`: Print the link instead of opening it.
+* `--help`: Show this message and exit.
+
+### `cvprism google upload`
+
+Upload the changed files of the CV Prism folder to Google Drive now.
+
+**Usage**:
+
+```console
+$ cvprism google upload [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+### `cvprism google status`
+
+Who is signed in, and when the CV Prism folder was last uploaded.
+
+**Usage**:
+
+```console
+$ cvprism google status [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+### `cvprism google signout`
+
+Remove cvprism&#x27;s access to your Google Drive. The CV Prism folder stays in your Drive.
+
+**Usage**:
+
+```console
+$ cvprism google signout [OPTIONS]
 ```
 
 **Options**:

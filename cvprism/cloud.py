@@ -175,28 +175,30 @@ class _Writer:
         self.changed += 1
 
 
-def update(cfg: dict) -> list[str]:
+def collect(cfg: dict) -> dict[str, bytes]:
+    """Every file of the CV Prism folder, by path inside it. Shared by the local folder and Google Drive."""
     from .compile.context import build_context, timeline_text
 
     if cfg.get("role") != "hub":
-        raise RuntimeError("The CV Prism cloud folder is written by your hub (it has the full evidence). Run this there.")
-    root = target(cfg)
-    if root is None:
-        raise RuntimeError("No cloud folder set. Run `cvprism cloud set` first.")
+        raise RuntimeError("The CV Prism folder is written by your main computer (it has the full evidence). "
+                           "Do this there.")
     c = cfg.get("cloud") or {}
     vault = Path(cfg["vault_path"])
     big = int(c.get("context_tokens") or 4000)
     small = min(1500, big)
     formats = set(c.get("formats") or ["pdf", "docx", "md"])
-    root.mkdir(parents=True, exist_ok=True)
-    w = _Writer(root)
-    w.put("Start here.txt", START_HERE.format(computer=cfg.get("name", "your hub"),
-                                              when=f"{datetime.now():%d %B %Y}", big=big, small=small))
-    w.put("Career context for AI/career-context.md", build_context(cfg, max_tokens=big).text)
-    w.put("Career context for AI/career-context-short.md", build_context(cfg, max_tokens=small).text)
-    w.put("Career context for AI/career-context.json", build_context(cfg, max_tokens=big * 2, fmt="json").text)
-    w.put("Career context for AI/skill growth.txt", timeline_text(cfg))
-    w.put("Career context for AI/How to use with any AI.txt", HOW_TO_AI)
+    out: dict[str, bytes] = {}
+
+    def put(rel: str, data: bytes | str) -> None:
+        out[rel] = data.encode("utf-8") if isinstance(data, str) else data
+
+    put("Start here.txt", START_HERE.format(computer=cfg.get("name", "your hub"),
+                                            when=f"{datetime.now():%d %B %Y}", big=big, small=small))
+    put("Career context for AI/career-context.md", build_context(cfg, max_tokens=big).text)
+    put("Career context for AI/career-context-short.md", build_context(cfg, max_tokens=small).text)
+    put("Career context for AI/career-context.json", build_context(cfg, max_tokens=big * 2, fmt="json").text)
+    put("Career context for AI/skill growth.txt", timeline_text(cfg))
+    put("Career context for AI/How to use with any AI.txt", HOW_TO_AI)
     my = vault / MY_CVS
     if my.is_dir():
         for f in sorted(my.rglob("*")):
@@ -207,17 +209,31 @@ def update(cfg: dict) -> list[str]:
                 continue
             if f.name in ("Commit activity.svg", "Writing check.md"):
                 continue  # one calendar copy lives in Proof/; writing notes are for you, kept in the vault
-            w.put(f"CVs/{f.relative_to(my).as_posix()}", f.read_bytes())
+            put(f"CVs/{f.relative_to(my).as_posix()}", f.read_bytes())
     from . import activity
 
     act = activity.for_vault(vault)
     if act:
-        w.put("Proof/Commit activity.svg", act[0])
-        w.put("Proof/Commit activity.txt", act[1] + "\n")
+        put("Proof/Commit activity.svg", act[0])
+        put("Proof/Commit activity.txt", act[1] + "\n")
     if c.get("backup"):
         from .compile.export import bundle
 
-        w.put("Backup/cvprism-backup.json", json.dumps(bundle(cfg), indent=1, ensure_ascii=False) + "\n")
+        put("Backup/cvprism-backup.json", json.dumps(bundle(cfg), indent=1, ensure_ascii=False) + "\n")
+    return out
+
+
+def update(cfg: dict) -> list[str]:
+    if cfg.get("role") != "hub":
+        raise RuntimeError("The CV Prism cloud folder is written by your hub (it has the full evidence). Run this there.")
+    root = target(cfg)
+    if root is None:
+        raise RuntimeError("No cloud folder set. Run `cvprism cloud set` first.")
+    files = collect(cfg)
+    root.mkdir(parents=True, exist_ok=True)
+    w = _Writer(root)
+    for rel, data in files.items():
+        w.put(rel, data)
     # remove files cvprism wrote earlier that no longer exist (e.g. a deleted CV kind); never touch others
     index = root / ".cvprism-files.json"
     old = set(json.loads(index.read_text(encoding="utf-8"))) if index.is_file() else set()
@@ -237,10 +253,17 @@ def update(cfg: dict) -> list[str]:
 
 
 def auto_update(cfg: dict) -> list[str]:
-    """Called after a hub build or sync when `cloud.auto` is on. Never raises."""
-    if not (cfg.get("cloud") or {}).get("auto") or cfg.get("role") != "hub" or not target(cfg):
+    """Called after a hub build or sync: the local cloud folder (`cloud.auto`) and Google Drive (signed in,
+    `google.auto`). Never raises."""
+    if cfg.get("role") != "hub":
         return []
-    try:
-        return update(cfg)
-    except Exception as e:  # noqa: BLE001 - a missing drive must never break a build
-        return [f"cloud folder not updated: {e}"]
+    out: list[str] = []
+    if (cfg.get("cloud") or {}).get("auto") and target(cfg):
+        try:
+            out += update(cfg)
+        except Exception as e:  # noqa: BLE001 - a missing drive must never break a build
+            out.append(f"cloud folder not updated: {e}")
+    from . import google_drive
+
+    out += google_drive.auto_upload(cfg)
+    return out

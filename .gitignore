@@ -28,6 +28,7 @@ docs/contributing.md
 site/
 
 # never commit account secrets or recovery codes
+cvprism/_google_client.py
 z_pypl_Recovery_Codes/
 *Recovery-Codes*
 *recovery-codes*
