@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.1 (2026-12-10)
+
+### Fix a wrong shared folder
+- **Remove a shared meeting folder** on **More → My computers**: picked the wrong Google Drive folder? Add the right one, then press **Remove** on the wrong one. Nothing inside the folder is deleted.
+- **A folder that can't be reached no longer stops sync.** If Google Drive isn't running, the drive letter is gone or the folder was moved, the other folders, including your main computer's own, still sync, and the app says which folder was unavailable.
+- cvprism no longer creates a whole folder tree in the wrong place: it makes only its own folder, inside one that already exists.
+- **Sync now** is always on the main computer, even with only its own folder.
+- **Stop using this folder** on the Google Drive page turns off the copy to a wrong cloud folder.
+- **Pasting a drive.google.com link** now explains what to do instead: cvprism uses the folder that Google Drive for desktop keeps on your computer, so pick that folder (for a folder shared with you, first choose "Add shortcut to Drive").
+
 ## 1.10.0 (2026-12-09)
 
 ### A web portfolio of all your work ([ADR-024](docs/adr/ADR-024-web-portfolio.md))

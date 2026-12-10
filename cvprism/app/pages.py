@@ -486,7 +486,10 @@ def drive_page(current: str | None, found: list[str], formats: list[str], is_hub
                  for k, t in (("pdf", "PDF"), ("docx", "Word"), ("md", "Markdown")))
     now = (f"<div class='panel'><b>Current folder:</b> {h(current)}<br><span class='muted'>{h(status)}</span>"
            f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
-           f"<input type='hidden' name='action' value='update'><button type='submit'>Update now</button></form></div>"
+           f"<input type='hidden' name='action' value='update'><button type='submit'>Update now</button></form>"
+           f"<form method='post' action='/drive'><input type='hidden' name='csrf' value='{{csrf}}'>"
+           f"<input type='hidden' name='action' value='off'><button class='small ghost' type='submit'>"
+           f"Stop using this folder</button></form></div>"
            if current else "")
     return f"""{intro}{message(msg, error)}{now}
 <h2>{'Change the folder' if current else 'Choose the folder'}</h2>
@@ -543,7 +546,10 @@ def computers_page(*, role: str, name: str, connections: list[dict], devices: li
     conns = "".join(
         f"<div class='device shared'><b>{h(CONNECTIONS.get(c['kind'], c['kind']))}</b>"
         f"<span class='muted'>{h(c['detail'])}<br>{'✓ reachable' if c['ok'] else '✗ not reachable right now'}"
-        f"{'<br>Main computer: <b>' + h(c['main']) + '</b>' if c.get('main') and not is_hub else ''}</span></div>"
+        f"{'<br>Main computer: <b>' + h(c['main']) + '</b>' if c.get('main') and not is_hub else ''}</span>"
+        f"<form method='post' action='/computers'><input type='hidden' name='csrf' value='{{csrf}}'>"
+        f"<input type='hidden' name='action' value='remove'><input type='hidden' name='name' value='{h(c.get('name', ''))}'>"
+        f"<button class='small ghost' type='submit' style='margin-top:8px'>Remove</button></form></div>"
         for c in connections) or ("<div class='device shared'><b>No shared meeting folder yet</b><span class='muted'>"
                                   "Only needed if you use more than one computer.</span></div>")
     others = "".join(
@@ -554,16 +560,18 @@ def computers_page(*, role: str, name: str, connections: list[dict], devices: li
     logs = f"<pre>{h(chr(10).join(log))}</pre>" if log else ""
     sync = ("<form method='post' action='/computers'><input type='hidden' name='csrf' value='{csrf}'>"
             "<input type='hidden' name='action' value='sync'><button type='submit' style='margin-top:0'>Sync now</button>"
-            f"{tip('sync_now')}</form>") if connections else ""
+            f"{tip('sync_now')}</form>") if connections or is_hub else ""
     if is_hub:
         how = """<ol class='plain'>
 <li>Below, add a shared meeting folder that both computers can reach, for example your Google Drive folder. cvprism prepares it straight away.</li>
 <li>On the other computer, install cvprism (double-click <code>start.bat</code> on Windows or <code>start.sh</code> on Mac/Linux).</li>
 <li>In its setup, choose <b style='color:var(--extra)'>An extra computer</b> and pick <b>the same shared folder</b> (for Google Drive: the same folder inside your Drive, even if Drive has a different drive letter on that computer).</li>
-<li>That's it. Each computer syncs by itself every few minutes; you can also press <b>Sync now</b> on either one.</li></ol>"""
+<li>That's it. Each computer syncs by itself every few minutes; you can also press <b>Sync now</b> on either one.</li></ol>
+<p class='muted'>Picked the wrong folder? Add the right one below, then press <b>Remove</b> on the wrong one.</p>"""
     else:
         how = """<p>This computer passes your achievements to your <b style='color:var(--main)'>main computer</b> through
-the shared meeting folder above. Press <b>Sync now</b> to send them straight away.</p>"""
+the shared meeting folder above. Press <b>Sync now</b> to send them straight away.</p>
+<p class='muted'>Picked the wrong folder? Add the right one below, then press <b>Remove</b> on the wrong one.</p>"""
     opts = "".join(f"<option value='{k}'>{h(t)}</option>" for k, t in CONNECTIONS.items() if k != "local")
     add = f"""<h2>{'Add another shared meeting folder' if connections else 'Add a shared meeting folder'}{tip('connection')}</h2>
 <form class="card" method="post" action="/computers"><input type="hidden" name="csrf" value="{{csrf}}">
@@ -612,7 +620,7 @@ def memory_page(hl: dict, ctx_text: str, ctx_tokens: int, size: str, is_hub: boo
                   "Only this computer so far. <a href='/computers'>Add another computer</a>")
                + "</span>" + ("<form method='post' action='/computers'><input type='hidden' name='csrf' value='{csrf}'>"
                               "<input type='hidden' name='action' value='sync'><button class='small' type='submit' "
-                              "style='margin-top:8px'>Sync now</button></form>" if hl["connected"] else "")
+                              "style='margin-top:8px'>Sync now</button></form>" if hl["connected"] or is_hub else "")
                + "</div>")
     warns = "".join(f"<p class='warn'>⚠ {h(w)}</p>" for w in hl["warnings"])
     opts = "".join(f"<option value='{k}'{' selected' if k == size else ''}>{h(t)}</option>" for k, t in SIZE_TEXT.items())

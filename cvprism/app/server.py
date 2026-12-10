@@ -227,7 +227,8 @@ def _connections(cfg: dict) -> list[dict]:
                 main = hid.rsplit("-", 1)[0] if "-" in hid else hid
         except Exception:  # noqa: BLE001 - the name is a nicety
             main = ""
-        out.append({"kind": spec["type"], "detail": detail, "ok": ok, "adapter": a, "main": main})
+        out.append({"kind": spec["type"], "detail": detail, "ok": ok, "adapter": a, "main": main,
+                    "name": spec.get("name") or spec["type"]})
     return out
 
 
@@ -254,9 +255,10 @@ def _devices(cfg: dict, conns: list[dict]) -> list[dict]:
 
 def _add_connection(cfg: dict, kind: str, folder: str, repo: str) -> dict:
     from ..setup.wizard import _name_adapters
-    from ..sync.adapters import parse_spec
+    from ..sync.adapters import check_not_web_link, parse_spec
 
     if kind in ("gdrive", "syncthing"):
+        check_not_web_link(folder)
         if not folder or not Path(folder).expanduser().is_dir():
             raise ValueError("Choose the shared folder first: click Browse… and pick a folder both computers can reach.")
         spec = parse_spec(f"{kind}:{folder}")
@@ -274,6 +276,25 @@ def _add_connection(cfg: dict, kind: str, folder: str, repo: str) -> dict:
     cfg["adapters"] = _name_adapters([*(cfg.get("adapters") or []), spec])
     config.save_device(cfg)
     return cfg
+
+
+def _remove_connection(cfg: dict, name: str) -> tuple[dict, str]:
+    """Stop using one shared meeting folder (nothing in the folder is deleted)."""
+    specs = cfg.get("adapters") or []
+    spec = next((s for s in specs if (s.get("name") or s["type"]) == name), None)
+    if spec is None:
+        raise ValueError("That shared meeting folder isn't set up on this computer.")
+    vault = cfg.get("vault_path")
+    if spec.get("type") == "local" and vault and spec.get("path") and             Path(spec["path"]).resolve() == Path(vault).resolve():
+        raise ValueError("That is where your main computer keeps your career memory, so it can't be removed.")
+    rest = [s for s in specs if s is not spec]
+    if cfg.get("role") != "hub" and not rest:
+        raise ValueError("This is the only way this computer reaches your main computer. Add the right shared "
+                         "meeting folder first, then remove this one.")
+    cfg["adapters"] = rest
+    config.save_device(cfg)
+    where = spec.get("path") or spec.get("remote") or "the USB stick"
+    return cfg, f"Removed {where}. Nothing inside that folder was deleted."
 
 
 def _checklist(cfg: dict, cards: list[dict]) -> list:
@@ -617,6 +638,9 @@ class AppServer:
                 try:
                     if action == "add":
                         cfg = _add_connection(cfg, one("kind"), one("folder"), one("repo"))
+                    elif action == "remove":
+                        cfg, msg = _remove_connection(cfg, one("name"))
+                        return self._computers(cfg, msg)
                     elif action != "sync":
                         raise ValueError("Unknown action.")
                 except ValueError as e:
@@ -665,7 +689,19 @@ class AppServer:
                 from .. import cloud
 
                 try:
+                    if one("action") == "off":
+                        c = {k: v for k, v in (cfg.get("cloud") or {}).items() if k != "folder"}
+                        cfg["cloud"] = {**c, "auto": False}
+                        config.save_device(cfg)
+                        return self._drive(cfg, "cvprism no longer copies anything to that folder. "
+                                                "Nothing inside it was deleted.")
                     if one("action") == "set":
+                        from ..sync.adapters import check_not_web_link
+
+                        try:
+                            check_not_web_link(one("folder"))
+                        except ValueError as e:
+                            raise RuntimeError(str(e)) from e
                         folder = Path(one("folder")).expanduser()
                         if not one("folder") or not folder.is_dir():
                             raise RuntimeError(f"{folder or 'That folder'} doesn't exist. Click Browse… and pick your "

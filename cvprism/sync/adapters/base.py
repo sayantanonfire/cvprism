@@ -128,9 +128,16 @@ class FolderAdapter:
         if vid and vid != self.vault_id:
             raise VaultMismatch(f"{self.name}: transport belongs to vault {vid}")
         if not vid:
-            r.mkdir(parents=True, exist_ok=True)
-            atomic_write(r / "vault.json", json.dumps({"v": 1, "vault_id": self.vault_id}) + "\n")
-            (r / "inbox").mkdir(exist_ok=True)
+            # Create only the last folder: a missing parent means a wrong path, a Drive that isn't running or
+            # a drive letter that isn't there. Never build a folder tree in the wrong place.
+            try:
+                if not r.parent.is_dir():
+                    raise Unavailable(f"{self.name}: folder {r.parent} not found")
+                r.mkdir(exist_ok=True)
+                atomic_write(r / "vault.json", json.dumps({"v": 1, "vault_id": self.vault_id}) + "\n")
+                (r / "inbox").mkdir(exist_ok=True)
+            except OSError as e:
+                raise Unavailable(f"{self.name}: can't write to {r} ({e.strerror or e})") from e
             self._after_write("cvprism: initialise transport")
 
     # ---- cursors -----------------------------------------------------------------------------

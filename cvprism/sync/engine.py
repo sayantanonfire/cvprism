@@ -65,9 +65,9 @@ def highest_hub(adapters: list[FolderAdapter]) -> dict | None:
         try:
             if not a.available():
                 continue
-        except (Unavailable, VaultMismatch):
+            h = a.read_json("hub.json")
+        except (Unavailable, VaultMismatch, OSError):
             continue
-        h = a.read_json("hub.json")
         if h and _hub_key(h) > _hub_key(best):
             best = h
     return best
@@ -119,6 +119,8 @@ def sync(cfg: dict) -> SyncReport:
             rep.add(f"{a.name}: REFUSED ({e})")
         except Unavailable as e:
             rep.add(f"{a.name}: unavailable ({e}); cards stay queued in the outbox")
+        except OSError as e:  # a wrong or vanished folder must never stop the other transports
+            rep.add(f"{a.name}: unavailable ({e.strerror or e}); cards stay queued in the outbox")
 
     if is_hub:
         from ..hub.merge import merge
@@ -128,7 +130,7 @@ def sync(cfg: dict) -> SyncReport:
             try:
                 if a.available():
                     reachable.append(a)
-            except (Unavailable, VaultMismatch):
+            except (Unavailable, VaultMismatch, OSError):
                 pass
         m = merge(cfg, [a for a in reachable if not _is_own_vault(a, cfg)])
         rep.add(f"hub: merged {m.new_cards} new card(s), quarantined {m.quarantined}, registry rev {m.rev}")
@@ -139,7 +141,7 @@ def sync(cfg: dict) -> SyncReport:
                 continue
             try:
                 a.publish(files)
-            except (Unavailable, VaultMismatch) as e:
+            except (Unavailable, VaultMismatch, OSError) as e:
                 rep.add(f"{a.name}: publish failed ({e})")
         accept_registry(json.loads(files["registry.json"]))
         gh = (cfg.get("activity") or {}).get("github") or []
@@ -160,7 +162,7 @@ def sync(cfg: dict) -> SyncReport:
                 if not a.available():
                     continue
                 reg = a.pull()
-            except (Unavailable, VaultMismatch):
+            except (Unavailable, VaultMismatch, OSError):
                 continue
             if reg and reg.get("vault_id") == cfg["vault_id"] and (
                     best is None or (reg["epoch"], reg["rev"]) > (best["epoch"], best["rev"])):
