@@ -1,0 +1,26 @@
+cvprism for Windows (Python included, nothing else to install)
+================================================================
+
+Install
+   1. Make sure you unzipped this folder (right-click the zip, "Extract All...").
+   2. Double-click setup.bat.
+      - Press Y to install in the suggested folder, or C to choose another folder.
+      - It adds a "cvprism" icon to your Desktop and Start menu, then opens cvprism.
+   3. The first time, a one-minute setup opens in your browser. After that the cvprism app opens.
+   You can delete the zip and this unzipped folder afterwards.
+
+Just want to try it without installing?
+   Double-click "Open cvprism.bat" in this folder.
+
+Opening cvprism later
+   Click the "cvprism" icon on your Desktop or in the Start menu. Keep the black window open
+   while you use cvprism in the browser.
+
+Getting a new version
+   Open cvprism, then More -> Updates -> Update now. cvprism also tells you when a new version
+   is out. No need to uninstall: your career memory, CVs and settings are kept, because they are
+   stored separately (in %LOCALAPPDATA%\cvprism and the career folder you chose).
+
+Power users: cvprism.bat runs the command line, e.g.  cvprism.bat update --check
+Documentation: https://sayantanonfire.github.io/cvprism/
+Licence: Apache-2.0 (see LICENSE). Bundled Python: PSF licence (python\LICENSE.txt).

@@ -126,6 +126,8 @@ padding:14px 18px;margin:0 0 10px;max-width:760px;color:var(--ink);text-decorati
 .mem:hover{border-color:var(--main)}
 .mem-title{display:block;font-weight:700;font-size:17px;color:var(--main)}
 .mem-facts{color:var(--muted)}
+.update-bar{background:#EEF0FB;border-bottom:1px solid var(--line);padding:8px 20px;font-size:14.5px;text-align:center}
+.update-bar a{font-weight:650;margin-left:6px}
 .warn{background:#FFF6E0;border-left:4px solid var(--shared);padding:8px 12px;border-radius:0 6px 6px 0;max-width:760px;margin:0 0 14px}
 .ok{color:var(--ok);margin:0 0 18px}
 .device .muted{font-size:13.5px}
@@ -161,6 +163,11 @@ def layout(title: str, active: str, body: str, role: str | None = None, cfg: dic
     more_items = features.menu(cfg, "more")
     more = (f"<details><summary>More ▾</summary><div class='menu'>{''.join(link(f) for f in more_items)}</div>"
             f"</details>") if more_items else ""
+    from .. import update
+
+    new = update.available(cfg) if cfg else None
+    bar = (f"<div class='update-bar' role='status'>cvprism {h(new)} is available (you have {h(update.__version__)})."
+           f"<a href='/updates'>Update now</a></div>" if new and active != "/updates" else "")
     helpl = "".join(f'<a class="help" href="{f.path}"{" aria-current=page" if f.path == active else ""}>? {h(f.title)}</a>'
                     for f in features.menu(cfg, "help"))
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
@@ -168,7 +175,7 @@ def layout(title: str, active: str, body: str, role: str | None = None, cfg: dic
             f"<title>{h(title)} · cvprism</title><style>{CSS}</style>"
             f"<script src='/static/app.js' defer></script></head><body><div class='spectrum' aria-hidden='true'></div>"
             f"<header><div class='bar'><a class='brand' href='/'>cvprism</a>{role_badge(role)}"
-            f"<nav aria-label='Main'>{main}{more}{helpl}</nav></div></header><main>{body}</main></body></html>"
+            f"<nav aria-label='Main'>{main}{more}{helpl}</nav></div></header>{bar}<main>{body}</main></body></html>"
             ).encode("utf-8")
 
 
@@ -679,6 +686,45 @@ def verify_page(cur: dict | None, qr_svg: str, username: str, msg: str = "", err
 {off}
 <p class="muted">What an employer sees: your name, each CV line with its proof link, and a fingerprint that shows the
 file is exactly the one you built. It proves the file wasn't changed; the proof links back up the claims.</p>"""
+
+
+def updates_page(current: str, info: dict, how: str, auto: bool, msg: str = "", error: bool = False,
+                 restarting: bool = False) -> str:
+    from .. import update
+
+    if restarting:
+        return (f"<h1>cvprism is restarting</h1>{message(msg)}<p class='lede'>The new version opens in a new window "
+                f"and a new browser tab in a few seconds. You can close this tab and the old cvprism window.</p>")
+    latest = info.get("latest")
+    when = (info.get("checked") or "")[:16].replace("T", " ")
+    if latest and update.newer(latest, current):
+        state = (f"<div class='panel'><b>cvprism {h(latest)} is available.</b> You have {h(current)}.<br>"
+                 f"<a href='{update.RELEASES}' target='_blank' rel='noopener'>What's new</a></div>")
+        if how == "dev":
+            act = ("<p class='muted'>This is a developer copy of cvprism, so update it with <code>git pull</code> "
+                   "in its folder.</p>")
+        else:
+            act = ("<form method='post' action='/updates'><input type='hidden' name='csrf' value='{csrf}'>"
+                   "<input type='hidden' name='action' value='install'><button type='submit'>Update now</button>"
+                   "<span class='muted'> Takes about a minute. cvprism restarts by itself.</span></form>")
+    else:
+        state = (f"<div class='panel'><b>✓ You have the newest version ({h(current)}).</b>"
+                 f"{'<br><span class=muted>Last checked ' + h(when) + ' (UTC)</span>' if when else ''}</div>")
+        act = ""
+    err = f"<p class='warn'>⚠ {h(info['error'])}</p>" if info.get("error") and not msg else ""
+    last = info.get("last_result") or {}
+    if last and not last.get("ok") and not msg:
+        err += (f"<p class='warn'>⚠ The last update didn't finish, so cvprism stayed on {h(last.get('version'))}. "
+                f"You can try again. Details: {h((last.get('error') or '')[-200:])}</p>")
+    return f"""<h1>Updates</h1>{about('updates')}{message(msg, error)}{err}{state}{act}
+<form method="post" action="/updates"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="action" value="check"><button class="ghost" type="submit">Check now</button></form>
+<h2>Settings</h2>
+<form class="card" method="post" action="/updates"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="action" value="settings">
+<label class="check"><input type="checkbox" name="auto"{' checked' if auto else ''}> Check for a new version once a day{tip('update_check')}</label>
+<button type="submit">Save</button></form>
+<p class="muted">This copy of cvprism is {h(update.KIND_TEXT.get(how, how))}.</p>"""
 
 
 def help_page() -> str:

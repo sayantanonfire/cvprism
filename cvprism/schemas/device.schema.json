@@ -292,6 +292,17 @@
           "type": "boolean"
         }
       }
+    },
+    "updates": {
+      "type": "object",
+      "description": "updates from inside cvprism",
+      "properties": {
+        "check": {
+          "type": "boolean",
+          "description": "check PyPI for a new version once a day"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

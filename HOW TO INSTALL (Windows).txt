@@ -1,0 +1,41 @@
+How to install cvprism on Windows
+=================================
+
+There are two downloads. Pick one.
+
+A. The easy one: cvprism-windows.zip (Python included)
+   1. Download cvprism-windows.zip from
+      https://github.com/sayantanonfire/cvprism/releases/latest
+   2. Right-click the zip, choose "Extract All...", then open the new folder.
+   3. Double-click setup.bat.
+      - Press Y to install in the suggested folder, or C to choose another folder.
+      - It adds a "cvprism" icon to your Desktop and Start menu, then opens cvprism.
+   4. The first time, a one-minute setup opens in your browser. After that the cvprism app opens.
+
+B. This folder (the source code), if you already have Python 3.10 or newer
+   1. Double-click setup.bat in this folder.
+      - If Python is missing it tells you how to get it (tick "Add python.exe to PATH").
+      - Press Y to install in the suggested folder, or C to choose another folder.
+   2. It installs cvprism there, adds the "cvprism" icon to your Desktop and Start menu,
+      and opens cvprism.
+
+setup.bat or start.bat?
+   setup.bat   For everyone. Asks where to install, adds icons, explains every step.
+   start.bat   For developers and USB sticks: installs quietly into your user folder and opens
+               cvprism. Later, it opens the copy that setup.bat installed, if there is one.
+
+Opening cvprism later
+   Click the "cvprism" icon on your Desktop or in the Start menu. Keep the black window open
+   while you use cvprism in the browser.
+
+Getting a new version
+   Open cvprism, then More -> Updates -> Update now. cvprism also tells you when a new version
+   is out. No need to uninstall: your career memory, CVs and settings are kept, because they are
+   stored separately (in %LOCALAPPDATA%\cvprism and the career folder you chose).
+   From a terminal:  cvprism update
+
+Moving cvprism to another folder
+   Run setup.bat again and press C to choose the new folder. Your data stays where it is.
+   Then delete the old folder.
+
+Help: https://sayantanonfire.github.io/cvprism/   ·   Problems: https://github.com/sayantanonfire/cvprism/issues

@@ -301,6 +301,7 @@ def agent(
             from .sync.engine import sync as _sync
 
             n = 0
+            restart = False
             usb_seen: dict = {}
             last_sync = 0.0
             try:
@@ -319,6 +320,9 @@ def agent(
                     n += 1
                     if iterations and n >= iterations:
                         break
+                    if update_changed():
+                        restart = True  # cvprism was updated: start again on the new code
+                        break
                     stop.wait(interval)
             finally:
                 stop.set()
@@ -326,6 +330,57 @@ def agent(
                     t.join(timeout=5)
     except AlreadyRunning:
         typer.echo("cvprism agent is already running")
+        return
+    if restart:
+        from .app.memory import _spawn
+
+        _spawn()
+
+
+def update_changed() -> bool:
+    """True when the cvprism code on disk is a different version from the one running (after an update)."""
+    from . import __version__ as running
+    from .update import on_disk_version
+
+    now = on_disk_version()
+    return now is not None and now != running
+
+
+@app.command("update")
+def update_cmd(
+    check_only: bool = typer.Option(False, "--check", help="Only say whether a new version is available."),
+) -> None:
+    """Get the newest cvprism. Your career data and settings are kept."""
+    from . import update
+
+    try:
+        cfg = config.load_device()
+    except config.NotInitialised:
+        cfg = None
+    try:
+        info = update.check(cfg, force=True)
+    except update.UpdateError as e:
+        _fail(str(e))
+    latest = info.get("latest")
+    if not update.newer(latest):
+        typer.echo(f"You have the newest version ({update.__version__}).")
+        return
+    typer.echo(f"cvprism {latest} is available (you have {update.__version__}).")
+    if check_only:
+        typer.echo("Run `cvprism update` to install it, or use More → Updates in the app.")
+        return
+    try:
+        if os.name == "nt" and update.kind() == "pip":
+            # Windows keeps this running cvprism.exe locked: a helper updates it once this command ends.
+            update.start_helper(latest, detach=False)
+            typer.echo("Updating in a moment, right after this command ends. Wait for "
+                       f"'cvprism updated to {latest}.' below, then reopen cvprism.")
+            return
+        msg, _mode = update.install(cfg)
+    except update.UpdateError as e:
+        _fail(str(e))
+    typer.echo(msg)
+    typer.echo("Close and reopen cvprism to use the new version.")
 
 
 @app.command()

@@ -51,19 +51,9 @@ endlocal
 @"%~dp0python\python.exe" -m cvprism %*
 '@ | Set-Content -Path "$out\cvprism.bat" -Encoding ascii
 
-@'
-cvprism for Windows (no Python install needed)
-================================================
-
-1. Keep this folder somewhere permanent, e.g. Documents\cvprism.
-   (Automatic capture and the background agent point here.)
-2. Double-click "Open cvprism.bat".
-   The first time, a setup page opens in your browser. After that, the cvprism app opens.
-
-Power users: cvprism.bat runs the command line, e.g.  cvprism.bat demo --out %USERPROFILE%\cvprism-demo
-Documentation: https://sayantanonfire.github.io/cvprism/
-Licence: Apache-2.0 (see LICENSE). Bundled Python: PSF licence (python\LICENSE.txt).
-'@ | Set-Content -Path "$out\READ ME FIRST.txt" -Encoding utf8
+# Plain-words installer (choose a folder, Desktop + Start menu icons) and the read-me
+Copy-Item "$PSScriptRoot\windows\bundle-setup.bat" "$out\setup.bat"
+Copy-Item "$PSScriptRoot\windows\READ ME FIRST.txt" "$out\READ ME FIRST.txt"
 
 Copy-Item "$root\LICENSE" "$out\LICENSE"
 

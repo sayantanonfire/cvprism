@@ -22,6 +22,7 @@ $ cvprism [OPTIONS] COMMAND [ARGS]...
 * `uninstall`: Remove hooks, skills and the login agent,...
 * `worker`: Process queued capture jobs once (the...
 * `agent`: Background capture agent: folder watcher +...
+* `update`: Get the newest cvprism.
 * `doctor`: Check the environment and configuration.
 * `show`: Pretty-print the most recent cards from...
 * `build`: Build a tailored CV on the hub.
@@ -176,6 +177,21 @@ $ cvprism agent [OPTIONS]
 
 * `--interval <int>`: Seconds between queue drains.  [default: 30]
 * `--iterations <int>`: Stop after N iterations (0 = run forever).  [default: 0]
+* `--help`: Show this message and exit.
+
+## `cvprism update`
+
+Get the newest cvprism. Your career data and settings are kept.
+
+**Usage**:
+
+```console
+$ cvprism update [OPTIONS]
+```
+
+**Options**:
+
+* `--check`: Only say whether a new version is available.
 * `--help`: Show this message and exit.
 
 ## `cvprism doctor`

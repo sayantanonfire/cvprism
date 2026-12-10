@@ -29,7 +29,7 @@ def make_adapter(spec: dict, *, device_id: str, vault_id: str | None, state_dir:
 
 WEB_LINK = ("That's a web link, but cvprism needs the folder on this computer. Install Google Drive for desktop "
             "(google.com/drive/download), then click Browse… and pick the folder inside \"My Drive\" (on Windows "
-            "often G:\My Drive). For a folder someone shared with you, first choose \"Add shortcut to Drive\" "
+            "often G:\\My Drive). For a folder someone shared with you, first choose \"Add shortcut to Drive\" "
             "on drive.google.com.")
 
 

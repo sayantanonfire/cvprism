@@ -50,6 +50,18 @@ jobs:
           call start.bat --name ci --role hub --vault "%RUNNER_TEMP%\vault" --yes || exit /b 1
           "%RUNNER_TEMP%\cvprism-home\venv\Scripts\cvprism.exe" log --raw "Built a CI pipeline for cvprism" --skill github-actions --depth 3 || exit /b 1
           "%RUNNER_TEMP%\cvprism-home\venv\Scripts\cvprism.exe" status
+      - name: setup.bat (choose a folder, no shortcuts in CI)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set "CVPRISM_HOME=%RUNNER_TEMP%\setup-home"
+          call setup.bat /folder "%RUNNER_TEMP%\Apps\cvprism" /noshortcuts /noopen || exit /b 1
+          "%RUNNER_TEMP%\Apps\cvprism\env\Scripts\cvprism.exe" --version || exit /b 1
+          if not exist "%RUNNER_TEMP%\Apps\cvprism\Open cvprism.bat" exit /b 1
+          findstr /c:"Apps\cvprism" "%RUNNER_TEMP%\setup-home\install-folder.txt" || exit /b 1
+          rem start.bat now uses that copy and doesn't make a second one
+          call start.bat --name ci --role hub --vault "%RUNNER_TEMP%\vault2" --yes || exit /b 1
+          if exist "%RUNNER_TEMP%\setup-home\venv" exit /b 1
 
   windows-bundle:
     # The no-install Windows download: build it and run it like a user would.
