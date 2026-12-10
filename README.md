@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="#-whats-new">What's new</a> ·
   <a href="#-the-idea-in-one-minute">The idea</a> ·
   <a href="#-how-your-career-memory-is-built">How it's built</a> ·
   <a href="#-any-ai-can-read-it">Any AI</a> ·
@@ -27,6 +28,17 @@
 </p>
 
 ---
+
+## 🆕 What's new
+
+| Version | What you get |
+| --- | --- |
+| **1.12** | **Sign in with Google**: your CVs and career context go to a **CV Prism** folder in your Google Drive from any computer, with no Drive app installed. cvprism can only touch the files it creates. Plus a **calmer, clearer app**: sidebar with icons, larger text, a progress bar for getting started, and friendly empty pages. |
+| **1.11** | **Updates from inside the app** (More → Updates → Update now), and a plain **`setup.bat`** installer for Windows that lets you choose the install folder. |
+| **1.10** | A **web portfolio** of all your work, grouped by project, with the proof behind every line, published to your own GitHub Pages site. |
+| **1.9** | **Cover letters** from the same evidence as your CV, and the **verify page and QR code** set up step by step in the app. |
+
+Full history in the [Changelog](CHANGELOG.md).
 
 ## 💡 The idea in one minute
 
@@ -117,7 +129,7 @@ Your memory is plain files you own, so it works with any assistant, today and in
 | Paste it | `cvprism context --max-tokens 4000 --out my-career.md` | ChatGPT, Gemini, Claude, Copilot, any chat |
 | Focus it on one job | `cvprism context --jd posting.txt --max-tokens 3000` | any chat |
 | Connect it (MCP) | `claude mcp add cvprism -- cvprism mcp` | Claude Code, Codex CLI, Gemini CLI |
-| Use it from Google Drive | `cvprism cloud set` | any device, any AI |
+| Use it from Google Drive | `cvprism google signin` (or `cvprism cloud set`) | any device, any AI |
 
 <details>
 <summary><b>▶ See what an AI receives</b></summary>
@@ -197,8 +209,34 @@ In short: an honest, dated record with proof where proof exists, not a certifica
   <img src="docs/assets/drive-folder.svg" alt="A Google Drive folder called CV Prism with a Start here file, career context for AI, one folder per kind of CV, and proof" width="100%">
 </p>
 
-`cvprism cloud set` keeps a small **CV Prism** folder up to date: your career context for any AI, every CV in a plainly named folder, and your proof. Usually under 1 MB; only changed files upload; no Google sign-in. [More](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/)
+cvprism keeps a small **CV Prism** folder up to date: your career context for any AI, every CV in a plainly named folder, and your proof. Usually under 1 MB, and only changed files are uploaded. Two ways:
+
+| Way | How | Good to know |
+| --- | --- | --- |
+| **Sign in with Google** (recommended) | **More → Google Drive → Sign in with Google**, or `cvprism google signin` | Nothing to install. cvprism may only manage the files it creates (Google's `drive.file` permission): it can't see anything else in your Drive and never sees your password. **Sign out** removes its access. |
+| A Drive folder on this computer | `cvprism cloud set` | Uses Google Drive for desktop, OneDrive or Dropbox if installed. No sign-in at all. |
+
+[More](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/) · [Privacy policy](https://sayantanonfire.github.io/cvprism/privacy/)
 </details>
+
+## 🌐 Share your work: verify page, QR code and portfolio
+
+| What | How | What people see |
+| --- | --- | --- |
+| **Verify page + QR code** | **More → Verify page & QR code** (about five minutes, free), then build with `--publish` | A QR code on your PDF. Scanning it opens a page on your own GitHub Pages site that shows the CV hasn't been changed since you built it. |
+| **Web portfolio** | **More → Web portfolio**, or `cvprism portfolio --publish` | One page of all your work, grouped by project, with chips by area and the proof link behind every line. Private work keeps its skills without exposing the project. |
+
+Both live on your own `<you>.github.io` site; nothing goes through a cvprism server.
+
+## 🖥️ The app: no terminal needed
+
+`cvprism app` (or the **cvprism** icon after installing) opens everything in your browser, on your own computer:
+
+- **Your memory**: Home with a getting-started checklist and progress bar, Career memory, Add achievement, Import (old CVs, LinkedIn) and Achievements.
+- **Make**: Build a CV (for a kind of job, or tailored to a job advert) and Cover letter.
+- **Share & settings**: My computers, Projects, Google Drive, Verify page & QR code, Web portfolio, Commit activity, Folders to watch and Updates.
+
+Every page starts with a plain "What is this page for?" note, most fields have a **?** with a short explanation, and empty pages show one clear next step.
 
 ## 🚀 Try it
 
@@ -246,6 +284,8 @@ New to all this? The [illustrated step-by-step guide](https://sayantanonfire.git
 | Keep everything in Google Drive | `cvprism google signin` (no Drive app needed) or `cvprism cloud set` |
 | Build a CV | `cvprism build --role academic` or `--jd posting.txt` |
 | Write a cover letter | `cvprism letter --jd posting.txt --company "Riverline"` |
+| Put a scan-to-verify QR code on my CV | set up once in **More → Verify page & QR code**, then `cvprism build --role academic --publish` |
+| Publish my web portfolio | `cvprism portfolio --publish` |
 | Back up or move my data | `cvprism export --format json` (or `jsonresume`) |
 | Get the newest version | `cvprism update` (or More → Updates in the app) |
 | Check that everything works | `cvprism doctor` |
@@ -268,7 +308,7 @@ It's built not to. Every CV line must cite at least one evidence card, and every
 <details>
 <summary><b>Where is my data, and who can see it?</b></summary>
 
-In plain text files on your own computers (and your Google Drive, if you choose). No server, no account, no database. The code is public; your memory is a separate private folder. See <a href="docs/SECURITY_PRIVACY.md">Security & privacy</a>.
+In plain text files on your own computers (and your Google Drive, if you choose). No server, no account, no database. The code is public; your memory is a separate private folder. If you sign in with Google, cvprism can only manage the files it creates in your Drive, and your sign-in stays on your computer. See <a href="docs/SECURITY_PRIVACY.md">Security & privacy</a> and the <a href="https://sayantanonfire.github.io/cvprism/privacy/">privacy policy</a>.
 </details>
 
 <details>
@@ -288,6 +328,8 @@ Nothing: it's free and open source (Apache-2.0). AI steps use your own AI login 
 | [Your memory with any AI](https://sayantanonfire.github.io/cvprism/guide/any-ai/) | Context files, MCP, choosing your AI |
 | [Several computers](https://sayantanonfire.github.io/cvprism/guide/multi-device/) · [Google Drive & calendar](https://sayantanonfire.github.io/cvprism/guide/drive-and-activity/) | One memory everywhere |
 | [Building CVs](https://sayantanonfire.github.io/cvprism/guide/building-cvs/) · [Verifiable CVs](https://sayantanonfire.github.io/cvprism/guide/verifiable-cvs/) | Roles, job postings, proof |
+| [The app](https://sayantanonfire.github.io/cvprism/guide/app/) | Every page of the browser app, no terminal needed |
+| [Privacy policy](https://sayantanonfire.github.io/cvprism/privacy/) · [Security & privacy](docs/SECURITY_PRIVACY.md) | What stays on your computers, what leaves and when, and Google Drive access |
 | [Architecture](docs/ARCHITECTURE.md) · [File formats](docs/SCHEMA.md) · [Decision records](docs/adr/) | For people building on cvprism |
 | [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) | What's done and what's next |
 
